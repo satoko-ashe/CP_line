@@ -35,7 +35,7 @@ input,select{font-family:inherit}
 #topbar .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{font-size:16px;font-weight:800;letter-spacing:.5px;color:#f8fafc;white-space:nowrap}
 .proj-name{font-size:12px;color:#38bdf8;background:#0f2a42;border:1px solid #1e4d70;
-  padding:2px 10px;border-radius:999px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:2px 10px;border-radius:999px;max-width:130px;min-width:0;flex:0 1 130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   cursor:pointer;transition:.18s;font-family:inherit}
 .proj-name:hover{background:#10395a;border-color:#38bdf8;box-shadow:0 0 12px #38bdf84d}
 .proj-name::after{content:' ▾';opacity:.75;font-size:10px}
@@ -131,7 +131,27 @@ input,select{font-family:inherit}
 #projSwitch .proj-switch-modal h2{padding-right:84px}
 /* 投稿箱弹窗：宽度/高度跟随当前项目面板 */
 #submissionModal .proj-switch-modal{width:min(600px,100%);max-height:88vh}
+#submissionModal{z-index:260}
+#subPasswordModal{z-index:280}
 #submissionModal .proj-switch-modal h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:0}
+/* 项目选择面板右上角也放一个投稿箱图标 */
+#projPicker .modal{position:relative}
+#projPicker .modal h2{padding-right:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#projPicker .ps-inbox{right:14px}
+/* 小窗口：项目行不显示保存时间；当前项目文件名单起一行，避免压住右上角按钮 */
+body.compact-ui .ps-item .ps-meta{display:none}
+/* 文件名始终单独占一行；宽屏保留完整文件名 */
+#projSwitch .proj-switch-modal h2{
+  padding-right:0;white-space:normal;overflow:visible;flex-wrap:wrap;row-gap:2px;
+}
+#projSwitch .proj-switch-modal h2 #psCurFolder{
+  flex:0 1 auto;min-width:0;max-width:calc(100% - 92px);font-size:12px;color:#7dd3fc;
+  font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#projSwitch .proj-switch-modal h2 #psCurName{
+  flex:0 0 100%;display:block;min-width:0;max-width:100%;
+  overflow:visible;white-space:nowrap;line-height:1.35;
+}
 .sub-search{
   width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #27364d;
   background:#0b1424;color:#e2e8f0;font-size:12.5px;outline:none;transition:.15s;flex:none;
@@ -1350,10 +1370,10 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   <div class="modal proj-switch-modal">
     <button class="ps-inbox" id="psInbox" title="📮 投稿箱：出题人网盘文件夹">📮</button>
     <button class="ps-pull" id="psPull" title="从远程清单拉取 / 切换项目（未改动沿用本地缓存）"><svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M5 17.5V20h14v-2.5"/></svg></button>
-    <h2>📁 当前项目：<span id="psCurName">未命名项目</span></h2>
+    <h2>📁 当前项目：<span id="psCurFolder" class="ps-cur-folder" hidden></span><span id="psCurName">未命名项目</span></h2>
     <h3>点选其他项目即切换，各自数据独立保存，互不混淆</h3>
     <div class="ps-list" id="psList"></div>
-    <div class="ps-note">📌 文件夹用于归类同系列项目（如 GL_泰百CP / GL_泰百CP-01/02）；文件夹每段最多15字符，子文件名含 .json 不超过20字符（项目名最多10字符 + .json）。JSON 内保留 folder 归属；可勾选多个项目批量归入。</div>
+    <div class="ps-note">📌 文件夹用于归类同系列项目（如 GL_泰百CP / GL_泰百CP-01/02）；文件夹每段最多15字符；项目文件名推荐15、最多25字符，含 .json 最多30字符。JSON 内保留 folder 归属；可勾选多个项目批量归入。</div>
     <div class="ps-actions">
       <button class="btn-ghost" id="psNew">＋ 新建项目</button>
       <button class="btn-ghost" id="psNewFolder">📁 新建文件夹项目</button>
@@ -1418,6 +1438,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 
 <div class="modal-mask" id="projPicker">
   <div class="modal">
+    <button class="ps-inbox" id="pickerInbox" title="📮 投稿箱：出题人网盘文件夹">📮</button>
     <h2 id="ppTitle">📂 选择要载入的项目</h2>
     <h3 id="ppHint">选了多个 JSON 文件，请点选其中一个载入（不会合并数据）</h3>
     <div class="pp-list" id="ppList"></div>
@@ -2364,7 +2385,7 @@ function answersHidden() {
 function ensureNamed() {
   if (state.named) return true;
   if (state.locked) { requireEdit(); return false; }
-  openInput('先给项目命名（最多10个字符，导出为「项目名.json」）· 命名后才能编辑 · 改完记得导出项目文件备份', '', async v => {
+  openInput('先给项目命名（推荐15个、最多25个字符，导出为「项目名.json」）· 命名后才能编辑 · 改完记得导出项目文件备份', '', async v => {
     const name = limitProjectName(v);
     if (!name) { toast('未命名项目不能编辑，请先输入项目名称'); return; }
     state.projectName = name;
@@ -2373,9 +2394,18 @@ function ensureNamed() {
     document.title = '趣味CP连线游戏 · ' + name;
     triggerAutoSave(true);
     renderAll();
-    if ($('#psCurName')) $('#psCurName').textContent = name;
+    if ($('#psCurName')) {
+      $('#psCurName').textContent = displayProjectFileLabel(name);
+      $('#psCurName').title = projectFileLabel(name);
+    }
+    if ($('#psCurFolder')) {
+      const folder = cleanFolderName(state.projectFolder);
+      $('#psCurFolder').hidden = !folder;
+      $('#psCurFolder').textContent = folder ? displayProjectFolderLabel(folder) + ' /' : '';
+      $('#psCurFolder').title = folder;
+    }
     toast('已命名为「' + name + '」：现在可以编辑；完成后请导出项目文件备份');
-  }, { placeholder: '输入项目名称（最多10个字符）', maxLength: PROJECT_NAME_MAX });
+  }, { placeholder: '输入项目名称（推荐15个，最多25个字符）', maxLength: PROJECT_NAME_MAX });
   return false;
 }
 
@@ -3625,12 +3655,11 @@ function syncMatchGrid() {
 }
 
 function isHeaderCompact() {
-  return innerWidth <= 1234 || isTabletUI();
+  return innerWidth <= 1260 || isTabletUI();
 }
 function applyHeaderCompact() {
-  // 1101–1234px 这段电脑/平板窗口最容易把顶栏挤成两行：工具用图标，标题只留 💞
+  // 小窗口统一用短标签 / 图标，避免顶栏被挤成两行；电脑宽屏保留全称
   const compact = isHeaderCompact();
-  const tiny = innerWidth <= 480;
   const set = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
   set('#btnAuthorRole', compact ? '👑 出题' : '👑 出题模式');
   set('#btnPlayerRole', compact ? '🎮 玩家' : '🎮 玩家模式');
@@ -3640,11 +3669,11 @@ function applyHeaderCompact() {
   const smallScreen = isTabletUI() || (coarsePointer && innerWidth <= 900);
   set('.mode-btn[data-mode="global"]', smallScreen ? '🌐 全局' : '🌐 全局视角');
   set('.mode-btn[data-mode="match"]', smallScreen ? '💞 匹配' : '💞 匹配视角');
-  // 手机（含竖屏/横屏）保持原来的“💞 CP连线”和两行工具栏；这里只处理会被挤到第二行的平板/小窗口
-  const phoneLike = tiny || (!isTabletUI() && coarsePointer && Math.min(innerWidth, innerHeight) < 600);
-  const brandIconOnly = !phoneLike && innerWidth > 1100 && innerWidth <= 1234;
+  // 小窗口（平板/手机）品牌只留图标；电脑宽屏保留完整名称
   const brand = document.querySelector('.brand');
-  if (brand) brand.textContent = brandIconOnly ? '💞' : (smallScreen ? '💞 CP连线' : '💞 趣味CP连线游戏');
+  if (brand) brand.textContent = compact ? '💞' : '💞 趣味CP连线游戏';
+  // 项目面板的“时间/市场信息”在小窗口隐藏，文件名单起一行
+  document.body.classList.toggle('compact-ui', compact);
   // 手机：右上工具只留图标，避免导航折成三行
   const recOn = document.querySelector('#btnRec') && document.querySelector('#btnRec').classList.contains('on');
   const tools = [
@@ -6715,11 +6744,11 @@ function stamp() {
   const pad = n => String(n).padStart(2, '0');
   return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes());
 }
-// 名称上限：项目名 10 字符；文件夹每段 15；子文件名含 .json 不超过 20（项目名+ .json 实际 15）
-const PROJECT_NAME_MAX = 10;
+// 名称上限：项目名（文件名主体）25 字符，文件夹每段 15；导出文件名含 .json 不超过 30
+const PROJECT_NAME_MAX = 25;
 const PROJECT_NAME_DISPLAY = 8;
 const FOLDER_NAME_MAX = 15;
-const PROJECT_FILE_MAX = 20;
+const PROJECT_FILE_MAX = 30;
 function sliceChars(v, max) {
   return Array.from(String(v || '')).slice(0, max).join('');
 }
@@ -6740,7 +6769,8 @@ function setProjNameDisplay(name) {
   const el = $('#projName');
   if (!el) return;
   const full = cleanProjectName(name) || '未命名项目';
-  el.textContent = displayProjectName(full);
+  // 小屏幕显示前 8 个字符，宽屏显示完整名称；导出文件名不受影响
+  el.textContent = isHeaderCompact() ? displayProjectName(full) : full;
   el.title = full;
 }
 function cleanFolderName(v) {
@@ -7044,6 +7074,27 @@ function projectPathLabel(folder, name) {
   const file = projectFileLabel(name);
   return folder ? folder + ' / ' + file : file;
 }
+// 小屏幕文件名只显示前 8 个字符 + …；完整名称保留在 title / 导出文件里
+function compactProjectFileName(name) {
+  const base = cleanProjectName(name) || '未命名项目';
+  return charLength(base) > PROJECT_NAME_DISPLAY
+    ? sliceChars(base, PROJECT_NAME_DISPLAY) + '…'
+    : base + '.json';
+}
+function displayProjectFileLabel(pOrName) {
+  if (!isHeaderCompact()) return projectFileLabel(pOrName);
+  return compactProjectFileName(typeof pOrName === 'string' ? pOrName : (pOrName && pOrName.projectName));
+}
+function displayProjectFolderLabel(folder) {
+  const full = cleanFolderName(folder);
+  if (!isHeaderCompact() || charLength(full) <= PROJECT_NAME_DISPLAY) return full;
+  return sliceChars(full, PROJECT_NAME_DISPLAY) + '…';
+}
+function displayProjectPathLabel(folder, name) {
+  const folderName = cleanFolderName(folder);
+  const file = displayProjectFileLabel(name);
+  return folderName ? folderName + ' / ' + file : file;
+}
 function makeProjectRow(p, child) {
   const cur = p.projectId === state.projectId;
   const cards = p.project && Array.isArray(p.project.cards) ? p.project.cards.length : 0;
@@ -7063,8 +7114,9 @@ function makeProjectRow(p, child) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ps-item' + (cur ? ' cur' : '');
-  btn.innerHTML = '<span class="pp-ico">' + (child ? '📄' : '💞') + '</span><span><b>' +
-    esc(projectFileLabel(p)) + '</b><span class="ps-sub">' + cards + ' 张卡 · ' + pairs + ' 对</span></span>' +
+  const fullFileLabel = projectFileLabel(p);
+  btn.innerHTML = '<span class="pp-ico">' + (child ? '📄' : '💞') + '</span><span><b title="' +
+    esc(fullFileLabel) + '">' + esc(displayProjectFileLabel(p)) + '</b><span class="ps-sub">' + cards + ' 张卡 · ' + pairs + ' 对</span></span>' +
     (cur ? '<span class="ps-cur">当前</span>' : '<span class="ps-meta">' + esc(fmtSavedAt(p.savedAt)) + '</span>');
   btn.addEventListener('click', () => switchProject(p.projectId, p.projectName));
   const move = document.createElement('button');
@@ -7086,7 +7138,20 @@ function makeProjectRow(p, child) {
   return row;
 }
 async function renderProjSwitch() {
-  $('#psCurName').textContent = projectPathLabel(state.projectFolder, state.projectName);
+  const curPath = projectPathLabel(state.projectFolder, state.projectName);
+  const curNameEl = $('#psCurName');
+  if (curNameEl) {
+    curNameEl.textContent = displayProjectFileLabel(state.projectName);
+    curNameEl.title = projectFileLabel(state.projectName);
+  }
+  const curFolderEl = $('#psCurFolder');
+  if (curFolderEl) {
+    const folder = cleanFolderName(state.projectFolder);
+    const shown = displayProjectFolderLabel(state.projectFolder);
+    curFolderEl.hidden = !folder;
+    curFolderEl.textContent = folder ? shown + ' /' : '';
+    curFolderEl.title = folder;
+  }
   const list = $('#psList');
   list.innerHTML = '<div class="ps-note">读取中…</div>';
   let projects = await listProjects();
@@ -7259,7 +7324,7 @@ async function newProject(name, quiet, folder) {
   if (!quiet) toast('已新建空白项目「' + name + '」，可在卡片上自定义答案；记得导出项目文件备份');
 }
 function promptNewProject() {
-  openInput('新建项目（最多10个字符 + .json）· 会重置当前卡片与连线 · 建好后请导出项目文件备份', '', v => newProject(v), { maxLength: PROJECT_NAME_MAX, placeholder: '项目名（最多10个字符）' });
+  openInput('新建项目（推荐15个、最多25个字符；含 .json 最多30）· 会重置当前卡片与连线 · 建好后请导出项目文件备份', '', v => newProject(v), { maxLength: PROJECT_NAME_MAX, placeholder: '项目名（推荐15个，最多25个字符）' });
 }
 async function suggestFolderChildName(folder) {
   const base = cleanFolderName(folder).split('/').pop() || '项目';
@@ -7279,7 +7344,7 @@ function promptAddChildToFolder(folder) {
   folder = cleanFolderName(folder);
   if (!folder) return;
   suggestFolderChildName(folder).then(suggested => {
-    openInput('在文件夹「' + folder + '」新建子项目 · 项目名最多10个字符（含 .json 共15个字符）', suggested, async name => {
+    openInput('在文件夹「' + folder + '」新建子项目 · 项目名推荐15个、最多25个字符（含 .json 最多30个字符）', suggested, async name => {
       const nm = limitProjectName(name);
       if (!nm) { toast('项目名不能为空'); return; }
       await newProject(nm, false, folder);
@@ -7290,11 +7355,11 @@ function promptAddChildToFolder(folder) {
   });
 }
 function promptNewFolderProject() {
-  openInput('新建文件夹（如 GL_泰百CP，最多15个字符）· 之后可在文件夹内继续新建子项目', '', v => {
+  openInput('新建文件夹（如 GL_泰百CP，推荐10个、最多15个字符）· 之后可在文件夹内继续新建子项目', '', v => {
     const folder = cleanFolderName(v);
     if (!folder) { toast('文件夹名不能为空'); return; }
     suggestFolderChildName(folder).then(suggested => {
-      openInput('文件夹「' + folder + '」的第一个项目名（最多10个字符，含 .json 共15个字符）', suggested, async name => {
+      openInput('文件夹「' + folder + '」的第一个项目名（推荐15个、最多25个字符；含 .json 最多30）', suggested, async name => {
         const nm = limitProjectName(name);
         if (!nm) { toast('项目名不能为空'); return; }
         await newProject(nm, false, folder);
@@ -7303,13 +7368,13 @@ function promptNewFolderProject() {
         toast('已建立文件夹「' + folder + '」并创建「' + nm + '.json」');
       }, { maxLength: PROJECT_NAME_MAX });
     });
-  }, { maxLength: FOLDER_NAME_MAX, placeholder: '文件夹名（最多15个字符）' });
+  }, { maxLength: FOLDER_NAME_MAX, placeholder: '文件夹名（推荐10个，最多15个字符）' });
 }
 function promptBatchMoveToFolder() {
   const ids = Array.from(selectedProjIds);
   if (!ids.length) { toast('请先勾选要整理的项目（左侧小方框）'); return; }
   if (state.locked && ids.includes(state.projectId)) { toast('当前项目已加密：解锁后才能整理文件夹'); return; }
-  openInput('批量归入文件夹（留空 = 移出文件夹，文件夹名最多15个字符）· ' + ids.length + ' 个项目', '', async v => {
+  openInput('批量归入文件夹（留空 = 移出文件夹，文件夹名推荐10个、最多15个字符）· ' + ids.length + ' 个项目', '', async v => {
     const folder = cleanFolderName(v);
     const all = await listProjects();
     let moved = 0;
@@ -7335,7 +7400,7 @@ function promptMoveProject(p) {
   if (!p || !p.projectId) return;
   if (p.projectId === state.projectId && state.locked) { toast('项目已加密：解锁后才能整理文件夹'); return; }
   const cur = projFolderOf(p);
-  openInput('归入文件夹（留空 = 作为独立单文件，文件夹名最多15个字符）· 可输入已有文件夹名', cur, async v => {
+  openInput('归入文件夹（留空 = 作为独立单文件，文件夹名推荐10个、最多15个字符）· 可输入已有文件夹名', cur, async v => {
     const folder = cleanFolderName(v);
     if (!p.project) p.project = {};
     p.project.folder = folder;
@@ -7351,19 +7416,30 @@ function promptMoveProject(p) {
   }, { maxLength: FOLDER_NAME_MAX });
 }
 function renameProject() {
-  openInput('重命名项目（最多10个字符，导出为「项目名.json」）', state.projectName === '未命名项目' ? '' : state.projectName, async v => {
+  openInput('重命名项目（推荐15个、最多25个字符，导出为「项目名.json」）', state.projectName === '未命名项目' ? '' : state.projectName, async v => {
     const name = limitProjectName(v);
     if (!name) { toast('项目名不能为空'); return; }
     state.projectName = name;
     state.named = true;
     setProjNameDisplay(name);
-    const cn = $('#psCurName'); if (cn) cn.textContent = projectPathLabel(state.projectFolder, name);
+    const cn = $('#psCurName');
+    if (cn) {
+      cn.textContent = displayProjectFileLabel(name);
+      cn.title = projectFileLabel(name);
+    }
+    const cf = $('#psCurFolder');
+    if (cf) {
+      const folder = cleanFolderName(state.projectFolder);
+      cf.hidden = !folder;
+      cf.textContent = folder ? displayProjectFolderLabel(folder) + ' /' : '';
+      cf.title = folder;
+    }
     document.title = name ? ('趣味CP连线游戏 · ' + name) : '趣味CP连线游戏';
     triggerAutoSave(true);
     await renderProjSwitch();               // 面板里立即显示新名字，不用重新打开
     renderAll();
     toast('已重命名为「' + name + '」：编辑完成后请导出项目文件备份');
-  }, { maxLength: PROJECT_NAME_MAX, placeholder: '项目名（最多10个字符）' });
+  }, { maxLength: PROJECT_NAME_MAX, placeholder: '项目名（推荐15个，最多25个字符）' });
 }
 
 // 远程清单：从 GitHub 等地址拉取项目表
@@ -7620,10 +7696,11 @@ function normalizeSubmissions(raw, base) {
   }).filter(Boolean);
 }
 function updateSubmissionInbox() {
-  const btn = $('#psInbox');
-  if (!btn) return;
-  btn.classList.toggle('has', submissionItems.length > 0);
-  btn.title = '📮 投稿箱' + (submissionItems.length ? '（' + submissionItems.length + ' 条）' : '（暂无投稿）');
+  const btns = [$('#psInbox'), $('#pickerInbox')].filter(Boolean);
+  btns.forEach(btn => {
+    btn.classList.toggle('has', submissionItems.length > 0);
+    btn.title = '📮 投稿箱' + (submissionItems.length ? '（' + submissionItems.length + ' 条）' : '（暂无投稿）');
+  });
 }
 function setSubmissions(raw, base) {
   submissionSourceUrl = base || submissionSourceUrl;
@@ -8584,7 +8661,7 @@ function bindEvents() {
   if (psBatchFolder) psBatchFolder.addEventListener('click', promptBatchMoveToFolder);
   $('#psImport').addEventListener('click', () => {
     $('#projSwitch').classList.remove('show');
-    const f = $('#importFile'); f.value = ''; f.click();
+    openImportFilePicker();
   });
   const psPull = $('#psPull');
   if (psPull) psPull.addEventListener('click', () => {
@@ -8593,6 +8670,8 @@ function bindEvents() {
   });
   const psInbox = $('#psInbox');
   if (psInbox) psInbox.addEventListener('click', () => openSubmissionModal());
+  const pickerInbox = $('#pickerInbox');
+  if (pickerInbox) pickerInbox.addEventListener('click', () => openSubmissionModal());
   const subSearch = $('#subSearch');
   if (subSearch) subSearch.addEventListener('input', () => {
     clearTimeout(submissionSearchTimer);
@@ -8793,10 +8872,34 @@ function bindEvents() {
 
   // 导入 / 导出 / 打印
   $('#btnImport').addEventListener('click', () => {
-    const input = $('#importFile');
-    input.value = '';
-    input.click();
+    openImportFilePicker();
   });
+  // 点击导入时优先打开系统文件选择器；Chromium 桌面可从「下载」目录开始
+  // 浏览器安全限制：网页不能后台扫描或自动读取本机下载目录，必须由用户选中文件
+  async function openImportFilePicker() {
+    const input = $('#importFile');
+    if (!input) return;
+    input.value = '';
+    if (typeof window.showOpenFilePicker === 'function') {
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: true,
+          startIn: 'downloads',
+          types: [{ description: 'CP 项目 JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const files = await Promise.all(handles.map(h => h.getFile()));
+        const dt = new DataTransfer();
+        files.forEach(f => dt.items.add(f));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // 不支持 startIn / 权限被拒：退回普通文件选择器
+      }
+    }
+    input.click();
+  }
   $('#importFile').addEventListener('change', () => {
     const input = $('#importFile');
     {
