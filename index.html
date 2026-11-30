@@ -117,6 +117,61 @@ input,select{font-family:inherit}
 }
 .ps-pull:hover{background:transparent;border:0;color:#67e8f9;text-shadow:0 0 10px #38bdf8}
 .ps-pull .dl-ico{width:19px;height:19px}
+/* 投稿箱按钮：在“拉取在线项目”左边 */
+.ps-inbox{
+  position:absolute;top:12px;right:52px;width:32px;height:32px;border-radius:8px;
+  border:0;background:transparent;color:#fbcfe8;font-size:18px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:.15s;z-index:1;
+}
+.ps-inbox:hover{background:transparent;border:0;color:#f9a8d4;text-shadow:0 0 12px #fb7185}
+.ps-inbox.has::after{
+  content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;
+  background:#fb7185;box-shadow:0 0 8px #fb7185;
+}
+#projSwitch .proj-switch-modal h2{padding-right:84px}
+/* 投稿箱弹窗：宽度/高度跟随当前项目面板 */
+#submissionModal .proj-switch-modal{width:min(600px,100%);max-height:88vh}
+#submissionModal .proj-switch-modal h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:0}
+.sub-search{
+  width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #27364d;
+  background:#0b1424;color:#e2e8f0;font-size:12.5px;outline:none;transition:.15s;flex:none;
+}
+.sub-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px #38bdf822}
+.sub-search::placeholder{color:#52627c}
+.sub-list{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;padding-right:2px}
+.sub-item{
+  border:1px solid #24344c;border-radius:12px;background:linear-gradient(180deg,#16233a,#0f1a2c);
+  padding:10px 12px;transition:.15s;
+}
+.sub-item:hover{border-color:#38bdf8;box-shadow:0 0 16px #38bdf822}
+.sub-author{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;color:#cbd5e1}
+.sub-author b{color:#e2e8f0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.sub-key{
+  flex:none;font-size:10px;font-weight:800;color:#f9a8d4;background:#2a1626;border:1px solid #4c1d35;
+  border-radius:6px;padding:2px 5px;letter-spacing:.5px;
+}
+.sub-folder-line{display:flex;align-items:center;gap:7px;margin-top:7px;min-width:0}
+.sub-folder-btn{
+  flex:none;width:30px;height:28px;border-radius:8px;border:1px solid #334155;background:#111d30;
+  color:#fbbf24;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.15s;padding:0;
+}
+.sub-folder-btn:hover{border-color:#fbbf24;background:#2a2109;box-shadow:0 0 12px -4px #fbbf24}
+.sub-folder-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.4)}
+.sub-folder-name{font-size:12.5px;font-weight:700;color:#fde68a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sub-drive{flex:none;font-size:10px;color:#7dd3fc;border:1px solid #164e63;background:#164e6322;border-radius:6px;padding:2px 5px}
+.sub-pwd{flex:none;font-size:10px;color:#fda4af;border:1px solid #7f1d3a;background:#2a1626;border-radius:6px;padding:2px 5px}
+.sub-empty{padding:18px 12px;text-align:center;font-size:12px;color:#64748b;line-height:1.7}
+#subPasswordModal .modal{width:min(380px,96vw);max-height:90vh}
+.sub-pwd-value{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0b1424;color:#fde68a;font-size:15px;text-align:center;font-weight:700;letter-spacing:1px}
+@media (max-width:480px){
+  .ps-inbox{right:48px;width:30px;height:30px;font-size:17px}
+  #projSwitch .proj-switch-modal h2{padding-right:76px}
+  .sub-list{max-height:52vh}
+  .sub-item{padding:9px 10px}
+  .sub-folder-name{font-size:12px}
+  .sub-drive,.sub-pwd{font-size:9.5px;padding:2px 4px}
+}
 .dl-ico{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2.3;
   stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #btnPullProject{display:inline-flex;align-items:center;gap:5px}
@@ -129,7 +184,7 @@ input,select{font-family:inherit}
 .tbtn.layout{padding:5px 9px;font-weight:700;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
 .tbtn.layout .layout-ico{font-size:14px;line-height:1}
 .tbtn.layout .layout-label{font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
-@media (max-width:1100px){.tbtn.layout .layout-label{display:none}.tbtn.layout{padding:5px 8px}}
+@media (max-width:1234px){.tbtn.layout .layout-label{display:none}.tbtn.layout{padding:5px 8px}}
 .grow{flex:1}
 .modes{display:flex;gap:4px;background:#131d2e;border:1px solid #1e293b;border-radius:11px;padding:3px}
 .mode-btn{
@@ -1293,6 +1348,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 <!-- ================= 项目切换 ================= -->
 <div class="modal-mask" id="projSwitch">
   <div class="modal proj-switch-modal">
+    <button class="ps-inbox" id="psInbox" title="📮 投稿箱：出题人网盘文件夹">📮</button>
     <button class="ps-pull" id="psPull" title="从远程清单拉取 / 切换项目（未改动沿用本地缓存）"><svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M5 17.5V20h14v-2.5"/></svg></button>
     <h2>📁 当前项目：<span id="psCurName">未命名项目</span></h2>
     <h3>点选其他项目即切换，各自数据独立保存，互不混淆</h3>
@@ -1308,6 +1364,33 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     </div>
     <div class="row" style="justify-content:flex-end;margin-top:8px">
       <button class="btn-primary" data-close="projSwitch">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 投稿箱 ================= -->
+<div class="modal-mask" id="submissionModal">
+  <div class="modal proj-switch-modal">
+    <h2>📮 投稿箱</h2>
+    <h3>点击文件夹图标打开网盘；有密码会自动复制，打不开时可手动复制</h3>
+    <input type="search" id="subSearch" class="sub-search" placeholder="搜索出题人 / 文件夹名称">
+    <div class="sub-list" id="subList"><div class="sub-empty">还没有投稿数据：请确认远程 projects.json 里有 submissions 数组。</div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:2px">
+      <button class="btn-primary" data-close="submissionModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 密码复制兜底：浏览器不允许自动复制时使用 -->
+<div class="modal-mask" id="subPasswordModal">
+  <div class="modal">
+    <h2 id="subPwdTitle">🔑 网盘密码</h2>
+    <h3 id="subPwdHint" style="white-space:normal">复制密码后再打开网盘；如果浏览器拦截了自动复制，在下面手动复制。</h3>
+    <input type="text" id="subPwdValue" class="sub-pwd-value" readonly>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn-ghost" id="subPwdCopy">复制密码</button>
+      <button class="btn-primary" id="subPwdOpen">复制并打开</button>
+      <button class="btn-ghost" data-close="subPasswordModal">关闭</button>
     </div>
   </div>
 </div>
@@ -3006,7 +3089,7 @@ function renderScores() {
     panel.appendChild(card);
   });
   panel.style.display = state.role === 'author' ? 'none' : '';
-  $('#btnToggleStats').textContent = (innerWidth <= 1100 || isTabletUI())
+  $('#btnToggleStats').textContent = isHeaderCompact()
     ? (statsVisible ? '🙈' : '👁️')
     : (statsVisible ? '🙈 隐藏统计' : '👁️ 显示统计');
   syncLayoutBtn();
@@ -3541,9 +3624,12 @@ function syncMatchGrid() {
   grid.style.alignContent = 'start';
 }
 
+function isHeaderCompact() {
+  return innerWidth <= 1234 || isTabletUI();
+}
 function applyHeaderCompact() {
-  // 平板即使超过 1100px，也使用短标签：保留电脑版布局，但不把触屏顶栏挤成两三行
-  const compact = innerWidth <= 1100 || isTabletUI();
+  // 1101–1234px 这段电脑/平板窗口最容易把顶栏挤成两行：工具用图标，标题只留 💞
+  const compact = isHeaderCompact();
   const tiny = innerWidth <= 480;
   const set = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
   set('#btnAuthorRole', compact ? '👑 出题' : '👑 出题模式');
@@ -3554,8 +3640,11 @@ function applyHeaderCompact() {
   const smallScreen = isTabletUI() || (coarsePointer && innerWidth <= 900);
   set('.mode-btn[data-mode="global"]', smallScreen ? '🌐 全局' : '🌐 全局视角');
   set('.mode-btn[data-mode="match"]', smallScreen ? '💞 匹配' : '💞 匹配视角');
+  // 手机（含竖屏/横屏）保持原来的“💞 CP连线”和两行工具栏；这里只处理会被挤到第二行的平板/小窗口
+  const phoneLike = tiny || (!isTabletUI() && coarsePointer && Math.min(innerWidth, innerHeight) < 600);
+  const brandIconOnly = !phoneLike && innerWidth > 1100 && innerWidth <= 1234;
   const brand = document.querySelector('.brand');
-  if (brand) brand.textContent = smallScreen ? '💞 CP连线' : '💞 趣味CP连线游戏';
+  if (brand) brand.textContent = brandIconOnly ? '💞' : (smallScreen ? '💞 CP连线' : '💞 趣味CP连线游戏');
   // 手机：右上工具只留图标，避免导航折成三行
   const recOn = document.querySelector('#btnRec') && document.querySelector('#btnRec').classList.contains('on');
   const tools = [
@@ -3572,6 +3661,7 @@ function applyHeaderCompact() {
   });
   const rec = document.querySelector('#btnRec');
   if (rec && !recOn) { rec.textContent = compact ? '🎬' : '🎬 录屏'; rec.title = '录屏'; }
+  else if (rec && recOn) { rec.textContent = compact ? '⏹' : '⏹ 停止'; rec.title = '停止录屏'; }
 }
 
 function syncCardMax() {
@@ -7480,6 +7570,153 @@ async function loadRemoteEntry(e, opts) {
     remoteBusy = false;
   }
 }
+/* =========================================================
+   投稿箱：数据来自 projects.json 的 submissions 数组
+   submissions: [{ author, folder, url, password }]
+   ========================================================= */
+const SUBMISSION_FOLDER_MAX = 10;
+let submissionItems = [];
+let submissionShown = [];
+let submissionSourceUrl = '';
+let submissionSearchTimer = null;
+let subPwdPending = null;
+
+function submissionFolderLabel(name) {
+  const s = String(name || '').trim() || '未命名文件夹';
+  return charLength(s) > SUBMISSION_FOLDER_MAX ? sliceChars(s, SUBMISSION_FOLDER_MAX) + '…' : s;
+}
+function submissionDriveName(url) {
+  if (/pan\.baidu|yun\.baidu/i.test(url)) return '百度网盘';
+  if (/aliyundrive|alipan/i.test(url)) return '阿里云盘';
+  if (/xunlei|thunder/i.test(url)) return '迅雷';
+  if (/lanzou/i.test(url)) return '蓝奏云';
+  return '网盘';
+}
+function normalizeSubmissions(raw, base) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.submissions) ? raw.submissions : []);
+  return list.map(x => {
+    if (!x || typeof x !== 'object') return null;
+    const author = String(x.author || x.name || '').trim();
+    const folder = String(x.folder || x.folderName || '').trim();
+    const rawUrl = String(x.url || x.link || x.href || '').trim();
+    let url = '';
+    if (rawUrl) {
+      try {
+        const u = new URL(rawUrl, base || location.href);
+        if (/^https?:/i.test(u.protocol)) url = u.href;
+      } catch (e) {}
+    }
+    let password = String(x.password == null ? (x.pwd == null ? (x.pass || '') : x.pwd) : x.password).trim();
+    // 密码只接受非汉字字符；含汉字的脏数据忽略，避免复制出无法使用的内容
+    if (/[\u3400-\u9fff]/.test(password)) password = '';
+    if (!author && !folder && !url) return null;
+    return {
+      author: author || '匿名出题人',
+      folder: folder || '未命名文件夹',
+      url: url,
+      password: password,
+      drive: url ? submissionDriveName(url) : '链接无效'
+    };
+  }).filter(Boolean);
+}
+function updateSubmissionInbox() {
+  const btn = $('#psInbox');
+  if (!btn) return;
+  btn.classList.toggle('has', submissionItems.length > 0);
+  btn.title = '📮 投稿箱' + (submissionItems.length ? '（' + submissionItems.length + ' 条）' : '（暂无投稿）');
+}
+function setSubmissions(raw, base) {
+  submissionSourceUrl = base || submissionSourceUrl;
+  submissionItems = normalizeSubmissions(raw, submissionSourceUrl);
+  updateSubmissionInbox();
+  if ($('#submissionModal') && $('#submissionModal').classList.contains('show')) renderSubmissionList();
+}
+async function copySubmissionText(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) { return false; }
+}
+function showSubmissionPassword(item) {
+  if (!item) return;
+  subPwdPending = item;
+  $('#subPwdTitle').textContent = '🔑 ' + (item.folder || '网盘密码');
+  $('#subPwdValue').value = item.password || '';
+  $('#subPasswordModal').classList.add('show');
+  setTimeout(() => { const el = $('#subPwdValue'); if (el) { el.focus(); el.select(); } }, 120);
+}
+function openSubmissionLink(item) {
+  if (!item) return;
+  if (!item.url) { toast('该投稿还没有有效网盘链接'); return; }
+  let win = null;
+  try {
+    win = window.open(item.url, '_blank');
+    if (win) win.opener = null;
+  } catch (e) {}
+  if (item.password) {
+    copySubmissionText(item.password).then(ok => {
+      if (ok) toast('🔑 密码已复制：' + item.password + '，正在打开' + item.drive);
+      else { toast('密码自动复制失败，已打开密码弹窗'); showSubmissionPassword(item); }
+    });
+  } else {
+    toast('已打开' + item.drive + '：' + item.folder);
+  }
+  if (!win) toast('浏览器拦截了新窗口，请允许弹窗后重试');
+}
+function renderSubmissionList() {
+  const list = $('#subList');
+  if (!list) return;
+  const q = String(($('#subSearch') && $('#subSearch').value) || '').trim().toLowerCase();
+  submissionShown = q
+    ? submissionItems.filter(x => (x.author + ' ' + x.folder).toLowerCase().includes(q))
+    : submissionItems.slice();
+  if (!submissionItems.length) {
+    list.innerHTML = '<div class="sub-empty">还没有投稿数据：请确认远程 projects.json 里有 submissions 数组。</div>';
+    return;
+  }
+  if (!submissionShown.length) {
+    list.innerHTML = '<div class="sub-empty">没有匹配的投稿，换个出题人或文件夹名试试。</div>';
+    return;
+  }
+  list.innerHTML = submissionShown.map((x, i) => {
+    const canOpen = !!x.url;
+    const title = canOpen
+      ? '打开' + x.drive + (x.password ? '（密码会自动复制）' : '')
+      : '该投稿没有有效网盘链接';
+    return '<div class="sub-item">' +
+      '<div class="sub-author"><span class="sub-key">出题人</span><b>' + esc(x.author) + '</b></div>' +
+      '<div class="sub-folder-line">' +
+        '<button type="button" class="sub-folder-btn" data-sub-i="' + i + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (canOpen ? '' : ' disabled') + '>📁</button>' +
+        '<span class="sub-folder-name">' + esc(submissionFolderLabel(x.folder)) + '</span>' +
+        '<span class="sub-drive">' + esc(x.drive) + '</span>' +
+        (x.password ? '<span class="sub-pwd" title="有密码，点击文件夹图标自动复制">🔒 有密码</span>' : '') +
+      '</div></div>';
+  }).join('');
+}
+function openSubmissionModal() {
+  const mask = $('#submissionModal');
+  if (!mask) return;
+  const search = $('#subSearch');
+  if (search) search.value = '';
+  if ($('#projSwitch')) $('#projSwitch').classList.remove('show');
+  renderSubmissionList();
+  mask.classList.add('show');
+  setTimeout(() => { if (search) search.focus(); }, 80);
+}
+
 async function openRemoteProject(remote, preloaded, quiet, opts) {
   opts = opts || {};
   try {
@@ -7493,6 +7730,10 @@ async function openRemoteProject(remote, preloaded, quiet, opts) {
     if (data && Array.isArray(data.cards)) {           // 单个项目文件，直接载入
       if (loadProject(data)) { renderAll(); triggerAutoSave(true); return true; }
       return false;
+    }
+    // 清单里带投稿箱数据：只解析一次，弹窗打开时再渲染，避免启动时卡顿
+    if (data && (Array.isArray(data.submissions) || Array.isArray(data.projects) || Array.isArray(data.folders))) {
+      setSubmissions(data.submissions || [], remote);
     }
     const list = Array.isArray(data) ? data
       : (data && Array.isArray(data.projects) ? data.projects
@@ -8257,12 +8498,12 @@ async function toggleRecording() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       stream.getTracks().forEach(t => t.stop());
-      btn.textContent = '🎬 录屏';
+      btn.textContent = isHeaderCompact() ? '🎬' : '🎬 录屏';
       btn.classList.remove('on');
       toast('录屏已保存');
     };
     mediaRecorder.start();
-    btn.textContent = '⏹ 停止';
+    btn.textContent = isHeaderCompact() ? '⏹' : '⏹ 停止';
     btn.classList.add('on');
     toast('开始录屏');
   } catch (err) {
@@ -8349,6 +8590,36 @@ function bindEvents() {
   if (psPull) psPull.addEventListener('click', () => {
     $('#projSwitch').classList.remove('show');
     openRemotePicker();
+  });
+  const psInbox = $('#psInbox');
+  if (psInbox) psInbox.addEventListener('click', () => openSubmissionModal());
+  const subSearch = $('#subSearch');
+  if (subSearch) subSearch.addEventListener('input', () => {
+    clearTimeout(submissionSearchTimer);
+    submissionSearchTimer = setTimeout(renderSubmissionList, 80);
+  });
+  const subList = $('#subList');
+  if (subList) subList.addEventListener('click', e => {
+    const btn = e.target.closest('.sub-folder-btn');
+    if (!btn || btn.disabled) return;
+    const item = submissionShown[Number(btn.dataset.subI)];
+    if (item) openSubmissionLink(item);
+  });
+  const subPwdCopy = $('#subPwdCopy');
+  if (subPwdCopy) subPwdCopy.addEventListener('click', async () => {
+    if (!subPwdPending) return;
+    const ok = await copySubmissionText(subPwdPending.password);
+    toast(ok ? '🔑 密码已复制' : '复制失败，请手动选择密码');
+  });
+  const subPwdOpen = $('#subPwdOpen');
+  if (subPwdOpen) subPwdOpen.addEventListener('click', async () => {
+    if (!subPwdPending) return;
+    // 先同步开窗保留用户手势，再复制；避免 await 后弹窗被拦截
+    let win = null;
+    try { win = window.open(subPwdPending.url, '_blank'); if (win) win.opener = null; } catch (e) {}
+    await copySubmissionText(subPwdPending.password);
+    if (!win) toast('浏览器拦截了新窗口，请允许弹窗');
+    $('#subPasswordModal').classList.remove('show');
   });
   $('#psExportQ').addEventListener('click', () => exportQuestion());
   $('#psRename').addEventListener('click', renameProject);

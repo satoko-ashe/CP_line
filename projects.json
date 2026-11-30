@@ -4,8 +4,14 @@
       "name": "数字连线",
       "path": "数字连线",
       "files": [
-        { "name": "【潮州话】数字1~10连线", "file": "【潮州话】数字1~10连线.json" },
-        { "name": "【泰语】数字1~10连线", "file": "【泰语】数字1~10连线.json" }
+        {
+          "name": "【潮州话】数字1~10连线",
+          "file": "【潮州话】数字1~10连线.json"
+        },
+        {
+          "name": "【泰语】数字1~10",
+          "file": "【泰语】数字1~10.json"
+        }
       ]
     },
     {
@@ -15,6 +21,14 @@
     {
       "name": "BL_泰腐CP",
       "file": "BL_泰腐CP.json"
+    }
+  ],
+  "submissions": [
+    {
+      "author": "satoko",
+      "folder": "泰语学习卡片",
+      "url": "https://pan.xunlei.com/s/VP7hESGg8ny-fOep32e9fBbCA1?pwd=rsqg#",
+      "password": ""
     }
   ]
 }
