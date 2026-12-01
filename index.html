@@ -35,7 +35,7 @@ input,select{font-family:inherit}
 #topbar .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #btnRec.on{background:#3a0d17;border-color:#ef4444;color:#fecdd3;box-shadow:0 0 10px #ef444455}
 .bar-main,.bar-sub{display:contents}
-/* 手机强制两行：第一行项目名 + 三种模式；第二行从视角切换开始 */
+/* 手机竖屏强制两行：第一行项目名 + 三种模式；第二行从视角切换开始。横屏仍单行 */
 body.phone-two-row .bar-main,body.phone-two-row .bar-sub{
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;
 }
@@ -3706,7 +3706,8 @@ function applyHeaderCompact() {
   // 顶栏紧凑时统一短标签；深蓝圆点替代容易隐身的蓝色地球图标
   const coarsePointer = (navigator.maxTouchPoints || 0) > 0 || matchMedia('(pointer: coarse)').matches;
   const smallScreen = isTabletUI() || (coarsePointer && innerWidth <= 900);
-  const phoneUI = coarsePointer && innerWidth <= 900;
+  // 只有手机竖屏才强制两行；手机横屏空间够，恢复单行（平板仍单行）
+  const phoneUI = coarsePointer && innerWidth <= 900 && !isTabletUI() && innerHeight > innerWidth;
   document.body.classList.toggle('phone-two-row', phoneUI);
   document.body.classList.toggle('hide-capture', smallScreen);
   const globalBtn = document.querySelector('.mode-btn[data-mode="global"]');
