@@ -8591,6 +8591,52 @@ function prepareShotPhotoFallback(root) {
   });
   return changed;
 }
+// html2canvas 不支持 object-fit，会把照片直接拉满容器造成“变形”。
+// 截图前按图片容器比例预先裁成同样比例，html2canvas 再画就不会拉伸。
+function prepareShotImageFits(root) {
+  const changed = [];
+  if (!root) return changed;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  root.querySelectorAll('img').forEach(img => {
+    const rect = img.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    const fit = getComputedStyle(img).objectFit;
+    if (fit !== 'cover' && fit !== 'contain') return;
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(2, Math.round(rect.width * scale));
+      cv.height = Math.max(2, Math.round(rect.height * scale));
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      if (fit === 'contain') {
+        const bg = getComputedStyle(img.parentElement || root).backgroundColor;
+        ctx.fillStyle = (bg && bg !== 'rgba(0, 0, 0, 0)') ? bg : '#0a1424';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+      }
+      const imgRatio = nw / nh, boxRatio = cv.width / cv.height;
+      let dw = cv.width, dh = cv.height;
+      if ((fit === 'cover' && imgRatio > boxRatio) || (fit === 'contain' && imgRatio < boxRatio)) {
+        dh = cv.height; dw = dh * imgRatio;
+      } else {
+        dw = cv.width; dh = dw / imgRatio;
+      }
+      ctx.drawImage(img, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+      const prevSrc = img.getAttribute('src') || '';
+      const prevFit = img.style.objectFit;
+      const prevW = img.style.width;
+      const prevH = img.style.height;
+      img.setAttribute('src', cv.toDataURL('image/png'));
+      img.style.objectFit = 'fill';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      changed.push([img, prevSrc, prevFit, prevW, prevH]);
+    } catch (e) { /* 跨域图片无法预裁时保持原样 */ }
+  });
+  return changed;
+}
+
 function waitShotImages(imgs) {
   return Promise.all(imgs.map(([img]) => {
     if (img.complete) return Promise.resolve();
@@ -8607,61 +8653,48 @@ function preloadShotLib() {
   if (typeof window.html2canvas === 'function') return;
   withShotLib(() => {});
 }
-async function captureScreenFrame() {
-  const stream = await navigator.mediaDevices.getDisplayMedia({
-    video: { frameRate: 30 },
-    audio: false
-  });
-  const video = document.createElement('video');
-  video.muted = true;
-  video.playsInline = true;
-  video.srcObject = stream;
-  video.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
-  document.body.appendChild(video);
-  try {
-    await new Promise(resolve => {
-      const done = () => resolve();
-      if (video.readyState >= 1) { done(); return; }
-      video.addEventListener('loadedmetadata', done, { once: true });
-      setTimeout(done, 900);
-    });
-    await video.play().catch(() => {});
-    await new Promise(resolve => {
-      let done = false;
-      const finish = () => { if (!done) { done = true; resolve(); } };
-      if (typeof video.requestVideoFrameCallback === 'function') {
-        video.requestVideoFrameCallback(finish);
-      }
-      setTimeout(finish, 450);
-    });
-    const w = video.videoWidth || (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().width) || 0;
-    const h = video.videoHeight || (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().height) || 0;
-    if (!w || !h) throw new Error('没有获取到画面');
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const ctx = cv.getContext('2d');
-    ctx.drawImage(video, 0, 0, w, h);
-    return { canvas: cv, width: w, height: h };
-  } finally {
-    try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-    try { video.remove(); } catch (e) {}
-  }
-}
 function exportImage() {
-  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
-    toast('当前浏览器不支持整屏截图，请使用 Chrome / Edge');
-    return;
-  }
-  captureScreenFrame().then(({ canvas, width, height }) => {
-    const url = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'CP连线_' + stamp() + '.png';
-    a.click();
-    toast('截图已保存（' + width + '×' + height + '）');
-  }).catch(err => {
-    toast(err && err.name === 'NotAllowedError' ? '截图已取消' : '截图失败，请重试');
-  });
+  const run = async () => {
+    const html2canvas = window.html2canvas;
+    if (typeof html2canvas !== 'function') { toast('截图库未就绪，请稍后重试'); return; }
+    const bodyEl = document.body;
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const srcChanged = prepareShotPhotoFallback(bodyEl);
+    let fitChanged = [];
+    try {
+      await waitShotImages(srcChanged);
+      fitChanged = prepareShotImageFits(bodyEl);
+      await waitShotImages(fitChanged.map(x => [x[0]]));
+      const cv = await html2canvas(bodyEl, {
+        backgroundColor: '#0b1120',
+        scale,
+        useCORS: true,
+        logging: false,
+        width: document.documentElement.clientWidth,
+        height: document.documentElement.clientHeight,
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight,
+        scrollX: 0,
+        scrollY: 0
+      });
+      const url = cv.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CP连线_' + stamp() + '.png';
+      a.click();
+      toast('全屏截图已保存');
+    } finally {
+      fitChanged.forEach(([img, prevSrc, prevFit, prevW, prevH]) => {
+        if (!img) return;
+        img.setAttribute('src', prevSrc);
+        img.style.objectFit = prevFit;
+        img.style.width = prevW;
+        img.style.height = prevH;
+      });
+      srcChanged.forEach(([img, prev]) => { if (img) img.setAttribute('src', prev); });
+    }
+  };
+  withShotLib(() => { run().catch(() => toast('截图失败，请重试')); });
 }
 let rotateDismissed = false;
 // 平板：短边 >= 600，建议横屏；手机竖屏更顺手，不弹提示
@@ -9508,6 +9541,7 @@ document.addEventListener('touchmove', e => {
   if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
 }, { passive: false });
 initApp();
+setTimeout(preloadShotLib, 1200);
 </script>
 </body>
 </html>
