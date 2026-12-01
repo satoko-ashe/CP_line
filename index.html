@@ -35,7 +35,7 @@ input,select{font-family:inherit}
 #topbar .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{font-size:16px;font-weight:800;letter-spacing:.5px;color:#f8fafc;white-space:nowrap}
 .proj-name{font-size:12px;color:#38bdf8;background:#0f2a42;border:1px solid #1e4d70;
-  padding:2px 10px;border-radius:999px;max-width:130px;min-width:0;flex:0 1 130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:2px 10px;border-radius:999px;max-width:130px;min-width:0;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   cursor:pointer;transition:.18s;font-family:inherit}
 .proj-name:hover{background:#10395a;border-color:#38bdf8;box-shadow:0 0 12px #38bdf84d}
 .proj-name::after{content:' ▾';opacity:.75;font-size:10px}
@@ -222,6 +222,11 @@ body.compact-ui .ps-item .ps-meta{display:none}
   box-shadow:0 6px 16px -8px #db2777}
 .mode-btn[data-mode].active{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff;font-weight:700;
   box-shadow:0 6px 16px -8px #38bdf8}
+/* 全局视角的深蓝网格圆球：亮蓝选中背景下仍有明显色差 */
+.view-globe{
+  width:15px;height:15px;flex:none;margin-right:5px;vertical-align:-2px;
+  filter:drop-shadow(0 0 2px rgba(224,242,254,.55));
+}
 
 /* 计分面板 */
 .score-panel{
@@ -283,6 +288,7 @@ main{
 }
 .author-bar .ab-link:hover{background:rgba(251,114,153,.2);border-color:#fb7299;color:#fff;box-shadow:0 0 16px -4px #fb7299}
 .author-bar .ab-link svg{width:15px;height:15px;flex:none}
+.author-bar .ab-link.icon-only{padding:4px 8px;gap:0}
 .author-bar .ab-add{
   display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;
   background:#131f33;border:1px dashed #2c3d58;color:#7c8aa3;font-size:11.5px;transition:.15s;
@@ -1207,7 +1213,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   #topbar{padding:10px 14px 8px;gap:9px}
   #topbar .bar{gap:9px;row-gap:8px}
   .brand{font-size:17px}
-  .proj-name{font-size:13px;padding:4px 12px}
+  .proj-name{font-size:13px;padding:4px 12px;max-width:140px}
   .tbtn{font-size:13px;padding:7px 12px;border-radius:10px}
   .tbtn.layout{padding:7px 9px}
   .tbtn.layout .layout-label{display:none}
@@ -1279,7 +1285,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 
     <!-- 视图切换 -->
     <div class="modes">
-      <button class="mode-btn active" data-mode="global">🌐 全局视角</button>
+      <button class="mode-btn active" data-mode="global"><svg class="view-globe" viewBox="0 0 24 24" fill="none" stroke="#08243f" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/><path d="M5.2 7.5h13.6M5.2 16.5h13.6"/></svg>全局视角</button>
       <button class="mode-btn" data-mode="match">💞 匹配视角</button>
     </div>
 
@@ -1712,8 +1718,16 @@ const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_BILI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="7" width="18.8" height="13.4" rx="4"/><path d="M7.2 3.6l3 3.2M16.8 3.6l-3 3.2"/><path d="M8.4 12.2v2.4M15.6 12.2v2.4"/></svg>';
 const ICON_YT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="5.6" width="19.6" height="12.8" rx="4"/><path d="M10.4 9.4l4.4 2.6-4.4 2.6z" fill="currentColor" stroke="none"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.4"/><path d="M10 8.6l5.2 3.4-5.2 3.4z" fill="currentColor" stroke="none"/></svg>';
+const ICON_VIEW_GLOBE = '<svg class="view-globe" viewBox="0 0 24 24" fill="none" stroke="#08243f" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/><path d="M5.2 7.5h13.6M5.2 16.5h13.6"/></svg>';
 const ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.2 12 3.6l8 6.6"/><path d="M6.4 9.4v10.6h11.2V9.4"/></svg>';
 
+const AUTHOR_NAME_DISPLAY = 4;
+function displayAuthorName(name) {
+  const full = String(name || '').trim();
+  return charLength(full) > AUTHOR_NAME_DISPLAY
+    ? sliceChars(full, AUTHOR_NAME_DISPLAY) + '…'
+    : full;
+}
 // 个人主页链接 → 平台图标
 function accountMeta(url) {
   const u = String(url || '').trim().toLowerCase();
@@ -1743,12 +1757,12 @@ function makeAuthorBar() {
   const ro = state.locked;
   let html = '<span class="ab-tag">✍️ 出题人</span>';
   html += name
-    ? '<span class="ab-sign">' + esc(name) + '</span>' + (ro ? '' : '<button class="ab-mini" data-ab="edit" title="修改署名">✎</button>')
+    ? '<span class="ab-sign" title="' + esc(name) + '">' + esc(displayAuthorName(name)) + '</span>' + (ro ? '' : '<button class="ab-mini" data-ab="edit" title="修改署名">✎</button>')
     : (ro ? '<span class="ab-sign muted">未署名</span>' : '<input class="ab-input" id="abInput" maxlength="20" placeholder="输入出题人姓名">');
 
   if (meta) {
-    html += '<a class="ab-link" href="' + esc(state.author.url) + '" target="_blank" rel="noopener noreferrer">' +
-      meta.icon + '<span>' + meta.label + '</span></a>' +
+    html += '<a class="ab-link icon-only" href="' + esc(state.author.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(meta.label) + '" aria-label="' + esc(meta.label) + '">' +
+      meta.icon + '</a>' +
       (ro ? '' : '<button class="ab-mini" data-ab="url" title="修改链接">✎</button>');
   } else if (!ro) {
     html += '<button class="ab-add" data-ab="url">＋ 账号链接</button>';
@@ -3676,11 +3690,12 @@ function applyHeaderCompact() {
   set('#btnAuthorRole', compact ? '👑 出题' : '👑 出题模式');
   set('#btnPlayerRole', compact ? '🎮 玩家' : '🎮 玩家模式');
   set('#btnGradeRole', compact ? '🖋 批改' : '🖋 批改模式');
-  // 平板 / 手机统一短标签 + 图标；电脑始终显示完整标题与视角名
+  // 顶栏紧凑时统一短标签；深蓝圆点替代容易隐身的蓝色地球图标
   const coarsePointer = (navigator.maxTouchPoints || 0) > 0 || matchMedia('(pointer: coarse)').matches;
   const smallScreen = isTabletUI() || (coarsePointer && innerWidth <= 900);
-  set('.mode-btn[data-mode="global"]', smallScreen ? '🌐 全局' : '🌐 全局视角');
-  set('.mode-btn[data-mode="match"]', smallScreen ? '💞 匹配' : '💞 匹配视角');
+  const globalBtn = document.querySelector('.mode-btn[data-mode="global"]');
+  if (globalBtn) globalBtn.innerHTML = ICON_VIEW_GLOBE + (compact ? '全局' : '全局视角');
+  set('.mode-btn[data-mode="match"]', compact ? '💞 匹配' : '💞 匹配视角');
   // 小窗口（平板/手机）品牌只留图标；电脑宽屏保留完整名称
   const brand = document.querySelector('.brand');
   if (brand) brand.textContent = compact ? '💞' : '💞 趣味CP连线游戏';
@@ -3703,6 +3718,11 @@ function applyHeaderCompact() {
   const rec = document.querySelector('#btnRec');
   if (rec && !recOn) { rec.textContent = compact ? '🎬' : '🎬 录屏'; rec.title = '录屏'; }
   else if (rec && recOn) { rec.textContent = compact ? '⏹' : '⏹ 停止'; rec.title = '停止录屏'; }
+  // 平板 / 手机有系统截图、录屏，隐藏网页内这两个按钮；桌面窗口保留
+  ['#btnShot', '#btnRec'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.hidden = !!smallScreen;
+  });
 }
 
 function syncCardMax() {
