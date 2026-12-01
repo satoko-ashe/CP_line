@@ -33,6 +33,15 @@ input,select{font-family:inherit}
   padding:8px 12px 6px;display:flex;flex-direction:column;gap:8px;
 }
 #topbar .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#btnRec.on{background:#3a0d17;border-color:#ef4444;color:#fecdd3;box-shadow:0 0 10px #ef444455}
+.bar-main,.bar-sub{display:contents}
+/* 手机强制两行：第一行项目名 + 三种模式；第二行从视角切换开始 */
+body.phone-two-row .bar-main,body.phone-two-row .bar-sub{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;
+}
+body.phone-two-row .bar-sub .grow{flex:1}
+/* 平板 / 手机隐藏网页截图、录屏（JS 也会同步 hidden，CSS 兜底） */
+body.hide-capture #btnShot,body.hide-capture #btnRec{display:none !important}
 .brand{font-size:16px;font-weight:800;letter-spacing:.5px;color:#f8fafc;white-space:nowrap}
 .proj-name{font-size:12px;color:#38bdf8;background:#0f2a42;border:1px solid #1e4d70;
   padding:2px 10px;border-radius:999px;max-width:130px;min-width:0;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -1272,6 +1281,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 <!-- ================= 顶栏 ================= -->
 <div id="topbar">
   <div class="bar">
+    <div class="bar-main">
     <div class="brand">💞 趣味CP连线游戏</div>
     <button class="proj-name" id="projName" title="点击切换 / 新建 / 重命名项目">未命名项目</button>
 
@@ -1282,8 +1292,10 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
       <button class="mode-btn" data-role="player" id="btnPlayerRole">🎮 玩家模式</button>
       <button class="mode-btn" data-role="grade" id="btnGradeRole">🖋 批改模式</button>
     </div>
+    </div>
 
-    <!-- 视图切换 -->
+    <!-- 视图切换：手机第二行从这里开始 -->
+    <div class="bar-sub">
     <div class="modes">
       <button class="mode-btn active" data-mode="global"><svg class="view-globe" viewBox="0 0 24 24" fill="none" stroke="#08243f" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/><path d="M5.2 7.5h13.6M5.2 16.5h13.6"/></svg>全局视角</button>
       <button class="mode-btn" data-mode="match">💞 匹配视角</button>
@@ -1296,6 +1308,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <button class="tbtn" id="btnShot">📷 截图</button>
     <button class="tbtn" id="btnRec">🎬 录屏</button>
     <button class="tbtn" id="btnFullscreen">🔍 全屏</button>
+    </div>
   </div>
   <div class="score-panel" id="scorePanel"></div>
 </div>
@@ -3693,6 +3706,9 @@ function applyHeaderCompact() {
   // 顶栏紧凑时统一短标签；深蓝圆点替代容易隐身的蓝色地球图标
   const coarsePointer = (navigator.maxTouchPoints || 0) > 0 || matchMedia('(pointer: coarse)').matches;
   const smallScreen = isTabletUI() || (coarsePointer && innerWidth <= 900);
+  const phoneUI = coarsePointer && innerWidth <= 900;
+  document.body.classList.toggle('phone-two-row', phoneUI);
+  document.body.classList.toggle('hide-capture', smallScreen);
   const globalBtn = document.querySelector('.mode-btn[data-mode="global"]');
   if (globalBtn) globalBtn.innerHTML = ICON_VIEW_GLOBE + (compact ? '全局' : '全局视角');
   set('.mode-btn[data-mode="match"]', compact ? '💞 匹配' : '💞 匹配视角');
@@ -3717,7 +3733,7 @@ function applyHeaderCompact() {
   });
   const rec = document.querySelector('#btnRec');
   if (rec && !recOn) { rec.textContent = compact ? '🎬' : '🎬 录屏'; rec.title = '录屏'; }
-  else if (rec && recOn) { rec.textContent = compact ? '⏹' : '⏹ 停止'; rec.title = '停止录屏'; }
+  else if (rec && recOn) { rec.textContent = compact ? '🔴' : '🔴 录制中'; rec.title = '点击结束录屏'; }
   // 平板 / 手机有系统截图、录屏，隐藏网页内这两个按钮；桌面窗口保留
   ['#btnShot', '#btnRec'].forEach(sel => {
     const el = document.querySelector(sel);
@@ -8590,77 +8606,62 @@ function preloadShotLib() {
   if (typeof window.html2canvas === 'function') return;
   withShotLib(() => {});
 }
-function exportImage() {
-  const run = () => {
-    const html2canvas = window.html2canvas;
-    if (typeof html2canvas !== 'function') { toast('截图库未就绪，请稍后重试'); return; }
-    const mainEl = $('#main');
-    const scoreEl = $('#scorePanel');
-    if (!mainEl) { toast('截图失败，请重试'); return; }
-    const scale = Math.min(2, window.devicePixelRatio || 1);
-    const opt = { backgroundColor: '#0b1120', scale, useCORS: true, logging: false };
-    const hasScore = !!(scoreEl && scoreEl.children.length);
-    const changed = prepareShotPhotoFallback(mainEl);
-    const restoreShot = () => changed.forEach(([img, prev]) => { img.setAttribute('src', prev); });
-    waitShotImages(changed).then(() => {
-      const jobs = [];
-      if (hasScore) jobs.push(html2canvas(scoreEl, opt));
-      jobs.push(html2canvas(mainEl, opt));
-      return Promise.all(jobs);
-    }).then(list => {
-      const mainCv = list[list.length - 1];
-      const rawScore = hasScore ? list[0] : null;
-      const scoreCv = (rawScore && rawScore.width > 1 && rawScore.height > 1) ? rawScore : null;
-      const ratio = mainCv.width / Math.max(1, mainEl.getBoundingClientRect().width);
-      const gap = hasScore ? Math.round(10 * ratio) : 0;
-      const W = Math.max(mainCv.width, scoreCv ? scoreCv.width : 0);
-      const H = mainCv.height + (scoreCv ? scoreCv.height + gap : 0);
-      const out = document.createElement('canvas');
-      out.width = W; out.height = H;
-      const ctx = out.getContext('2d');
-      ctx.fillStyle = '#0b1120';
-      ctx.fillRect(0, 0, W, H);
-
-      let mainY = 0;
-      if (scoreCv) {
-        ctx.drawImage(scoreCv, Math.round((W - scoreCv.width) / 2), 0);
-        mainY = scoreCv.height + gap;
+async function captureScreenFrame() {
+  const stream = await navigator.mediaDevices.getDisplayMedia({
+    video: { frameRate: 30 },
+    audio: false
+  });
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.srcObject = stream;
+  video.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  document.body.appendChild(video);
+  try {
+    await new Promise(resolve => {
+      const done = () => resolve();
+      if (video.readyState >= 1) { done(); return; }
+      video.addEventListener('loadedmetadata', done, { once: true });
+      setTimeout(done, 900);
+    });
+    await video.play().catch(() => {});
+    await new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        video.requestVideoFrameCallback(finish);
       }
-      const mainX = Math.round((W - mainCv.width) / 2);
-      ctx.drawImage(mainCv, mainX, mainY);
-
-      // 合成批改标注（画布覆盖 main 整块）
-      const d = state.annot && state.annot[state.role];
-      const cv = annotCanvas();
-      if (state.role === 'grade' && cv && d) {
-        ctx.drawImage(cv, mainX, mainY, mainCv.width, mainCv.height);
-        const fs = Math.round(14 * ratio);
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.font = '700 ' + fs + 'px "Noto Sans SC",sans-serif';
-        (d.texts || []).forEach(t => {
-          const tw = ctx.measureText(t.text).width;
-          const x = mainX + t.x * mainCv.width;
-          const y = mainY + t.y * mainCv.height;
-          ctx.fillStyle = 'rgba(2,6,23,0.75)';
-          ctx.fillRect(x, y - fs * 0.9, tw + fs * 0.8, fs * 1.8);
-          ctx.fillStyle = t.color || '#fbbf24';
-          ctx.fillText(t.text, x + fs * 0.4, y);
-        });
-        ctx.restore();
-      }
-
-      const url = out.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'CP连线_' + stamp() + '.png';
-      a.click();
-      toast('截图已保存（含玩家分数栏）');
-    }).catch(() => toast('截图失败，请重试')).finally(restoreShot);
-  };
-  withShotLib(run);
+      setTimeout(finish, 450);
+    });
+    const w = video.videoWidth || (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().width) || 0;
+    const h = video.videoHeight || (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().height) || 0;
+    if (!w || !h) throw new Error('没有获取到画面');
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(video, 0, 0, w, h);
+    return { canvas: cv, width: w, height: h };
+  } finally {
+    try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    try { video.remove(); } catch (e) {}
+  }
 }
-
+function exportImage() {
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+    toast('当前浏览器不支持整屏截图，请使用 Chrome / Edge');
+    return;
+  }
+  captureScreenFrame().then(({ canvas, width, height }) => {
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CP连线_' + stamp() + '.png';
+    a.click();
+    toast('截图已保存（' + width + '×' + height + '）');
+  }).catch(err => {
+    toast(err && err.name === 'NotAllowedError' ? '截图已取消' : '截图失败，请重试');
+  });
+}
 let rotateDismissed = false;
 // 平板：短边 >= 600，建议横屏；手机竖屏更顺手，不弹提示
 function isTabletUI() {
@@ -8698,16 +8699,58 @@ function toggleFullscreen() {
 
 let mediaRecorder = null;
 let recordedChunks = [];
-async function toggleRecording() {
+function toggleRecording() {
   const btn = $('#btnRec');
   if (mediaRecorder && mediaRecorder.state === 'recording') {
     mediaRecorder.stop();
     return;
   }
+  startRecording();
+}
+// 把系统 / 标签页声音和麦克风混合成一条录音轨道；只有一路时直接使用。
+function mixRecordingAudio(streams) {
+  const sources = streams.filter(s => s && s.getAudioTracks().length > 0);
+  if (sources.length === 0) return { tracks: [], ctx: null, nodes: [] };
+  if (sources.length === 1) {
+    return { tracks: sources[0].getAudioTracks().slice(), ctx: null, nodes: [] };
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return { tracks: sources[0].getAudioTracks().slice(), ctx: null, nodes: [] };
+  const ctx = new AC();
+  const dest = ctx.createMediaStreamDestination();
+  const nodes = sources.map(s => {
+    const node = ctx.createMediaStreamSource(s);
+    node.connect(dest);
+    return node;
+  });
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return { tracks: dest.stream.getAudioTracks(), ctx, nodes };
+}
+async function startRecording() {
+  const btn = $('#btnRec');
+  let displayStream = null, micStream = null, recStream = null, audioCtx = null;
   try {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+    // 浏览器共享窗口：系统 / 标签页声音由“共享音频”勾选决定。
+    displayStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+    // 同时请求麦克风；不授权或没有麦克风时，自动退回只录系统声音。
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+    } catch (e) { micStream = null; }
+    const systemAudio = displayStream.getAudioTracks().length > 0;
+    const micAudio = !!(micStream && micStream.getAudioTracks().length);
+    const mix = mixRecordingAudio([displayStream, micStream]);
+    audioCtx = mix.ctx;
+    recStream = new MediaStream([
+      ...displayStream.getVideoTracks(),
+      ...mix.tracks
+    ]);
+    const hasAudio = recStream.getAudioTracks().length > 0;
+    const audioLabel = systemAudio && micAudio ? '系统音 + 麦克风'
+      : micAudio ? '麦克风'
+      : systemAudio ? '系统音'
+      : (hasAudio ? '声音' : '仅画面');
     recordedChunks = [];
-    mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    mediaRecorder = new MediaRecorder(recStream, { mimeType: 'video/webm' });
     mediaRecorder.ondataavailable = e => { if (e.data.size) recordedChunks.push(e.data); };
     mediaRecorder.onstop = () => {
       const blob = new Blob(recordedChunks, { type: 'video/webm' });
@@ -8717,17 +8760,25 @@ async function toggleRecording() {
       a.download = 'CP录屏_' + stamp() + '.webm';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      stream.getTracks().forEach(t => t.stop());
+      try { displayStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { if (recStream) recStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { if (audioCtx) audioCtx.close(); } catch (e) {}
       btn.textContent = isHeaderCompact() ? '🎬' : '🎬 录屏';
+      btn.title = '录屏';
       btn.classList.remove('on');
-      toast('录屏已保存');
+      toast('录屏已保存' + (hasAudio ? '（' + audioLabel + '）' : ''));
     };
     mediaRecorder.start();
-    btn.textContent = isHeaderCompact() ? '⏹' : '⏹ 停止';
+    btn.textContent = isHeaderCompact() ? '🔴' : '🔴 录制中';
+    btn.title = '点击结束录屏';
     btn.classList.add('on');
-    toast('开始录屏');
+    toast('开始录屏（' + audioLabel + '）');
   } catch (err) {
-    toast('录屏被取消或不可用');
+    try { if (displayStream) displayStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    try { if (audioCtx) audioCtx.close(); } catch (e) {}
+    toast(err && err.name === 'NotAllowedError' ? '录屏已取消' : '录屏被取消或不可用');
   }
 }
 /* =========================================================
@@ -9456,7 +9507,6 @@ document.addEventListener('touchmove', e => {
   if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
 }, { passive: false });
 initApp();
-setTimeout(preloadShotLib, 1200);
 </script>
 </body>
 </html>
