@@ -220,6 +220,12 @@ body.compact-ui .ps-item .ps-meta{display:none}
 .tbtn.layout{padding:5px 9px;font-weight:700;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
 .tbtn.layout .layout-ico{font-size:14px;line-height:1}
 .tbtn.layout .layout-label{font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
+/* 中间信息栏折叠按钮：出题人条 / 玩家得分条 */
+.tbtn.midbar-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:27px;padding:5px 7px;font-weight:800;line-height:1}
+.tbtn.midbar-toggle .tri{display:inline-block;line-height:1;transition:transform .18s}
+.tbtn.midbar-toggle.collapsed{background:#0f2a42;border-color:#0e7490;color:#67e8f9}
+.tbtn.midbar-toggle.collapsed .tri{transform:rotate(180deg)}
+body.hide-midbar .author-bar,body.hide-midbar .score-panel{display:none !important}
 @media (max-width:1234px){.tbtn.layout .layout-label{display:none}.tbtn.layout{padding:5px 8px}}
 .grow{flex:1}
 .modes{display:flex;gap:4px;background:#131d2e;border:1px solid #1e293b;border-radius:11px;padding:3px}
@@ -655,7 +661,7 @@ main{
 .video-stop-overlay .vs-replay:hover{filter:brightness(1.12)}
 /* 视频放大浮层 */
 #videoView{position:fixed;inset:0;z-index:430;display:none;align-items:center;justify-content:center;
-  background:rgba(2,6,23,.95);backdrop-filter:blur(3px);padding:16px}
+  background:#020617;padding:16px}
 #videoView.show{display:flex}
 #videoView .wrap{position:relative;width:min(1200px,96vw);height:92vh;max-height:calc(100vh - 32px);
   background:#000;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px #000}
@@ -671,6 +677,13 @@ main{
 #videoView .x{position:fixed;top:18px;right:20px;width:38px;height:38px;border-radius:50%;
   background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:16px;z-index:8}
 #videoView .x:hover{background:#ef4444;border-color:#f87171;color:#fff}
+/* 平板全屏播放：播放不流畅时手动切换桌面/移动播放器（不改变其他布局） */
+#videoSwitch{position:fixed;top:calc(18px + env(safe-area-inset-top));left:calc(20px + env(safe-area-inset-left));
+  z-index:9;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:9px 14px;border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#bae6fd;
+  font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 24px #0008;cursor:pointer}
+#videoSwitch:hover{background:#0e7490;border-color:#67e8f9;color:#fff}
+#videoSwitch[hidden]{display:none}
 /* 查看原图 */
 #origView{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;
   background:rgba(2,6,23,.94);backdrop-filter:blur(4px);padding:18px}
@@ -1302,6 +1315,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     </div>
 
     <div class="grow"></div>
+    <button class="tbtn midbar-toggle" id="btnToggleMidbar" type="button" title="隐藏中间信息栏（出题人 / 玩家得分）" aria-label="隐藏中间信息栏" aria-expanded="true"><span class="tri">▼</span></button>
     <button class="tbtn layout" id="btnToggleLayout" title="统一切换卡片显示：单图 / 多宫格"><span class="layout-ico">⊞</span><span class="layout-label">多图显示</span></button>
     <button class="tbtn" id="btnToggleStats">👁️ 显示统计</button>
     <button class="tbtn" id="btnSettings">⚙ 设置</button>
@@ -1645,6 +1659,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 </div>
 
 <div id="videoView">
+  <button class="vp-switch" id="videoSwitch" type="button" aria-label="切换视频播放器" hidden>⇄ 换移动播放器</button>
   <button class="x" id="videoClose" title="关闭">✕</button>
   <div class="wrap" id="videoWrap"></div>
 </div>
@@ -1933,6 +1948,7 @@ let replaceTarget = null;
 let filterPlayerId = '';
 let filterCardId = '';
 let statsVisible = false;
+let midbarHidden = false;
 let editingCard = null;
 let openProjFolders = new Set();
 let selectedProjIds = new Set();
@@ -3129,6 +3145,25 @@ function toggleGlobalLayout() {
   triggerAutoSave();
   toast(target === 'grid' ? '已统一切换为多宫格' : '已统一切换为单图');
 }
+function updateMidbarButton() {
+  const btn = $('#btnToggleMidbar');
+  if (!btn) return;
+  btn.classList.toggle('collapsed', midbarHidden);
+  btn.setAttribute('aria-expanded', String(!midbarHidden));
+  btn.title = midbarHidden ? '显示中间信息栏（出题人 / 玩家得分）' : '隐藏中间信息栏（出题人 / 玩家得分）';
+  btn.setAttribute('aria-label', btn.title);
+}
+function toggleMidbar() {
+  midbarHidden = !midbarHidden;
+  document.body.classList.toggle('hide-midbar', midbarHidden);
+  updateMidbarButton();
+  // 隐藏后让卡片 / 匹配区重新计算可用高度，连线也跟着重绘
+  requestAnimationFrame(() => {
+    if (state.mode === 'global') { syncCardMax(); drawLines(); }
+    syncMatchHeights();
+    syncAnnotGeom();
+  });
+}
 function renderScores() {
   const panel = $('#scorePanel');
   panel.innerHTML = '';
@@ -3747,7 +3782,8 @@ function syncCardMax() {
   if (!gv || !gv.clientHeight) return;
   const rows = Math.max(1, gv.querySelectorAll('.g-row').length);
   const bar = gv.querySelector('.author-bar');
-  const barH = bar ? bar.offsetHeight + 8 : 0;
+  const barVisible = bar && getComputedStyle(bar).display !== 'none';
+  const barH = barVisible ? bar.offsetHeight + 8 : 0;
   const avail = gv.clientHeight - barH;
   const rowH = (avail - 8 * (rows - 1)) / rows;
   const cardH = Math.min(rowH - 56, 340);
@@ -4928,11 +4964,23 @@ function setQueryParam(url, key, value) {
     return u.href;
   } catch (e) { return url; }
 }
+// 平板全屏播放时手动切换播放器；仅本次页面会话有效，刷新后回到默认/URL 参数
+let biliPlayerOverride = null;
 // 小屏/触屏优先用 B 站自己的网页播放器，绕开 player.html 在移动端跳转到 mbplayer 的链路；
 // 这条链路容易触发“打开哔哩哔哩 APP”，不是我们页面想做的跳转。
 function preferBiliMobilePlayer() {
   const touch = (navigator.maxTouchPoints || 0) > 0 || (matchMedia && matchMedia('(pointer:coarse)').matches);
-  return !!touch && (isTabletUI() || innerWidth <= 900);
+  if (!touch) return false;
+  // 平板按钮切换优先；离开平板尺寸后不再沿用这个临时选择
+  if (biliPlayerOverride && isTabletUI()) return biliPlayerOverride === 'mobile';
+  // 平板默认试用桌面 player.html；手机仍用移动播放器。
+  // 临时 A/B：?bili=mobile 切回移动播放器，?bili=desktop 强制桌面播放器。
+  let mode = '';
+  try { mode = new URLSearchParams(location.search).get('bili') || ''; } catch (e) {}
+  if (mode === 'mobile') return true;
+  if (mode === 'desktop') return false;
+  if (isTabletUI()) return false;
+  return innerWidth <= 900;
 }
 function biliMobilePlayerUrl(src) {
   try {
@@ -5088,7 +5136,9 @@ function videoFallbackNode(url, text) {
 function showVideoFallback(url, text) {
   const v = $('#videoView'), w = $('#videoWrap');
   if (!v || !w) return;
+  stopBackgroundVideoFrames();
   clearVideoStopTimer(w);
+  hideVideoSwitch();
   w.innerHTML = '';
   const box = videoFallbackNode(url, text || '该链接不支持内嵌播放，可尝试跳转到标签页打开');
   box.classList.add('show', 'only');
@@ -5252,11 +5302,52 @@ function applyVideoStop(container, emb, seconds, opts) {
   setTimeout(startTimer, 1800);
 }
 
+function stopBackgroundVideoFrames() {
+  // 全屏播放前卸掉后台已加载的预览播放器，避免平板同时解码两个 B 站 iframe / 视频。
+  ['#ciPlayer', '#giftStage'].forEach(sel => {
+    const box = document.querySelector(sel);
+    if (!box) return;
+    box.querySelectorAll('iframe').forEach(f => {
+      try { f.src = 'about:blank'; } catch (e) {}
+      try { f.dataset.pausedByFullscreen = '1'; } catch (e) {}
+    });
+    box.querySelectorAll('video').forEach(v => {
+      try { v.pause(); } catch (e) {}
+    });
+  });
+}
+function hideVideoSwitch() {
+  const sw = $('#videoSwitch');
+  if (!sw) return;
+  sw.hidden = true;
+  sw.onclick = null;
+}
+function updateVideoSwitch(emb, fallbackUrl, stopSeconds, startSeconds) {
+  const sw = $('#videoSwitch');
+  if (!sw) return;
+  // 只给平板的 B 站全屏 iframe 显示；电脑宽屏、手机和非 B 站视频保持原样
+  const isBili = !!(emb && emb.type === 'iframe' && /bilibili\.com/i.test(String(emb.url || '')));
+  const show = isBili && isTabletUI();
+  sw.hidden = !show;
+  if (!show) { sw.onclick = null; return; }
+  const mobile = preferBiliMobilePlayer();
+  sw.textContent = mobile ? '⇄ 换桌面播放器' : '⇄ 换移动播放器';
+  sw.title = mobile
+    ? '当前为移动播放器；若仍卡顿，可切回桌面播放器'
+    : '当前为桌面播放器；若卡顿，可切到移动播放器';
+  sw.setAttribute('aria-label', sw.title);
+  sw.onclick = e => {
+    e.stopPropagation();
+    biliPlayerOverride = mobile ? 'desktop' : 'mobile';
+    openVideoView(emb, fallbackUrl, stopSeconds, startSeconds);
+  };
+}
 function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
   if (typeof emb === 'string') emb = videoEmbed(emb);
   const v = $('#videoView'), w = $('#videoWrap');
   if (!v || !w) return;
   if (!emb) { showVideoFallback(fallbackUrl); return; }
+  stopBackgroundVideoFrames();
   const e = embedAtStart(emb, startSeconds != null ? startSeconds : emb.start);
   clearVideoStopTimer(w);
   w.innerHTML = '';
@@ -5286,11 +5377,13 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
     replay: () => openVideoView(emb, fallbackUrl, stopSeconds, startSeconds)
   });
   v.classList.add('show');
+  updateVideoSwitch(emb, fallbackUrl, stopSeconds, startSeconds);
 }
 function closeVideoView() {
   const v = $('#videoView');
   if (!v) return;
   v.classList.remove('show');
+  hideVideoSwitch();
   const w = $('#videoWrap');
   if (w) { clearVideoStopTimer(w); w.innerHTML = ''; }
 }
@@ -8938,6 +9031,9 @@ function bindEvents() {
   });
 
   // 设置
+  const midbarToggle = $('#btnToggleMidbar');
+  if (midbarToggle) midbarToggle.addEventListener('click', toggleMidbar);
+  updateMidbarButton();
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnCloseSettings').addEventListener('click', () => $('#settingsModal').classList.remove('show'));
   $$('[data-close]').forEach(btn => {
