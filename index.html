@@ -264,6 +264,8 @@ body.hide-midbar .author-bar,body.hide-midbar .score-panel{display:none !importa
 .score-card .sitem.gift em{color:#fbbf24}
 .score-card .sitem.gift .pct{color:#fbbf24}
 .score-card .sitem .pct{font-size:11px}
+/* 玩家选的属性个数超出题目预设个数：数字标红提醒 */
+.score-card .sitem b.over{color:#ef4444;text-shadow:0 0 8px #ef444455}
 
 /* =========================================================
    主区域
@@ -412,6 +414,22 @@ main{
 }
 .card-info .editable{cursor:pointer}
 .card-info .editable:hover{color:#38bdf8;text-decoration:underline dotted}
+.info-hit{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.card-info .info-hit.editable{cursor:pointer}
+.card.grade-selected{outline:2px solid #facc15;outline-offset:-2px;border-color:#facc15!important;box-shadow:0 0 0 2px #facc1566,0 12px 28px -18px #facc15}
+.card.grade-ref{outline-color:#fde047}
+.card.grade-partner{outline-color:#facc15}
+.card.grade-wrong{outline:2px solid #ef4444;outline-offset:-2px;border-color:#ef4444!important;box-shadow:0 0 0 2px #ef444455,0 12px 28px -18px #ef4444}
+/* 已批改组的持久框：黄=正确 CP 两人，红=玩家错选对象 */
+.card.grade-graded-yellow{outline:2px solid #fde047;outline-offset:-2px;border-color:#fde047!important;box-shadow:0 0 0 2px #fde04755,0 12px 28px -18px #facc15}
+.card.grade-graded-red{outline:2px solid #ef4444;outline-offset:-2px;border-color:#ef4444!important;box-shadow:0 0 0 2px #ef444455,0 12px 28px -18px #ef4444}
+.card.grade-picking{outline:2px solid #38bdf8;outline-offset:-2px;border-color:#38bdf8!important;box-shadow:0 0 0 2px #38bdf855,0 12px 28px -18px #38bdf8}
+.grade-x{
+  position:absolute;top:5px;left:30px;z-index:7;width:20px;height:20px;padding:0;border-radius:50%;
+  border:1.5px solid #f87171;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;
+}
+.grade-x:hover{background:#b91c1c;color:#fff}
 .card-links{display:flex;gap:5px;justify-content:center;margin-top:auto;padding-top:2px}
 .video-btn{
   width:24px;height:24px;border-radius:50%;padding:0;line-height:1;
@@ -454,7 +472,10 @@ main{
   box-shadow:0 0 10px #22c55e99 !important}
 @keyframes pulseWrong{0%,100%{box-shadow:0 0 10px #dc2626aa}50%{box-shadow:0 0 18px #dc2626ff}}
 .attr-btn.picked{outline:2px dashed #38bdf8;outline-offset:-3px}
+.attr-btn.plain-picked{outline:2px solid #64748b;outline-offset:-2px;background:#1b2a41;color:#cbd5e1}
 .attr-btn.picked.bad{text-decoration:line-through;text-decoration-thickness:2px;color:#cbd5e1 !important;opacity:.75}
+.attr-btn.examiner-diff{background:#facc15 !important;border-color:#fde68a !important;color:#3f2c00 !important;
+  outline:2px solid #facc15;outline-offset:-2px;box-shadow:0 0 10px #facc1588;opacity:1 !important}
 .attr-btn.key-miss{outline:2px dashed #f59e0b;outline-offset:-3px;background:transparent !important;color:#fbbf24 !important;box-shadow:none !important}
 
 /* SVG 线层 */
@@ -765,6 +786,10 @@ main{
 .match-mini.selected{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee88}
 .match-mini.ref{border-color:#f472b6;background:#2a1631;box-shadow:0 0 0 1px #f472b688,0 0 14px -6px #f472b6}
 .match-mini.cand{border-color:#22d3ee;background:#102b3a;box-shadow:0 0 0 1px #22d3ee88,0 0 14px -6px #22d3ee}
+.match-mini.grade-selected{border-color:#facc15;box-shadow:0 0 0 2px #facc1566,0 0 14px -6px #facc15}
+.match-mini.grade-wrong{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455,0 0 14px -6px #ef4444}
+.match-mini.grade-graded-yellow{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.match-mini.grade-graded-red{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455}
 .match-mini.ref::after,.match-mini.cand::after{position:absolute;top:-1px;right:-1px;padding:1px 4px;
   border-radius:0 9px 0 8px;font-size:9px;font-weight:800;line-height:1.35;pointer-events:none}
 .match-mini.ref::after{content:'参照';background:#7f1d3f;color:#fbcfe8}
@@ -854,10 +879,12 @@ main{
 @keyframes lhout{to{opacity:0;transform:translateY(5px)}}
 .lock-hint b{color:#e2f2ff;font-weight:800}
 .btn-clear-slot{
-  padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;
-  color:#94a3b8;background:rgba(255,255,255,.04);border:1px solid #24334a;
+  padding:11px 20px;border-radius:12px;font-size:13.5px;font-weight:800;
+  color:#e0f2fe;background:rgba(56,189,248,.13);border:1px solid #38bdf8;
+  box-shadow:0 0 0 1px rgba(56,189,248,.12) inset,0 8px 18px -14px #38bdf8;
+  letter-spacing:.2px;
 }
-.btn-clear-slot:hover{color:#e2e8f0;border-color:#3b4d69}
+.btn-clear-slot:hover{color:#fff;background:rgba(56,189,248,.26);border-color:#7dd3fc}
 .btn-clear-slot:disabled{opacity:.35;cursor:not-allowed}
 .grade-chip{
   padding:8px 18px;border-radius:11px;font-size:13px;font-weight:700;
@@ -865,6 +892,9 @@ main{
 }
 .grade-chip.ok{color:#4ade80;border-color:#166534;background:#0c2016}
 .grade-chip.bad{color:#f87171;border-color:#7f1d1d;background:#220d0d}
+.grade-chip.examiner-toggle{cursor:pointer;color:#facc15;border-color:#854d0e;background:#211a05;padding:5px 10px;font-size:12px;white-space:nowrap}
+.grade-chip.examiner-toggle.on{color:#111827;background:#facc15;border-color:#facc15}
+.grade-chip.examiner-toggle:hover{filter:brightness(1.12)}
 
 /* =========================================================
    图片预览
@@ -1022,7 +1052,7 @@ body[data-role="grade"] #toast{bottom:78px}
 #annotBar{
   position:fixed;z-index:75;left:50%;bottom:12px;transform:translateX(-50%);
   display:none;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:14px;
-  flex-wrap:wrap;max-width:calc(100vw - 16px);
+  flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 16px);
   background:rgba(15,23,42,.94);border:1px solid #334155;box-shadow:0 14px 40px rgba(0,0,0,.6);
 }
 #annotBar button{
@@ -1040,6 +1070,15 @@ body[data-role="grade"] #toast{bottom:78px}
 #annotBar .palette::-webkit-color-swatch-wrapper{padding:0}
 #annotBar .palette::-webkit-color-swatch{border:1.5px solid #64748b;border-radius:9px}
 #annotBar .palette::-moz-color-swatch{border:1.5px solid #64748b;border-radius:9px}
+#annotBar .grade-finish{background:#713f12;border-color:#facc15;color:#fde68a;font-weight:800}
+#annotBar .grade-finish.on{background:#facc15;border-color:#facc15;color:#111827}
+#annotBar .grade-finish:hover{filter:brightness(1.1)}
+#annotBar .grade-next{background:#1e3a5f;border-color:#38bdf8;color:#bae6fd;font-weight:800}
+#annotBar .grade-next:hover{background:#0c4a6e;color:#fff}
+#annotBar .grade-free{background:#14532d;border-color:#4ade80;color:#bbf7d0;font-weight:800}
+#annotBar .grade-free:hover{background:#166534;color:#fff}
+#annotBar .grade-free.on{background:#4ade80;border-color:#4ade80;color:#052e16}
+#annotBar .grade-finish.done{background:#166534;border-color:#4ade80;color:#dcfce7}
 
 /* 批改模式留出标注栏空间 */
 body[data-role="grade"] main{padding-bottom:62px}
@@ -1064,7 +1103,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   .lock-hint.float{left:8px;right:8px;bottom:auto;top:8px;max-width:none;text-align:left}
   .lock-action-bar{gap:6px}
   .btn-lock-big,.btn-unlock-big{padding:9px 14px;font-size:12.5px;white-space:nowrap}
-  .btn-clear-slot{padding:9px 12px;font-size:12px;white-space:nowrap}
+  .btn-clear-slot{padding:10px 15px;font-size:12.5px;white-space:nowrap}
   .slot-card{height:100%;min-height:0;flex:1;overflow:hidden}
   .slot-card .photo-box{min-height:40px}
   .slot-card .card{padding:5px}
@@ -1317,7 +1356,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <div class="grow"></div>
     <button class="tbtn midbar-toggle" id="btnToggleMidbar" type="button" title="隐藏中间信息栏（出题人 / 玩家得分）" aria-label="隐藏中间信息栏" aria-expanded="true"><span class="tri">▼</span></button>
     <button class="tbtn layout" id="btnToggleLayout" title="统一切换卡片显示：单图 / 多宫格"><span class="layout-ico">⊞</span><span class="layout-label">多图显示</span></button>
-    <button class="tbtn" id="btnToggleStats">👁️ 显示统计</button>
+    <button class="tbtn" id="btnToggleStats" title="显示正确率（当前显示已选属性个数）">👁️ 显示正确率</button>
     <button class="tbtn" id="btnSettings">⚙ 设置</button>
     <button class="tbtn" id="btnShot">📷 截图</button>
     <button class="tbtn" id="btnRec">🎬 录屏</button>
@@ -1389,6 +1428,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <button class="btn-ghost" id="clearPairs">清空当前玩家连线</button>
         <button class="btn-ghost" id="clearAttrs">清空当前玩家属性</button>
         <button class="btn-ghost" id="clearAnnot">🧽 清空本模式批注</button>
+        <button class="btn-ghost" id="clearPlayerReview">🧹 清空当前玩家的批阅</button>
       </div>
       <label class="chk" style="margin-top:8px" title="仅出题模式可设置；开启后隐藏所有 1/0 属性按钮、属性评分与批改属性判定">
         <input type="checkbox" id="hideAttrsChk"> 隐藏属性面板（只按 CP 连线判定）
@@ -1734,7 +1774,9 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
    常量 / 状态
    ========================================================= */
 const SVGNS = 'http://www.w3.org/2000/svg';
-const PALETTE = ['#22c55e','#f59e0b','#06b6d4','#84cc16','#f97316','#6366f1','#8b5cf6','#14b8a6','#eab308','#d946ef'];
+const PALETTE = ['#22c55e','#3b82f6','#f472b6','#a855f7','#06b6d4','#84cc16','#f97316','#14b8a6','#eab308','#d946ef'];
+const MAX_PLAYERS = 4;
+const EXAMINER_COLOR = '#facc15';
 const ATTR_VALUES = [1, 0, 0.5];
 const ROLE_LABEL = { author: '出题模式', player: '玩家模式', grade: '批改模式' };
 
@@ -1805,9 +1847,9 @@ function makeAuthorBar() {
   if (state.lock) {
     const hideAns = answersHidden();
     html += '<button class="ab-lock reveal ' + (hideAns ? 'hidden' : 'public') + '" data-ab="reveal" title="' +
-      (hideAns ? ('答案已隐藏：点击「公开」图标显示' + (state.hideAttrs ? ' CP 连线答案' : '属性 / CP 连线答案'))
+      (hideAns ? ('答案已隐藏：点击「公开」图标显示' + (state.hideAttrs ? ' CP 连线答案' : '属性 / CP 连线答案') + '；基础信息仍可编辑')
         : state.locked ? ('答案已公开：点击重新隐藏' + (state.hideAttrs ? ' CP 连线答案' : '属性 / CP 连线答案'))
-          : '项目已解锁：答案已公开') + '">' +
+          : ('答案已公开：点击重新隐藏' + (state.hideAttrs ? ' CP 连线答案' : '属性 / CP 连线答案') + '；当前仍可编辑')) + '">' +
       (hideAns ? '🙈' : '👁️') + '</button>';
   }
   // 修图工具：跳转外部图片编辑器
@@ -1932,8 +1974,15 @@ function scheduleLockHintHide() {
   }, 15000);
 }
 let matchSlotA = null, matchSlotA_photoIdx = 0, matchSlotA_mode = 'single';
+let matchUserPicked = false;
 let matchSlotB = null, matchSlotB_photoIdx = 0, matchSlotB_mode = 'single';
+let examinerOn = false;
 let globalPairingRef = null;
+let gradeSelA = null, gradeSelB = null;
+let gradeWrongId = null;
+let gradePairLocked = false;
+let gradeGroupIndex = 0;
+let gradeFreePick = false;
 let lastGiftKey = null;
 let currentGift = null;
 let giftPlayIndex = 0;
@@ -2058,6 +2107,14 @@ function focusAuthorPairInMatch() {
 }
 // 进入匹配视角时，让两个展示槽对应当前数据源里最近的一组 CP。
 // 全局视角和匹配视角共用 pairStore()：全局连线/解绑后，切过来不会停留在旧对象。
+// 匹配视角展示区清空（出题模式进入时留空，等点选对象再显示）
+function clearMatchSlotsBlank() {
+  matchSlotA = null; matchSlotB = null;
+  matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  gradeWrongId = null; gradePairLocked = false;
+  matchUserPicked = false;
+}
 function syncMatchSlotsToStore() {
   if (state.mode !== 'match') return false;
   const old = [matchSlotA, matchSlotB, matchSlotA_photoIdx, matchSlotB_photoIdx, matchSlotA_mode, matchSlotB_mode];
@@ -2149,17 +2206,42 @@ function clearGiftSetup() {
 }
 function giftForSelection() {
   if (state.mode !== 'match') return null;
-  if (matchSlotA === null || matchSlotB === null) return null;
-  const a = matchSlotA, b = matchSlotB, key = getPairKey(a, b);
-  // 出题模式：正确/已锁死的 CP 都显示礼包入口；未设置时灰色，点击可编辑
+  let a = matchSlotA, b = matchSlotB;
+  // 出题模式：只有真正选中一对标准答案 CP 才显示大礼包；
+  // 展示区为空 / 答案隐藏时不显示，避免把批改模式的选卡状态带进出题模式。
   if (state.role === 'author') {
-    if (state.locked || answersHidden() || !state.named) return null;
+    if (!state.named) return null;
+    if (answersHidden()) return null;
+    if (!matchUserPicked) return null;
+    if (a === null || b === null) return null;
     const ansPairs = (state.answers && state.answers.pairs) || [];
     if (!ansPairs.some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a))) return null;
     const urls = giftVideosFor(a, b);
     const starts = giftStartsFor(a, b);
     const stops = giftStopsFor(a, b);
-    return { key, a, b, urls, starts, stops, editable: true };
+    const editable = !state.locked && !answersHidden();
+    return { key: getPairKey(a, b), a, b, urls, starts, stops, editable };
+  }
+  // 批改模式：只要展示的这一对是玩家/阅卷人真正连上的正确 CP，就显示大礼包
+  // （阅卷人关闭时看玩家原答案，玩家连对同样弹礼包；错误 CP 或空对象都不弹）
+  if (state.role === 'grade') {
+    if (a === null || b === null) return null;
+    if (!isCorrectPair(a, b)) return null;
+    const p = currentPlayer();
+    if (!p) return null;
+    let connected = false;
+    if (examinerOn) {
+      const e = ensureExaminer(p);
+      connected = !!(e && (e.pairs || []).some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a)));
+    } else {
+      connected = (p.pairs || []).some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a));
+    }
+    if (!connected) return null;
+    const urls = giftVideosFor(a, b);
+    if (!urls.length) return null;
+    const starts = giftStartsFor(a, b);
+    const stops = giftStopsFor(a, b);
+    return { key: getPairKey(a, b), a, b, urls, starts, stops, editable: false };
   }
   // 玩家模式：必须已经锁死为玩家的正式 CP，且只显示已设置礼包的彩色入口
   if (state.role !== 'player') return null;
@@ -2170,7 +2252,7 @@ function giftForSelection() {
   if (!urls.length) return null;
   const starts = giftStartsFor(a, b);
   const stops = giftStopsFor(a, b);
-  return { key, a, b, urls, starts, stops, editable: false };
+  return { key: getPairKey(a, b), a, b, urls, starts, stops, editable: false };
 }
 function playGiftSound() {
   try {
@@ -2397,7 +2479,7 @@ function closeGiftModal() {
 }
 // 批改：单张卡同时看「属性」与「这张卡的 CP 连线」，全对 / 全错 / 一对一错
 function gradeCardStatus(card) {
-  const p = currentPlayer();
+  const p = gradeDataPlayer();
   if (!p || !card) return 'none';
   const key = state.answers.attrs[card.id];
   const picked = p.attrs ? p.attrs[card.id] : undefined;
@@ -2424,16 +2506,101 @@ function gradeStatusTitle(status) {
   if (status === 'half') return '半对：属性与连线一对一错';
   return '未判定：属性或连线未作答';
 }
+function normalizeExaminer(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+  return {
+    inited: obj.inited === true || obj.attrs !== undefined || obj.pairs !== undefined,
+    attrs: normalizeAttrs(obj.attrs),
+    pairs: normalizePairs(obj.pairs),
+    pairOffsets: normalizeOffsets(obj.pairOffsets),
+    pairPhotos: normalizePairPhotos(obj.pairPhotos),
+    graded: normalizeGraded(obj.graded),
+    done: obj.done === true
+  };
+}
+// 「已批改」是按组记的：只有阅卷人点过「✅ 批改」的那一组才算已批改；
+// 换到还没批改的新组、或玩家本身答对无需改的组，按钮仍显示「批改」。
+function normalizeGraded(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  Object.keys(obj).forEach(k => { if (obj[k]) out[String(k)] = true; });
+  return out;
+}
+function examinerGradedRefs(e) { return (e && e.graded) ? e.graded : {}; }
+function examinerIsGraded(p, refId) {
+  const e = p && p.examiner;
+  if (!e || refId === null || refId === undefined) return false;
+  return !!(e.graded && e.graded[String(refId)]);
+}
+function markExaminerGraded(p, refId) {
+  const e = ensureExaminer(p);
+  if (!e || refId === null || refId === undefined) return;
+  if (!e.graded || typeof e.graded !== 'object') e.graded = {};
+  e.graded[String(refId)] = true;
+  e.done = true;
+}
+function unmarkExaminerGraded(p, refId) {
+  const e = p && p.examiner;
+  if (!e || refId === null || refId === undefined) return;
+  if (e.graded && e.graded[String(refId)]) {
+    delete e.graded[String(refId)];
+    e.done = Object.keys(e.graded).length > 0;
+  }
+}
+// 当前画面上正在批改的参照卡（匹配视角看左槽，全局视角看选中卡）
+function gradeCurrentRefId() {
+  if (state.role !== 'grade') return null;
+  if (state.mode === 'match') return matchSlotA;
+  if (state.mode === 'global') return gradeSelA;
+  return null;
+}
+// 阅卷人数据按玩家独立保存：第一次进入时复制玩家当前作答，之后只改这份副本
+function ensureExaminer(p) {
+  p = p || currentPlayer();
+  if (!p) return null;
+  if (!p.examiner || typeof p.examiner !== 'object') p.examiner = { inited: false };
+  const e = p.examiner;
+  if (!e.inited) {
+    e.attrs = normalizeAttrs(p.attrs);
+    e.pairs = normalizePairs(p.pairs);
+    e.pairOffsets = normalizeOffsets(p.pairOffsets);
+    e.pairPhotos = normalizePairPhotos(p.pairPhotos);
+    e.graded = {};
+    e.done = false;
+    e.inited = true;
+  } else {
+    e.done = e.done === true;
+    if (!e.graded || typeof e.graded !== 'object') e.graded = {};
+    if (!e.attrs || typeof e.attrs !== 'object') e.attrs = {};
+    if (!Array.isArray(e.pairs)) e.pairs = [];
+    if (!e.pairOffsets || typeof e.pairOffsets !== 'object') e.pairOffsets = {};
+    if (!e.pairPhotos || typeof e.pairPhotos !== 'object') e.pairPhotos = {};
+  }
+  e.id = String(p.id) + '#examiner';
+  e.name = p.name;
+  e.color = EXAMINER_COLOR;
+  return e;
+}
+function gradeDataPlayer() {
+  const p = currentPlayer();
+  return (state.role === 'grade' && examinerOn) ? ensureExaminer(p) : p;
+}
 function pairStore() {
   if (state.role === 'author') return { pairs: state.answers.pairs, offsets: state.answers.pairOffsets, photos: state.answers.pairPhotos, owner: 'answer' };
+  if (state.role === 'grade' && examinerOn) {
+    const e = ensureExaminer(currentPlayer());
+    if (!e) return { pairs: [], offsets: {}, photos: {}, owner: 'examiner' };
+    return { pairs: e.pairs, offsets: e.pairOffsets, photos: e.pairPhotos, owner: 'examiner' };
+  }
   const p = currentPlayer();
   if (!p) return { pairs: [], offsets: {}, photos: {}, owner: null };
   return { pairs: p.pairs, offsets: p.pairOffsets, photos: p.pairPhotos, owner: p.id };
 }
 function canEdit() { return state.role === 'author' && !state.locked && state.named; }
-// 加密项目在出题模式下默认隐藏「属性 + CP 连线」答案；输原密码公开或解锁后可见
+// 出题模式下，加密项目可随时隐藏「属性 + CP 连线」答案；解锁编辑时也能隐藏，
+// 方便边玩边改基础信息而不把答案露给玩家。答案是否隐藏只看 revealed，不看是否只读。
 function answersHidden() {
-  return state.role === 'author' && !!state.lock && state.locked && !state.revealed;
+  return state.role === 'author' && !!state.lock && !state.revealed;
 }
 
 // 未命名项目：先命名才能编辑
@@ -2506,7 +2673,7 @@ function promptProjectPassword() {
   const hint = $('#lockMenuHint');
   if (hint) {
     hint.textContent = state.locked
-      ? '当前为只读。选择「解锁」输入原密码开启编辑；导出题库需再次验证原密码，答题记录可直接导出。'
+      ? '当前为只读。选择「解锁」输入原密码开启编辑（解锁不改变答案显示状态：现在隐藏答案就继续隐藏，现在公开就保持公开）；导出题库需再次验证原密码，答题记录可直接导出。'
       : '项目已加密。修改密码必须先输入原密码验证；重新导出后生效。';
   }
   const un = $('#lmUnlock');
@@ -2518,31 +2685,39 @@ function promptProjectPassword() {
 function toggleAnswerReveal() {
   if (state.role !== 'author') { toast('请先切到「出题模式」再操作答案公开'); return; }
   if (!state.lock) return;
-  if (!state.locked) { toast('项目已解锁，答案已公开'); return; }
   if (state.revealed) {
     state.revealed = false;
     matchSlotA = null; matchSlotB = null;
     renderAll();
-    toast('已隐藏' + (state.hideAttrs ? ' CP 连线答案' : '属性与 CP 连线答案') + '（仍可点锁图标解锁后查看）');
+    toast('已隐藏' + (state.hideAttrs ? ' CP 连线答案' : '属性与 CP 连线答案') +
+      (state.locked ? '（解锁编辑后仍保持隐藏，需查看再点「公开」）' : '（仍可继续编辑基础信息）'));
     return;
   }
   state.revealed = true;
   matchSlotA = null; matchSlotB = null;
   renderAll();
-  toast('已公开' + (state.hideAttrs ? ' CP 连线答案' : '属性与 CP 连线答案') + '：仅查看，编辑仍需解锁项目');
+  toast('已公开' + (state.hideAttrs ? ' CP 连线答案' : '属性与 CP 连线答案') +
+    (state.locked ? '：仅查看，编辑仍需解锁项目' : '：现在可以查看并继续编辑答案'));
 }
 
 // 只解锁：不再弹新密码框
+// 解锁只放开「可编辑」，不改变答案公开状态：
+// 解锁前是隐藏答案 → 解锁后仍隐藏连线与属性答案，只改基础信息也不露答案；
+// 解锁前是公开答案 → 解锁后保持公开，方便边看答案边改。
 function askOriginalPassword(afterOk) {
+  const wasRevealed = !!state.revealed;
   openInput('输入原密码解锁', '', async v => {
     if (!v) { toast('未输入密码'); return; }
     if (!(await checkProjectLock(v))) { toast('密码不正确'); return; }
     state.locked = false;
-    state.revealed = true;
+    state.revealed = wasRevealed;
+    if (!state.revealed) { matchSlotA = null; matchSlotB = null; }
     triggerAutoSave(true);
     renderAll();
     if (afterOk) afterOk();
-    else toast('已解锁：现在可以直接编辑内容（导出时仍带原密码）');
+    else toast(state.revealed
+      ? '已解锁：答案保持公开，可直接编辑（导出时仍带原密码）'
+      : '已解锁编辑：答案仍隐藏（属性与 CP 连线不显示），点「公开」才会显示答案');
   }, { password: true, placeholder: '原密码' });
 }
 
@@ -2550,6 +2725,8 @@ function askNewPassword(isChange) {
   const title = isChange
     ? '修改密码 · 输入新密码（留空 = 保持原密码）'
     : '设置密码 · 至少 4 位（留空 = 不设置）';
+  // 改密码同样不改变答案公开状态：原本隐藏答案就继续隐藏
+  const keepHidden = answersHidden();
   openInput(title, '', async v => {
     const pw = String(v || '').trim();
     if (!pw) {
@@ -2561,10 +2738,13 @@ function askNewPassword(isChange) {
     await setProjectLock(pw);
     state.lockDirty = true;
     state.locked = false;
-    state.revealed = true;
+    state.revealed = !keepHidden;
+    if (keepHidden) { matchSlotA = null; matchSlotB = null; }
     triggerAutoSave(true);
     renderAll();
-    toast('密码已更新：请重新导出项目文件，新密码才会写入（导出后打开即为只读）');
+    toast(keepHidden
+      ? '密码已更新：答案仍隐藏；请重新导出项目文件，新密码才会写入'
+      : '密码已更新：请重新导出项目文件，新密码才会写入（导出后打开即为只读）');
   }, { password: true, placeholder: '新密码（≥4 位）' });
 }
 
@@ -2681,11 +2861,12 @@ function restoreSnapshot(saved) {
   loadProject(saved.project);
   if (saved.projectId) state.projectId = saved.projectId;
   if (Array.isArray(saved.players) && saved.players.length) {
-    state.players = saved.players.map((p, i) => ({
+    state.players = saved.players.slice(0, MAX_PLAYERS).map((p, i) => ({
       id: p.id || ('p' + i), name: p.name || ('玩家' + (i + 1)),
-      color: p.color || PALETTE[i % PALETTE.length],
+      color: PALETTE[i % PALETTE.length],
       attrs: normalizeAttrs(p.attrs), pairs: normalizePairs(p.pairs),
-      pairOffsets: normalizeOffsets(p.pairOffsets), pairPhotos: normalizePairPhotos(p.pairPhotos)
+      pairOffsets: normalizeOffsets(p.pairOffsets), pairPhotos: normalizePairPhotos(p.pairPhotos),
+      examiner: normalizeExaminer(p.examiner)
     }));
   }
   if (saved.annot) {
@@ -3018,6 +3199,7 @@ function buildCards(n, fresh) {
     p.pairs = [];
     p.pairOffsets = {};
     p.pairPhotos = {};
+    p.examiner = null;
   });
 }
 function newPlayer(name, idx) {
@@ -3028,7 +3210,8 @@ function newPlayer(name, idx) {
     attrs: {},
     pairs: [],
     pairOffsets: {},
-    pairPhotos: {}
+    pairPhotos: {},
+    examiner: null
   };
 }
 function initDefault() {
@@ -3054,6 +3237,7 @@ function initDefault() {
   state.lockDirty = false;
   state.role = 'author';
   state.mode = 'global';
+  examinerOn = false;
   state.annot = { author: { strokes: [], texts: [] }, player: { strokes: [], texts: [] }, grade: { strokes: [], texts: [] } };
   matchSlotA = null; matchSlotB = null; globalPairingRef = null;
   lockTip = null;
@@ -3106,6 +3290,51 @@ function scorePct(sc) {
   if (!total) return 0;
   return Math.round(got / total * 100);
 }
+// 隐藏正确率时只展示玩家自己选了多少个 1 / 0 / 0.5，用来核对是否选够数目。
+// 0.5 只有玩家确实选了才出现；这里统计的是作答数量，不是答案正确率。
+function attrPickCounts(player) {
+  const counts = { one: 0, zero: 0, half: 0 };
+  const attrs = (player && player.attrs) || {};
+  Object.keys(attrs).forEach(k => {
+    const v = Number(attrs[k]);
+    if (v === 1) counts.one++;
+    else if (v === 0) counts.zero++;
+    else if (v === 0.5) counts.half++;
+  });
+  return counts;
+}
+function scoreStatsHtml(sc, player) {
+  if (statsVisible) {
+    const attrPct = sc.attrTotal ? Math.round(sc.attrCorrect / sc.attrTotal * 100) : 0;
+    const pairPct = sc.pairTotal ? Math.round(sc.pairCorrect / sc.pairTotal * 100) : 0;
+    const giftPct = sc.giftTotal ? Math.round(sc.giftGot / sc.giftTotal * 100) : 0;
+    return (state.hideAttrs ? '' : '<span class="sitem"><em>属性</em><b>' + sc.attrCorrect + '/' + sc.attrTotal + '</b>' +
+        '<span class="pct">' + attrPct + '%</span></span>') +
+      '<span class="sitem"><em>CP</em><b>' + sc.pairCorrect + '/' + sc.pairTotal + '</b>' +
+      '<span class="pct">' + pairPct + '%</span></span>' +
+      (sc.giftTotal > 0
+        ? '<span class="sitem gift"><em>礼包</em><b>' + sc.giftGot + '/' + sc.giftTotal + '</b>' +
+          '<span class="pct">' + giftPct + '%</span></span>'
+        : '');
+  }
+  if (state.hideAttrs) return '';
+  const c = attrPickCounts(player);
+  // 与题目预设的属性个数比较：只比数量、不区分对错，超出就把数字标红
+  const key = attrPickCounts({ attrs: (state.answers && state.answers.attrs) || {} });
+  const num = (v, over, text) => '<b class="' + (over ? 'over' : '') + '"' +
+    (over ? ' title="超出题目预设的' + text + '个数"' : '') + '>' + v + '个</b>';
+  let html = '<span class="sitem"><em>属性1</em>' + num(c.one, c.one > key.one, '属性1') + '</span>' +
+    '<span class="sitem"><em>属性0</em>' + num(c.zero, c.zero > key.zero, '属性0') + '</span>';
+  if (c.half > 0) html += '<span class="sitem"><em>属性0.5</em>' + num(c.half, c.half > key.half, '属性0.5') + '</span>';
+  return html;
+}
+function statsButtonLabel(compact) {
+  if (compact) return statsVisible ? '🙈' : '👁️';
+  return statsVisible ? '🙈 隐藏正确率' : '👁️ 显示正确率';
+}
+function statsButtonTitle() {
+  return statsVisible ? '隐藏正确率（隐藏后显示已选属性个数）' : '显示正确率（当前显示已选属性个数）';
+}
 // 玩家是否已选完全部属性 + 全部 CP 连线（用于进入批改模式前的把关）
 function playerProgress(p) {
   const totalCards = state.cards.length;
@@ -3121,7 +3350,9 @@ function playerProgress(p) {
   if (p && Array.isArray(p.pairs)) p.pairs.forEach(pr => { covered.add(pr[0]); covered.add(pr[1]); });
   return {
     totalAttrs, attrDone, pairTotal, pairDone,
-    complete: !!p && attrDone >= totalAttrs && pairDone >= pairTotal && covered.size >= totalCards
+    // 只看「属性都选了 + 每张卡都连上了」：不强制对数与预设对数完全相等，
+    // 避免预设 pairCount 与实际卡片数不一致时，玩家明明做完却被挡在批改门外。
+    complete: !!p && attrDone >= totalAttrs && covered.size >= totalCards
   };
 }
 function syncLayoutBtn() {
@@ -3164,38 +3395,500 @@ function toggleMidbar() {
     syncAnnotGeom();
   });
 }
+function toggleExaminer() {
+  if (state.role !== 'grade') { toast('「阅卷人」只在批改模式可用'); return; }
+  const keepGroup = gradeGroupIndex;
+  // 先记住当前正在看的那张参照卡，切换后再按同一张卡重新取答案，才能做前后对比
+  const prevRef = state.mode === 'match' ? matchSlotA : gradeSelA;
+  examinerOn = !examinerOn;
+  if (examinerOn) ensureExaminer(currentPlayer());
+  globalPairingRef = null;
+  gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+  gradeFreePick = false;
+  lockTip = null;
+  matchSlotA = null; matchSlotB = null;
+  matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  // 关闭 → 同一张卡显示玩家原答案；打开 → 同一张卡显示阅卷后的正确 CP，方便前后对比。
+  // 展示区本来就是空的（没选过任何组）就继续留空，不自动开第一组。
+  if (prevRef !== null && prevRef !== undefined) {
+    if (state.mode === 'match') openGradeGroupByRef(prevRef);
+    else if (state.mode === 'global') openGradeGlobalGroupByRef(prevRef);
+  }
+  invalidateGradeViewCache();
+  renderAll();
+  triggerAutoSaveQuiet();
+  toast(examinerOn ? '已进入阅卷人：黄色连线，只改副本，不动玩家原数据' : '已退出阅卷人：恢复玩家只读批改');
+}
+// 阅卷人改了某组之后，这组需要重新点「✅ 批改」确认，按钮恢复成「批改」。
+// refId 省略时只清整体的 done 标记（旧调用不受影响）。
+function markExaminerEdited(p, changed, refId) {
+  if (!changed) return;
+  p = p || currentPlayer();
+  if (!p) return;
+  const e = ensureExaminer(p);
+  if (!e) return;
+  if (refId !== null && refId !== undefined) unmarkExaminerGraded(p, refId);
+  if (e.done) {
+    e.done = Object.keys(examinerGradedRefs(e)).length > 0;
+    if (typeof updateAnnotUI === 'function') updateAnnotUI();
+  }
+}
+function examinerHasPair(e, a, b) {
+  if (!e || !Array.isArray(e.pairs)) return false;
+  if (a === null || b === null || a === undefined || b === undefined) return false;
+  return e.pairs.some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a));
+}
+function removeExaminerPairsFor(e, id) {
+  if (!e || id === null || id === undefined) return;
+  for (let i = e.pairs.length - 1; i >= 0; i--) {
+    const pr = e.pairs[i];
+    if (pr[0] === id || pr[1] === id) {
+      delete e.pairOffsets[getPairKey(pr[0], pr[1])];
+      delete e.pairPhotos[getPairKey(pr[0], pr[1])];
+      e.pairs.splice(i, 1);
+    }
+  }
+}
+// 批改确认：只允许把选中的对象改成正确 CP；两个槽为空时只做移除。
+function commitExaminerSelection(a, b) {
+  const p = currentPlayer();
+  const e = ensureExaminer(p);
+  if (!e) return false;
+  if (a === null && b === null) return false;
+  if (a === null || b === null) {
+    const target = a === null ? b : a;
+    const had = target !== null && (e.pairs || []).some(pr => pr[0] === target || pr[1] === target);
+    removeExaminerPairsFor(e, target);
+    markExaminerEdited(p, had, target);
+    invalidateGradeViewCache();
+    viewDirty.global = true; viewDirty.match = true;
+    return true;
+  }
+  if (!isCorrectPair(a, b)) {
+    toast('这对还是错误 CP：请点 ✕ 清掉错误对象，再点正确对象；确认后再点「✅ 批改」');
+    return false;
+  }
+  const had = examinerHasPair(e, a, b);
+  removeExaminerPairsFor(e, a);
+  removeExaminerPairsFor(e, b);
+  e.pairs.push([a, b]);
+  markExaminerEdited(p, !had, a);
+  const ca = state.cards.find(c => c.id === a), cb = state.cards.find(c => c.id === b);
+  e.pairPhotos[getPairKey(a, b)] = {
+    [a]: effectivePhotoIdx(ca, matchSlotA_photoIdx),
+    [b]: effectivePhotoIdx(cb, matchSlotB_photoIdx)
+  };
+  invalidateGradeViewCache();
+  viewDirty.global = true; viewDirty.match = true;
+  return true;
+}
+
+/* ===== 批改：玩家原 CP 分组 / 全局选卡 / 下一组 ===== */
+function playerOriginalPairs() {
+  const p = currentPlayer();
+  if (!p) return [];
+  // 批改匹配视角始终按“玩家原答案”分组：先进来先看到玩家自己选了什么，
+  // 阅卷副本只叠加黄色修改线，不替换掉玩家原答案的分组顺序。
+  const source = (p.pairs || []);
+  const seen = new Set(), rows = [];
+  (source || []).forEach(pr => {
+    if (!pr || pr[0] === null || pr[1] === null || pr[0] === pr[1]) return;
+    const key = getPairKey(pr[0], pr[1]);
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push({ a: pr[0], b: pr[1], order: Math.min(pr[0], pr[1]), key });
+  });
+  rows.sort((x, y) => x.order - y.order || x.a - y.a || x.b - y.b);
+  return rows;
+}
+function gradeCorrectedPartnerOf(id) {
+  const p = currentPlayer();
+  if (!p || !p.examiner || !p.examiner.inited) return null;
+  return pairPartnerOf(p.examiner.pairs || [], id);
+}
+// 批改显示口径：有阅卷修正就优先显示正确 CP；还没改过的，则显示玩家原答案。
+function gradeEffectivePartnerOf(id) {
+  if (state.role === 'grade' && examinerOn) {
+    const ep = gradeCorrectedPartnerOf(id);
+    if (ep !== null) return ep;
+  }
+  return gradePlayerPartnerOf(id);
+}
+// 红色框只标“玩家原答案里连错的对象”；阅卷人刚点的新对象如果还不是正确 CP，不覆盖玩家原错选。
+function gradeWrongForPair(a, b) {
+  const original = gradePlayerPartnerOf(a);
+  if (original !== null && original !== b && !isCorrectPair(a, original)) return original;
+  if (b !== null && !isCorrectPair(a, b)) return b;
+  return null;
+}
+// 已批改组的持久黄框 / 红框：黄框=该组正确 CP 两人，红框=该组玩家连错的对象
+function gradeDisplaySets() {
+  const out = { yellow: new Set(), red: new Set() };
+  if (state.role !== 'grade' || !examinerOn) return out;
+  const p = currentPlayer();
+  const e = p && p.examiner && p.examiner.inited ? p.examiner : null;
+  const graded = (e && e.graded) ? e.graded : {};
+  Object.keys(graded || {}).forEach(k => {
+    if (!graded[k]) return;
+    const ref = Number(k);
+    if (!Number.isFinite(ref)) return;
+    let partner = gradeCorrectedPartnerOf(ref);
+    if (partner === null || partner === undefined) partner = pairPartnerOf(state.answers.pairs || [], ref);
+    if (partner !== null && partner !== undefined && isCorrectPair(ref, partner)) {
+      out.yellow.add(ref); out.yellow.add(partner);
+    }
+    const wrong = gradePlayerPartnerOf(ref);
+    if (wrong !== null && wrong !== undefined && !isCorrectPair(ref, wrong)) out.red.add(wrong);
+  });
+  return out;
+}
+function applyGradePersistentBorders(el, id, sets) {
+  if (!sets || state.role !== 'grade' || !examinerOn) return;
+  el.classList.toggle('grade-graded-yellow', sets.yellow.has(Number(id)));
+  el.classList.toggle('grade-graded-red', sets.red.has(Number(id)) && !sets.yellow.has(Number(id)));
+}
+function openGradeGroup(idx) {
+  if (state.role !== 'grade') return false;
+  const p = currentPlayer();
+  const groups = playerOriginalPairs();
+  if (!p || !groups.length) {
+    matchSlotA = null; matchSlotB = null; gradeGroupIndex = 0;
+    return false;
+  }
+  const len = groups.length;
+  gradeGroupIndex = ((Number(idx) || 0) % len + len) % len;
+  gradeFreePick = false;
+  const g = groups[gradeGroupIndex];
+  // 按卡片顺序打开玩家原 CP；A 用组内较小卡号，方便“第一组→下一组”顺序稳定。
+  // 若该参照对象已有阅卷修正，则显示修正后的正确 CP，同时保留玩家原错选为红框。
+  const a = Math.min(g.a, g.b);
+  const b = examinerOn ? gradeEffectivePartnerOf(a) : gradePlayerPartnerOf(a);
+  const shownB = b === null ? Math.max(g.a, g.b) : b;
+  gradeWrongId = gradeWrongForPair(a, shownB);
+  gradePairLocked = shownB !== null && isCorrectPair(a, shownB);
+  const store = examinerOn ? ensureExaminer(p) : p;
+  setGradeMatchSlots(a, shownB, store);
+  return true;
+}
+function openGradeGlobalGroup(idx) {
+  if (state.role !== 'grade') return false;
+  const groups = playerOriginalPairs();
+  if (!groups.length) {
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null;
+    gradePairLocked = false;
+    return false;
+  }
+  const len = groups.length;
+  gradeGroupIndex = ((Number(idx) || 0) % len + len) % len;
+  gradeFreePick = false;
+  const g = groups[gradeGroupIndex];
+  const a = Math.min(g.a, g.b);
+  const b = examinerOn ? gradeEffectivePartnerOf(a) : gradePlayerPartnerOf(a);
+  const shownB = b === null ? Math.max(g.a, g.b) : b;
+  gradeSelA = a;
+  gradeSelB = shownB;
+  gradeWrongId = gradeWrongForPair(a, shownB);
+  gradePairLocked = (shownB !== null && isCorrectPair(a, shownB));
+  return true;
+}
+// 按「参照卡」定位到它所在的那一组（切换阅卷人时用，保证看到的是同一张卡的答案）
+function openGradeGroupByRef(refId) {
+  const groups = playerOriginalPairs();
+  const i = groups.findIndex(g => g.a === refId || g.b === refId);
+  if (i < 0) return false;
+  return openGradeGroup(i);
+}
+function openGradeGlobalGroupByRef(refId) {
+  const groups = playerOriginalPairs();
+  const i = groups.findIndex(g => g.a === refId || g.b === refId);
+  if (i < 0) return false;
+  return openGradeGlobalGroup(i);
+}
+// 批改数据一变就让两个视角的 DOM 缓存失效，避免切视角时先看到旧画面（点延迟）
+function invalidateGradeViewCache() {
+  try {
+    if (typeof VIEW_CACHE === 'object' && VIEW_CACHE) {
+      delete VIEW_CACHE['grade:global'];
+      delete VIEW_CACHE['grade:match'];
+    }
+  } catch (e) {}
+  if (typeof viewDirty === 'object' && viewDirty) { viewDirty.global = true; viewDirty.match = true; }
+}
+function nextGradeGroup() {
+  if (state.role !== 'grade') return;
+  if (!examinerOn) { toast('请先开启「✓ 阅卷人」再批改'); return; }
+  gradeFreePick = false;
+  const groups = playerOriginalPairs();
+  if (!groups.length) { toast('当前玩家还没有已选 CP'); return; }
+  if (state.mode === 'global') {
+    if (!examinerOn) { toast('请先进入阅卷人再批改'); return; }
+    let idx = 0;
+    if (gradeSelA !== null) {
+      const cur = groups.findIndex(g => g.a === gradeSelA || g.b === gradeSelA);
+      idx = cur >= 0 ? (cur + 1) % groups.length : 0;
+    }
+    if (!openGradeGlobalGroup(idx)) return;
+    invalidateGradeViewCache();
+    viewDirty.global = true; viewDirty.match = true;
+    renderAll();
+    triggerAutoSaveQuiet();
+    const g = groups[gradeGroupIndex];
+    toast(gradeWrongId !== null
+      ? '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：参照第 ' + (gradeSelA + 1) + ' 号，玩家原 CP 第 ' + (gradeWrongId + 1) + ' 号标红框'
+      : '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：这对已经正确，双黄框，无需批改');
+    return;
+  }
+  if (state.mode !== 'match') { toast('「下一组」在全局 / 匹配视角使用'); return; }
+  if (!examinerOn) { toast('请先进入阅卷人再批改'); return; }
+  // 展示区还空着时，第一下「下一组」就从第一组开始，而不是跳到第二组
+  const fromEmpty = matchSlotA === null && matchSlotB === null;
+  matchSlotA = null; matchSlotB = null;
+  gradeWrongId = null; gradePairLocked = false;
+  openGradeGroup(fromEmpty ? 0 : gradeGroupIndex + 1);
+  invalidateGradeViewCache();
+  viewDirty.global = true;
+  renderAll();
+  triggerAutoSave();
+  toast('已切到第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组');
+}
+// 「自由点选」：保存当前批改，清空选中/红黄框；接着由阅卷人自己点任意卡片作为参照，
+// 不再受「下一组」的卡槽顺序绑定。全局 / 匹配视角都可用。
+function freePickGrade() {
+  if (state.role !== 'grade') return;
+  if (!examinerOn) { toast('请先开启「✓ 阅卷人」再自由点选'); return; }
+  if (state.mode !== 'global' && state.mode !== 'match') return;
+  // 匹配视角已凑成正确 CP 时，先把当前这组存入阅卷副本，再清空展示。
+  if (state.mode === 'match' && matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB)) {
+    commitExaminerSelection(matchSlotA, matchSlotB);
+  }
+  gradeFreePick = true;
+  gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+  matchSlotA = null; matchSlotB = null;
+  matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  globalPairingRef = null;
+  lockTip = null;
+  invalidateGradeViewCache();
+  viewDirty.global = true; viewDirty.match = true;
+  renderAll();
+  triggerAutoSave(true);
+  toast('已保存并清空展示：点任意卡片自由选择参照对象和 CP');
+}
+
+function gradePlayerPartnerOf(id) {
+  const p = currentPlayer();
+  if (!p) return null;
+  const pr = (p.pairs || []).find(x => x[0] === id || x[1] === id);
+  return pr ? (pr[0] === id ? pr[1] : pr[0]) : null;
+}
+function commitGradeGlobalPair(a, b) {
+  const p = currentPlayer();
+  const e = ensureExaminer(p);
+  if (!e || !isCorrectPair(a, b)) return false;
+  const had = examinerHasPair(e, a, b);
+  removeExaminerPairsFor(e, a);
+  removeExaminerPairsFor(e, b);
+  e.pairs.push([a, b]);
+  markExaminerEdited(p, !had, a);
+  const ca = state.cards.find(c => c.id === a), cb = state.cards.find(c => c.id === b);
+  const gA = ca ? (ca.photoMode === 'single' ? effectivePhotoIdx(ca, ca.photoIdx) : firstPhotoIdx(ca)) : 0;
+  const gB = cb ? (cb.photoMode === 'single' ? effectivePhotoIdx(cb, cb.photoIdx) : firstPhotoIdx(cb)) : 0;
+  e.pairPhotos[getPairKey(a, b)] = { [a]: gA, [b]: gB };
+  invalidateGradeViewCache();
+  matchSlotA = a; matchSlotB = b;
+  matchSlotA_photoIdx = gA; matchSlotB_photoIdx = gB;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  viewDirty.global = true; viewDirty.match = true;
+  return true;
+}
+// 批改全局：点参照卡会显示它当前的正确 CP（阅卷修正优先）+ 玩家原错选红框；
+// 再点正确对象 = 直接替换并自动保存。自由点选由底部按钮清空选中，不靠点空白。
+// 批改模式但关闭阅卷人：全局视角只读对比，点卡片看玩家原答案 vs 标准答案，不改任何数据
+function handleGradeGlobalInspect(cardId) {
+  if (state.role !== 'grade' || state.mode !== 'global') return;
+  const p = currentPlayer();
+  if (!p) return;
+  gradeFreePick = false;
+  if (gradeSelA === cardId) {
+    // 再点一次当前参照卡 = 取消选中/清空展示，等同「自由点选」
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+    invalidateGradeViewCache();
+    renderAll();
+    toast('已取消参照：画布恢复全局显示，可重新点选卡片');
+    return;
+  }
+  gradePairLocked = false;
+  gradeSelA = cardId;
+  gradeSelB = gradePlayerPartnerOf(cardId);
+  gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
+  const groups = playerOriginalPairs();
+  const gi = groups.findIndex(g => g.a === gradeSelA || g.b === gradeSelA);
+  if (gi >= 0) gradeGroupIndex = gi;
+  invalidateGradeViewCache();
+  renderAll();
+  toast('只读对比：第 ' + (gradeSelA + 1) + ' 号' + (gradeSelB !== null ? ' × 第 ' + (gradeSelB + 1) + ' 号（玩家原答案）' : '（玩家未作答）'));
+}
+function handleGradeGlobalCardClick(cardId) {
+  if (state.role !== 'grade' || state.mode !== 'global' || !examinerOn) return;
+  const p = currentPlayer();
+  if (!p) return;
+  // 再点一次当前参照卡 = 取消选中/清空展示，等同「自由点选」，方便直接换下一张参照
+  if (gradeSelA === cardId) {
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+    gradeFreePick = false;
+    invalidateGradeViewCache();
+    renderAll();
+    toast('已取消参照：画布恢复全局显示，可重新点选卡片');
+    return;
+  }
+  gradeFreePick = false;
+  gradePairLocked = false;
+  if (gradeSelA === null) {
+    gradeSelA = cardId;
+    gradeSelB = gradeEffectivePartnerOf(cardId);
+    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
+    if (gradeSelB !== null && isCorrectPair(gradeSelA, gradeSelB)) gradePairLocked = true;
+    renderAll();
+    toast('已选中第 ' + (gradeSelA + 1) + ' 号' + (gradeSelB !== null ? ' × 第 ' + (gradeSelB + 1) + ' 号（黄框=正确 CP，红框=玩家原错选）' : '；再点正确对象'));
+    return;
+  }
+  if (cardId === gradeSelA) {
+    if (gradeSelB === null) gradeSelB = gradeEffectivePartnerOf(cardId);
+    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
+    if (gradeSelB !== null && isCorrectPair(gradeSelA, gradeSelB)) gradePairLocked = true;
+    renderAll();
+    return;
+  }
+  if (cardId === gradeSelB) return;
+  const a = gradeSelA, b = cardId;
+  if (!isCorrectPair(a, b)) {
+    gradeSelB = b;
+    gradeWrongId = gradeWrongForPair(a, b);
+    renderAll();
+    triggerAutoSaveQuiet();
+    toast('第 ' + (a + 1) + ' 号 × 第 ' + (b + 1) + ' 号不是正确 CP：点黄色框上的 ✕ 换正确对象');
+    return;
+  }
+  gradeSelB = b;
+  if (commitGradeGlobalPair(a, b)) {
+    gradePairLocked = true;
+    gradeWrongId = gradeWrongForPair(a, b);
+    renderAll();
+    triggerAutoSave(true);
+    toast('已锁定第 ' + (a + 1) + ' 号 × 第 ' + (b + 1) + ' 号（阅卷黄色线，数据已同步匹配视角）');
+  }
+}
+function handleGradeGlobalX(cardId) {
+  if (state.role !== 'grade' || state.mode !== 'global') return;
+  const p = currentPlayer();
+  const e = ensureExaminer(p);
+  if (!e) return;
+  gradePairLocked = false;
+  if (cardId === gradeSelB && gradeSelA !== null) {
+    // 叉掉错误对象：从阅卷副本移除这组，保留参照卡，接着点正确对象即可自动锁。
+    const beforePairs = (e.pairs || []).length;
+    removeExaminerPairsFor(e, gradeSelA);
+    if ((e.pairs || []).length !== beforePairs) markExaminerEdited(p, true, gradeSelA);
+    gradeSelB = null;
+    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
+    matchSlotA = gradeSelA;
+    matchSlotB = null;
+    invalidateGradeViewCache();
+    viewDirty.global = true; viewDirty.match = true;
+    renderAll();
+    triggerAutoSave();
+    toast('已移除错误对象；再点正确对象自动锁定');
+    return;
+  }
+  if (cardId === gradeSelA && gradeSelB === null) {
+    gradeSelA = null; gradeWrongId = null;
+    renderAll();
+    toast('已取消选中');
+  }
+}
+// 底部「批改」：把当前这一组的正确 CP 写入该玩家的阅卷副本，并把这组标记为「已批改」。
+// 「已批改」按组记录：换到还没批改的新组、或玩家本身答对无需改的组，按钮仍是「批改」。
+// 阅卷副本按玩家独立保存；关闭顶部「✓ 阅卷人」只影响显示，不丢数据。
+function finishGradeEditing() {
+  if (state.role !== 'grade') return;
+  const p = currentPlayer();
+  if (!examinerOn) {
+    examinerOn = true;
+    ensureExaminer(p);
+    globalPairingRef = null;
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+    gradeFreePick = false;
+    // 展示区空着时不自动带出某组，保持空白等阅卷人自己点卡片
+    if (state.mode === 'match' && matchSlotA !== null) openGradeGroup(gradeGroupIndex);
+    renderAll();
+    triggerAutoSaveQuiet();
+    toast('已进入阅卷批改：点玩家卡片查看原答案，改完点「✅ 批改」');
+    return;
+  }
+  const e = ensureExaminer(p);
+  if (!e) return;
+  const refId = gradeCurrentRefId();
+  if (refId !== null && examinerIsGraded(p, refId)) {
+    toast('这一组已批改并保存；如需继续修改，直接点卡片改，按钮会自动回到「批改」');
+    return;
+  }
+  let changed = false;
+  if (state.mode === 'match') {
+    if (matchSlotA === null || matchSlotB === null) {
+      toast('请先点参照对象和它的 CP（或点「自由点选」），再确认批改');
+      return;
+    }
+    if (!isCorrectPair(matchSlotA, matchSlotB)) {
+      toast('这对还是错误 CP：请先点 ✕ 清掉错误对象，再点正确对象后确认');
+      return;
+    }
+    changed = commitExaminerSelection(matchSlotA, matchSlotB);
+  } else if (state.mode === 'global') {
+    if (gradeSelA === null || gradeSelB === null) {
+      toast('请先点一张参照卡并换成正确 CP（或点「自由点选」），再确认批改');
+      return;
+    }
+    if (!isCorrectPair(gradeSelA, gradeSelB)) {
+      toast('当前还是错误 CP：请点黄色框上的 ✕ 换正确对象后再批改');
+      return;
+    }
+    changed = commitGradeGlobalPair(gradeSelA, gradeSelB);
+  } else {
+    toast('请在全局 / 匹配视角批改');
+    return;
+  }
+  const doneRef = gradeCurrentRefId();
+  if (doneRef !== null) markExaminerGraded(p, doneRef);
+  else e.done = true;
+  gradeFreePick = false;
+  invalidateGradeViewCache();
+  viewDirty.global = true; viewDirty.match = true;
+  renderAll();
+  triggerAutoSave(true);
+  toast('已批改并保存：这一组按钮显示「已批改」；关闭「✓ 阅卷人」可查看玩家原本答案');
+}
 function renderScores() {
   const panel = $('#scorePanel');
   panel.innerHTML = '';
   state.players.forEach(p => {
     const sc = computeScore(p);
-    const attrPct = sc.attrTotal ? Math.round(sc.attrCorrect / sc.attrTotal * 100) : 0;
-    const pairPct = sc.pairTotal ? Math.round(sc.pairCorrect / sc.pairTotal * 100) : 0;
-    const giftPct = sc.giftTotal ? Math.round(sc.giftGot / sc.giftTotal * 100) : 0;
     const card = document.createElement('div');
     card.className = 'score-card' + (p.id === state.currentPlayerId ? ' active' : '');
     card.style.setProperty('--c', p.color);
-    // 隐藏统计时只显示昵称；显示统计时按当前作答实时计算，不等全部答完
-    card.innerHTML = '<span class="dot"></span><span class="pname">' + esc(p.name) + '</span>' +
-      (statsVisible
-        ? (state.hideAttrs ? '' : '<span class="sitem"><em>属性</em><b>' + sc.attrCorrect + '/' + sc.attrTotal + '</b>' +
-          '<span class="pct">' + attrPct + '%</span></span>') +
-          '<span class="sitem"><em>CP</em><b>' + sc.pairCorrect + '/' + sc.pairTotal + '</b>' +
-          '<span class="pct">' + pairPct + '%</span></span>' +
-          (sc.giftTotal > 0
-            ? '<span class="sitem gift"><em>礼包</em><b>' + sc.giftGot + '/' + sc.giftTotal + '</b>' +
-              '<span class="pct">' + giftPct + '%</span></span>'
-            : '')
-        : '');
+    card.innerHTML = '<span class="dot"></span><span class="pname">' + esc(p.name) + '</span>' + scoreStatsHtml(sc, p);
     card.addEventListener('click', () => {
       switchPlayerLight(p.id);
     });
     panel.appendChild(card);
   });
+  // 批改模式不再单独显示“阅卷人”统计卡：阅卷数据按玩家独立保存在副本里，
+  // 切换玩家得分条即可查看各自的原答案；阅卷修改只在连线和导出记录中体现。
   panel.style.display = state.role === 'author' ? 'none' : '';
-  $('#btnToggleStats').textContent = isHeaderCompact()
-    ? (statsVisible ? '🙈' : '👁️')
-    : (statsVisible ? '🙈 隐藏统计' : '👁️ 显示统计');
+  const statsBtn = $('#btnToggleStats');
+  if (statsBtn) {
+    statsBtn.textContent = statsButtonLabel(isHeaderCompact());
+    statsBtn.title = statsButtonTitle();
+  }
   syncLayoutBtn();
 }
 /* =========================================================
@@ -3461,19 +4154,28 @@ function makeLockBtn(card) {
   const store = pairStore();
   const hideAns = answersHidden();
   const isPaired = !hideAns && store.pairs.some(pr => pr[0] === card.id || pr[1] === card.id);
-  const selecting = !hideAns && globalPairingRef === card.id;
+  const selecting = !hideAns && (globalPairingRef === card.id ||
+    (state.role === 'grade' && state.mode === 'global' && gradeSelA === card.id));
   const btn = document.createElement('button');
   btn.className = 'lock-btn' + (isPaired ? ' paired' : '') + (selecting ? ' selecting' : '');
   btn.title = isPaired ? '点击解绑这对 CP' : (selecting ? '请再点一张卡片完成配对' : '建立 CP 配对');
-  btn.innerHTML = isPaired ? ICON_HEART : (selecting ? ICON_TARGET : ICON_LINK);
+  btn.innerHTML = selecting ? ICON_TARGET : (isPaired ? ICON_HEART : ICON_LINK);
   if (hideAns) {
     btn.disabled = true;
-    btn.title = '答案已隐藏：点「公开」或解锁后查看 CP 连线';
+    btn.title = '答案已隐藏：点「公开」图标后查看 CP 连线';
   } else if (state.role === 'author' && state.locked) {
     btn.disabled = true;
     btn.title = '项目已加密：解锁后才能配对';
+  } else if (state.role === 'grade' && examinerOn) {
+    btn.title = selecting
+      ? '已选第 ' + (card.id + 1) + ' 号：再点正确对象直接替换；再点这张可移除'
+      : (isPaired ? '已配对：点这张选中，再点正确对象直接替换' : '点这张选中，再点正确对象直接批改');
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); toggleGlobalPair(card.id); });
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (state.role === 'grade' && state.mode === 'global' && examinerOn) handleGradeGlobalCardClick(card.id);
+    else toggleGlobalPair(card.id);
+  });
   return btn;
 }
 
@@ -3487,10 +4189,22 @@ function makeCard(card, opts) {
   el.className = 'card';
   el.dataset.id = card.id;
 
-  const p = currentPlayer();
+  const p = state.role === 'grade' ? gradeDataPlayer() : currentPlayer();
+  const studentP = state.role === 'grade' ? currentPlayer() : null;
   const hideAns = answersHidden();
-  const attrVal = hideAns ? undefined : (state.role === 'author' ? state.answers.attrs[card.id] : (p ? p.attrs[card.id] : undefined));
-  if (!state.hideAttrs && attrVal !== undefined && attrVal !== null) el.dataset.attr = String(attrVal);
+  let attrVal = hideAns ? undefined : (state.role === 'author' ? state.answers.attrs[card.id] : (p ? p.attrs[card.id] : undefined));
+  const studentAttr = studentP && studentP.attrs ? studentP.attrs[card.id] : undefined;
+  // 批改属性：阅卷人改过才显示黄色底；没改过则显示玩家原答案（正确绿 / 错误红）
+  let examinerAttrChanged = false;
+  if (state.role === 'grade' && examinerOn && studentP && p) {
+    const exVal = p.attrs ? p.attrs[card.id] : undefined;
+    examinerAttrChanged = exVal !== undefined && (studentAttr === undefined || Number(exVal) !== Number(studentAttr));
+    if (examinerAttrChanged) attrVal = exVal;
+  }
+  // 批改全局视角隐藏卡片外围的属性底色（蓝/粉边框），避免和 CP 黄/红框打架；
+  // 属性按钮本身的绿/红/黄判定底色照常显示。
+  const flatAttrFrame = state.role === 'grade' && state.mode === 'global';
+  if (!state.hideAttrs && !flatAttrFrame && attrVal !== undefined && attrVal !== null) el.dataset.attr = String(attrVal);
 
   // 编号
   const num = document.createElement('div');
@@ -3509,7 +4223,7 @@ function makeCard(card, opts) {
   }
 
   // 锁链按钮
-  if (!opts.slot && state.mode === 'global' && state.role !== 'grade') {
+  if (!opts.slot && state.mode === 'global' && (state.role !== 'grade' || examinerOn)) {
     el.appendChild(makeLockBtn(card));
   }
 
@@ -3525,25 +4239,31 @@ function makeCard(card, opts) {
   };
   const editable = !opts.slot;
 
-  // 第 1 行：姓名（隐藏项只影响展示，编辑入口仍在 ✎）
+  // 第 1 行：姓名（只有文字本身可点开面板，整行空白不再误触）
   if (!isInfoHidden(card, 'name')) {
     const nameEl = document.createElement('div');
     nameEl.className = 'card-name';
-    nameEl.textContent = card.name || (canEdit() && !opts.slot ? '待填写' : '—');
-    if (!card.name) nameEl.style.color = '#475569';
-    if (editable) { nameEl.classList.add('editable'); nameEl.addEventListener('click', openInfo); }
+    const nameText = document.createElement('span');
+    nameText.className = 'info-hit';
+    nameText.textContent = card.name || (canEdit() && !opts.slot ? '待填写' : '—');
+    if (!card.name) nameText.style.color = '#475569';
+    if (editable) { nameText.classList.add('editable'); nameText.addEventListener('click', openInfo); }
+    nameEl.appendChild(nameText);
     info.appendChild(nameEl);
   }
 
-  // 第 2 行：身高 · 体重
+  // 第 2 行：身高 · 体重（同样只点文字本身）
   const metaParts = [];
   if (!isInfoHidden(card, 'height') && card.height) metaParts.push(fmtUnit(card.height, 'cm'));
   if (!isInfoHidden(card, 'weight') && card.weight) metaParts.push(fmtUnit(card.weight, 'kg'));
   if (metaParts.length) {
     const meta = document.createElement('div');
     meta.className = 'card-meta';
-    meta.textContent = metaParts.join(' · ');
-    if (editable) { meta.classList.add('editable'); meta.addEventListener('click', openInfo); }
+    const metaText = document.createElement('span');
+    metaText.className = 'info-hit';
+    metaText.textContent = metaParts.join(' · ');
+    if (editable) { metaText.classList.add('editable'); metaText.addEventListener('click', openInfo); }
+    meta.appendChild(metaText);
     info.appendChild(meta);
   }
 
@@ -3573,6 +4293,46 @@ function makeCard(card, opts) {
   }
   el.appendChild(info);
 
+  // 批改黄/红框：正确 CP = 双黄框；玩家连错的那个对象 = 红框。
+  // 全局视角与匹配视角的展示槽共用这一套口径；✕ 只在全局视角生成，匹配槽用自身的 ×。
+  if (state.role === 'grade' && (state.mode === 'global' || state.mode === 'match')) {
+    const isMatch = state.mode === 'match';
+    const selA = isMatch ? matchSlotA === card.id : gradeSelA === card.id;
+    const selB = isMatch ? matchSlotB === card.id : gradeSelB === card.id;
+    const isWrong = gradeWrongId === card.id;
+    // 只有当前选中的这一组画框：已批改组=黄框，还没批改=蓝色编辑框，玩家错选对象=红框
+    const curRef = isMatch ? matchSlotA : gradeSelA;
+    const gradedCur = examinerOn && curRef !== null && examinerIsGraded(currentPlayer(), curRef);
+    if (isWrong) el.classList.add('grade-wrong');
+    if (selA || (selB && !isWrong)) {
+      el.classList.add(gradedCur ? 'grade-selected' : 'grade-picking');
+      if (selA) el.classList.add('grade-ref');
+      else if (selB) el.classList.add('grade-partner');
+    }
+    if (state.mode === 'global' && !opts.slot) {
+      const showX = examinerOn && !gradePairLocked && ((selB && gradeSelB !== gradeSelA) || (gradeSelB === null && selA && gradeWrongId === null));
+      if (showX) {
+        const gx = document.createElement('button');
+        gx.type = 'button';
+        gx.className = 'grade-x';
+        gx.textContent = '✕';
+        gx.title = selB ? '叉掉这个错误对象，换正确对象' : '取消选中';
+        gx.addEventListener('click', e => {
+          e.stopPropagation();
+          handleGradeGlobalX(card.id);
+        });
+        el.appendChild(gx);
+      }
+      el.addEventListener('click', e => {
+        // 只有按钮（眼睛 / 视频 / ✕ / 锁 / 属性）和文字本身的点击有各自功能；
+        // 卡片其它空白（含空照片区）留给批改选卡，避免整卡误触个人信息。
+        if (e.target.closest('button,.attr-row')) return;
+        if (examinerOn) handleGradeGlobalCardClick(card.id);
+        else handleGradeGlobalInspect(card.id);
+      });
+    }
+  }
+
   // 隐藏属性面板：整张卡不渲染属性按钮，只保留照片 / 姓名 / CP 交互
   if (state.hideAttrs) return el;
 
@@ -3594,7 +4354,31 @@ function makeCard(card, opts) {
   const b0 = mkBtn('0', 0);
   attrRow.appendChild(b1); attrRow.appendChild(b0);
 
-  if (state.role === 'grade') {
+  if (state.role === 'grade' && examinerOn) {
+    // 阅卷人手动模式：不显示标准答案的对照按钮，只显示玩家自己选的那个（对绿 / 错红）；
+    // 阅卷人改过的属性显示黄底，等批阅确认。
+    if (examinerAttrChanged && attrVal !== undefined) {
+      const b = slotOf(attrVal) === 1 ? b1 : b0;
+      b.dataset.a = String(attrVal); b.textContent = lab(attrVal);
+      b.classList.add('examiner-diff');
+      b.title = '阅卷人修改：玩家原为 ' + (studentAttr === undefined ? '未选' : lab(studentAttr)) + ' → 阅卷人改为 ' + lab(attrVal);
+    } else if (studentAttr !== undefined) {
+      const b = slotOf(studentAttr) === 1 ? b1 : b0;
+      b.dataset.a = String(studentAttr); b.textContent = lab(studentAttr);
+      const correct = keyVal !== undefined && Number(studentAttr) === Number(keyVal);
+      b.classList.add(correct ? 'key-right' : 'key-wrong');
+      b.title = '玩家选择：' + lab(studentAttr) + (correct ? '（正确）' : '（错误）');
+    }
+    b1.disabled = false; b0.disabled = false;
+    b1.style.cursor = 'pointer'; b0.style.cursor = 'pointer';
+    b1.addEventListener('click', e => { e.stopPropagation(); setAttr(card.id, 1); });
+    b0.addEventListener('click', e => {
+      e.stopPropagation();
+      const cur = p && p.attrs ? p.attrs[card.id] : undefined;
+      setAttr(card.id, (cur !== undefined && Number(cur) === 0) ? 0.5 : 0);
+    });
+  } else if (state.role === 'grade') {
+    // 关闭阅卷人：自动对答案，显示玩家所选 + 正确答案绿/红对照
     const picked = attrVal;
     if (picked !== undefined && keyVal !== undefined && Number(picked) === Number(keyVal)) {
       const b = slotOf(keyVal) === 1 ? b1 : b0;
@@ -3621,6 +4405,11 @@ function makeCard(card, opts) {
           kb.classList.add('key-wrong');
         }
       }
+    }
+    if (examinerAttrChanged && attrVal !== undefined) {
+      const b = slotOf(attrVal) === 1 ? b1 : b0;
+      b.classList.add('examiner-diff');
+      b.title = '阅卷人修改：玩家原为 ' + (studentAttr === undefined ? '未选' : lab(studentAttr)) + ' → 阅卷人改为 ' + lab(attrVal);
     }
     b1.disabled = true; b0.disabled = true;
     b1.style.cursor = 'default'; b0.style.cursor = 'default';
@@ -3650,10 +4439,10 @@ function makeCard(card, opts) {
       const b = slotOf(attrVal) === 1 ? b1 : b0;
       b.dataset.a = String(attrVal); b.textContent = lab(attrVal); b.classList.add('active');
     }
-    if (state.role === 'author' && state.locked) {
+    if (state.role === 'author' && (state.locked || hideAns)) {
       b1.disabled = true; b0.disabled = true;
       b1.style.cursor = 'default'; b0.style.cursor = 'default';
-      b1.title = b0.title = hideAns ? '答案已隐藏：点「公开」或解锁后查看' : '项目已加密：解锁后才能修改';
+      b1.title = b0.title = hideAns ? '答案已隐藏：点「公开」图标后查看 / 修改属性' : '项目已加密：解锁后才能修改';
     }
     b1.addEventListener('click', e => { e.stopPropagation(); setAttr(card.id, 1); });
     b0.addEventListener('click', e => {
@@ -3756,7 +4545,7 @@ function applyHeaderCompact() {
   // 手机：右上工具只留图标，避免导航折成三行
   const recOn = document.querySelector('#btnRec') && document.querySelector('#btnRec').classList.contains('on');
   const tools = [
-    ['#btnToggleStats', '👁️ 显示统计', '👁️', '显示 / 隐藏统计'],
+    ['#btnToggleStats', statsButtonLabel(false), statsButtonLabel(true), statsButtonTitle()],
     ['#btnSettings', '⚙ 设置', '⚙', '设置'],
     ['#btnShot', '📷 截图', '📷', '截图'],
     ['#btnFullscreen', '🔍 全屏', '🔍', '全屏']
@@ -3880,7 +4669,16 @@ function refreshGlobalPlayerAttrs() {
 
 function switchPlayerLight(playerId) {
   state.currentPlayerId = playerId;
-  syncMatchSlotsToStore();
+  if (state.role === 'grade') {
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradeGroupIndex = 0; gradePairLocked = false; gradeFreePick = false;
+    matchSlotA = null; matchSlotB = null;
+    matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+    matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+    if (examinerOn) ensureExaminer(currentPlayer());
+    // 切玩家后展示区保持空白，等阅卷人点卡片再带出这组的答案（不自动开第一组）
+    invalidateGradeViewCache();
+  } else if (state.role === 'player') syncMatchSlotsToStore();
+  else clearMatchSlotsBlank();
   refreshFilterSelects();
   renderScores();
   if (state.mode === 'global') {
@@ -3923,22 +4721,54 @@ function buildLines() {
     });
     return lines;
   }
-  // 批改模式：答对的保留玩家线并隐藏红线；答错的玩家线变淡，同时给出正确红线
+  // 批改模式：优先显示玩家原答案 + 未批改组的正确答案红线；
+  // 只有「✅ 已批改」的组才用黄色线覆盖（阅卷人改动与玩家原答案相同的线不重复画）。
   const p = currentPlayer();
-  const correctKeys = new Set();
+  const grading = !!(state.role === 'grade' && examinerOn);
+  const ex = grading ? ensureExaminer(p) : null;
+  const gradedRefs = (ex && ex.graded) ? ex.graded : {};
+  const coveredKeys = new Set();
+  const playerKeys = new Set((p && p.pairs ? p.pairs : []).map(pr => getPairKey(pr[0], pr[1])));
   if (p) {
-    p.pairs.forEach(pr => { if (isCorrectPair(pr[0], pr[1])) correctKeys.add(getPairKey(pr[0], pr[1])); });
     p.pairs.forEach(pr => {
       const ok = isCorrectPair(pr[0], pr[1]);
-      lines.push({ a: pr[0], b: pr[1], color: p.color, width: ok ? 3 : 2,
-        opacity: ok ? 0.95 : 0.34, dashed: !ok, store: p.pairOffsets, source: p.id, lane: 0, badge: true });
+      if (ok) coveredKeys.add(getPairKey(pr[0], pr[1]));
+      // 玩家线保持玩家自己的颜色：连对=实线，连错=虚线；红色只用于补充标准答案
+      lines.push({ a: pr[0], b: pr[1], color: p.color || '#22c55e', width: ok ? 3 : 2,
+        opacity: ok ? 0.95 : 0.6, dashed: !ok,
+        store: p.pairOffsets, source: p.id, lane: 0, badge: true });
     });
   }
-  state.answers.pairs.forEach(pr => {
-    if (correctKeys.has(getPairKey(pr[0], pr[1]))) return;
-    lines.push({ a: pr[0], b: pr[1], color: '#ef4444', width: 3, opacity: 0.95, dashed: false,
-      store: state.answers.pairOffsets, source: 'answers', lane: 0, badge: true });
-  });
+  if (ex) {
+    // 逐组判断：只有点过「批改」的参照组才把阅卷人的正确 CP 画成黄线
+    Object.keys(gradedRefs || {}).forEach(k => {
+      if (!gradedRefs[k]) return;
+      const ref = Number(k);
+      if (!Number.isFinite(ref)) return;
+      let partner = gradeCorrectedPartnerOf(ref);
+      if (partner === null || partner === undefined) partner = pairPartnerOf(state.answers.pairs || [], ref);
+      if (partner === null || partner === undefined) return;
+      if (!isCorrectPair(ref, partner)) return;
+      const key = getPairKey(ref, partner);
+      coveredKeys.add(key);
+      if (playerKeys.has(key)) return; // 玩家本来就连对了，保留玩家线
+      lines.push({ a: ref, b: partner, color: EXAMINER_COLOR, width: 3, opacity: 0.95,
+        dashed: false, store: ex.pairOffsets, source: 'examiner', lane: 0, badge: true });
+    });
+  }
+  // 红色标准答案线只在「关闭阅卷人」的自动对答案视角显示；
+  // 阅卷人手动批改时只看玩家线（对实线 / 错虚线）+ 已批改黄线，不提前剧透答案。
+  if (!grading) {
+    (state.answers.pairs || []).forEach(pr => {
+      if (coveredKeys.has(getPairKey(pr[0], pr[1]))) return;
+      lines.push({ a: pr[0], b: pr[1], color: '#ef4444', width: 3, opacity: 0.95, dashed: false,
+        store: state.answers.pairOffsets, source: 'answers', lane: 0, badge: true });
+    });
+  }
+  // 全局视角选中参照卡时只留跟它相关的线；点「自由点选」清空后再显示全部
+  if (state.mode === 'global' && gradeSelA !== null && gradeSelA !== undefined) {
+    return lines.filter(l => l.a === gradeSelA || l.b === gradeSelA);
+  }
   return lines;
 }
 
@@ -4102,7 +4932,10 @@ function addPort(g, x, y, line, otherId, R) {
 
 function setPairOffset(source, key, val) {
   if (source === 'answers') state.answers.pairOffsets[key] = val;
-  else {
+  else if (source === 'examiner') {
+    const e = ensureExaminer(currentPlayer());
+    if (e) e.pairOffsets[key] = val;
+  } else {
     const p = state.players.find(pl => pl.id === source);
     if (p) p.pairOffsets[key] = val;
   }
@@ -4113,12 +4946,25 @@ function setPairOffset(source, key, val) {
 function setAttr(cardId, val) {
   if (state.hideAttrs) { toast('属性面板已隐藏，本项目只按 CP 连线判定'); return; }
   if (!state.named) { state.role === 'author' ? ensureNamed() : toast('项目尚未命名，暂不能作答'); return; }
-  if (state.role === 'grade') { toast('批改模式为只读'); return; }
+  if (state.role === 'grade' && !examinerOn) { toast('批改模式为只读；点「阅卷人」后可修改副本'); return; }
+  if (state.role === 'author' && answersHidden()) { toast('答案已隐藏：点「公开」图标后可查看 / 修改属性和 CP'); return; }
   if (state.role === 'author' && !requireEdit()) return;
   if (state.role === 'author') {
     state.answers.attrs[cardId] = val;
     refreshGlobalCardAttr(cardId, val);
     renderScores();
+    triggerAutoSaveQuiet();
+    return;
+  }
+  if (state.role === 'grade') {
+    const p = currentPlayer();
+    const e = ensureExaminer(p);
+    if (!e) return;
+    const changed = e.attrs[cardId] !== val;
+    e.attrs[cardId] = val;
+    if (changed) { markExaminerEdited(p, true); invalidateGradeViewCache(); }
+    renderScores();
+    renderAll();
     triggerAutoSaveQuiet();
     return;
   }
@@ -4132,8 +4978,53 @@ function setAttr(cardId, val) {
 
 function toggleGlobalPair(cardId) {
   if (!state.named) { state.role === 'author' ? ensureNamed() : toast('项目尚未命名，暂不能作答'); return; }
-  if (state.role === 'grade') { toast('批改模式为只读'); return; }
+  if (state.role === 'grade' && !examinerOn) { toast('批改模式为只读；点「阅卷人」后可修改副本'); return; }
+  if (state.role === 'author' && answersHidden()) { toast('答案已隐藏：点「公开」图标后可查看 / 修改属性和 CP'); return; }
   if (state.role === 'author' && !requireEdit()) return;
+  // 批改模式全局视角：不要求“先解绑再换人”，第一次点卡选中，第二次点正确对象直接替换；
+  // 同一张卡再点一次则移除它的阅卷配对。所有修改只写阅卷副本，不动玩家原答案。
+  if (state.role === 'grade' && examinerOn) {
+    const p = currentPlayer();
+    const e = p ? ensureExaminer(p) : null;
+    if (!e) return;
+    if (globalPairingRef === null) {
+      globalPairingRef = cardId;
+      refreshGlobalPairUI();
+      toast('已选第 ' + (cardId + 1) + ' 号：再点正确对象直接替换；同一张再点一次可移除');
+      return;
+    }
+    if (globalPairingRef === cardId) {
+      const beforePairs = (e.pairs || []).length;
+      removeExaminerPairsFor(e, cardId);
+      if ((e.pairs || []).length !== beforePairs) markExaminerEdited(p, true);
+      globalPairingRef = null;
+      viewDirty.match = true;
+      renderAll();
+      triggerAutoSave();
+      toast('已移除第 ' + (cardId + 1) + ' 号的阅卷配对（玩家原答案未动）');
+      return;
+    }
+    const a = globalPairingRef, b = cardId;
+    if (!isCorrectPair(a, b)) {
+      toast('第 ' + (a + 1) + ' 号与第 ' + (b + 1) + ' 号不是正确 CP：请重新选正确对象');
+      return;
+    }
+    const had = examinerHasPair(e, a, b);
+    removeExaminerPairsFor(e, a);
+    removeExaminerPairsFor(e, b);
+    e.pairs.push([a, b]);
+    markExaminerEdited(p, !had);
+    const ca = state.cards.find(c => c.id === a), cb = state.cards.find(c => c.id === b);
+    const gA = ca ? (ca.photoMode === 'single' ? effectivePhotoIdx(ca, ca.photoIdx) : firstPhotoIdx(ca)) : 0;
+    const gB = cb ? (cb.photoMode === 'single' ? effectivePhotoIdx(cb, cb.photoIdx) : firstPhotoIdx(cb)) : 0;
+    e.pairPhotos[getPairKey(a, b)] = { [a]: gA, [b]: gB };
+    globalPairingRef = null;
+    viewDirty.match = true;
+    renderAll();
+    triggerAutoSave();
+    toast('已批改第 ' + (a + 1) + ' 号 × 第 ' + (b + 1) + ' 号（黄色线，数据独立）');
+    return;
+  }
   const store = pairStore();
   const pairs = store.pairs;
   const existIdx = pairs.findIndex(pr => pr[0] === cardId || pr[1] === cardId);
@@ -5990,8 +6881,9 @@ function renderMatchSlot(which) {
       const pSlots = photoSlots(card);
       if (pSlots.length > 1) {
         const shortMob = window.matchMedia('(max-width:760px)').matches;
-        const baseName = which === 'A' ? '参照对象' : '预想 CP';
-        const shortName = which === 'A' ? '参照' : '预想';
+        const correctPair = which === 'B' && matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB);
+        const baseName = which === 'A' ? '参照对象' : (state.role === 'grade' ? (correctPair ? '正确 CP' : '玩家预想 CP') : '预想 CP');
+        const shortName = which === 'A' ? '参照' : (state.role === 'grade' ? (correctPair ? '正确' : '预想') : '预想');
         title.textContent = (shortMob ? shortName : baseName) + '·第' + (Math.min(pIdx, pSlots.length - 1) + 1) + '张';
       }
       const cardEl = makeCard(card, {
@@ -6011,15 +6903,48 @@ function renderMatchSlot(which) {
         }
       });
       box.appendChild(cardEl);
+      // 批改模式：再点一次卡槽里的参照卡 = 取消选中/清空展示（等同「自由点选」）
+      if (state.role === 'grade' && which === 'A') {
+        cardEl.addEventListener('click', e => {
+          if (e.target.closest('button,.attr-row')) return;
+          setGradeMatchSlots(null, null, pairStore());
+          gradeWrongId = null; gradePairLocked = false;
+          invalidateGradeViewCache();
+          refreshMatchSelection();
+          toast('已取消参照：展示区清空，可重新点选其它卡片');
+        });
+      }
       const clr = document.createElement('button');
       clr.className = 'clear-slot';
       clr.textContent = '×';
       clr.title = '清空该槽';
       clr.addEventListener('click', e => {
         e.stopPropagation();
-        if (which === 'A') matchSlotA = null; else matchSlotB = null;
-        if (which === 'A') matchSlotA_photoIdx = 0; else matchSlotB_photoIdx = 0;
-        if (which === 'A') matchSlotA_mode = 'single'; else matchSlotB_mode = 'single';
+        const wasA = which === 'A';
+        const oldA = matchSlotA, oldB = matchSlotB;
+        if (state.role === 'grade' && examinerOn) {
+          const p = currentPlayer();
+          const ex = p ? ensureExaminer(p) : null;
+          const beforePairs = ex ? (ex.pairs || []).length : 0;
+          if (ex && oldA !== null) removeExaminerPairsFor(ex, oldA);
+          if (ex && (ex.pairs || []).length !== beforePairs) markExaminerEdited(p, true, oldA);
+          if (wasA) matchSlotA = null; else matchSlotB = null;
+          if (wasA) matchSlotA_photoIdx = 0; else matchSlotB_photoIdx = 0;
+          if (wasA) matchSlotA_mode = 'single'; else matchSlotB_mode = 'single';
+          gradeFreePick = false;
+          gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
+          gradePairLocked = matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB);
+          invalidateGradeViewCache();
+          viewDirty.global = true; viewDirty.match = true;
+          // 叉掉后立即保存移除结果；再点正确对象会自动锁定
+          refreshMatchSelection();
+          triggerAutoSave();
+          toast('已叉掉第 ' + ((wasA ? oldA : oldB) + 1) + ' 号，再点正确对象自动锁定');
+          return;
+        }
+        if (wasA) matchSlotA = null; else matchSlotB = null;
+        if (wasA) matchSlotA_photoIdx = 0; else matchSlotB_photoIdx = 0;
+        if (wasA) matchSlotA_mode = 'single'; else matchSlotB_mode = 'single';
         lockTip = null;
         refreshMatchSelection();
       });
@@ -6032,13 +6957,21 @@ function renderMatchSlot(which) {
 
 function updateMatchListSelection(list, pairs) {
   if (!list) return;
+  const gradedCur = examinerIsGraded(currentPlayer(), matchSlotA);
   list.querySelectorAll('.match-mini').forEach(el => {
     const id = Number(el.dataset.cardId);
     const isRef = id === matchSlotA;
     const isCand = id === matchSlotB && !isRef;
+    const isWrong = state.role === 'grade' && gradeWrongId === id; // 关阅卷人也显示玩家错选红框（只读查看）
+    const isGradeSel = state.role === 'grade' && examinerOn && (isRef || isCand) && !isWrong && gradedCur;
+    const isPicking = state.role === 'grade' && examinerOn && (isRef || isCand) && !isWrong && !gradedCur;
     el.classList.toggle('selected', isRef || isCand);
     el.classList.toggle('ref', state.role === 'player' && isRef);
     el.classList.toggle('cand', state.role === 'player' && isCand);
+    el.classList.toggle('grade-selected', isGradeSel);
+    el.classList.toggle('grade-picking', isPicking);
+    el.classList.toggle('grade-wrong', isWrong);
+    el.classList.remove('grade-graded-yellow', 'grade-graded-red');
     if (pairs) el.classList.toggle('paired', pairs.some(pr => pr[0] === id || pr[1] === id));
   });
 }
@@ -6114,10 +7047,91 @@ function refreshMatchSelection() {
   const gift = giftForSelection();
   if (gift) mv.appendChild(makeGiftCorner(gift));
   else lastGiftKey = null;
+  // 匹配视角单独重绘时也要刷新底部「批改 / 已批改」，否则换玩家 / 换组后按钮状态会滞后
+  if (typeof updateAnnotUI === 'function') updateAnnotUI();
   requestAnimationFrame(syncMatchHeights);
 }
 
+function setGradeMatchSlots(a, b, store) {
+  matchSlotA = a; matchSlotB = b;
+  const ca = a === null ? null : state.cards.find(c => c.id === a);
+  const cb = b === null ? null : state.cards.find(c => c.id === b);
+  const info = (a !== null && b !== null && store && store.photos && store.photos[getPairKey(a, b)]) || {};
+  matchSlotA_photoIdx = ca ? (typeof info[a] === 'number' ? info[a] : firstPhotoIdx(ca)) : 0;
+  matchSlotB_photoIdx = cb ? (typeof info[b] === 'number' ? info[b] : firstPhotoIdx(cb)) : 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+}
+// 批改模式匹配视角但关闭阅卷人：只读查看玩家配对；再点同一张参照卡 = 清空展示
+function handleGradeMatchInspect(card, pairs, store) {
+  gradeFreePick = false;
+  if (matchSlotA === card.id) {
+    setGradeMatchSlots(null, null, store);
+    gradeWrongId = null;
+    gradePairLocked = false;
+    refreshMatchSelection();
+    toast('已取消参照：展示区清空，可重新点选其它卡片');
+    return;
+  }
+  const partner = gradePlayerPartnerOf(card.id);
+  setGradeMatchSlots(card.id, partner, store);
+  gradeWrongId = gradeWrongForPair(card.id, partner);
+  gradePairLocked = false;
+  invalidateGradeViewCache();
+  refreshMatchSelection();
+  toast('只读查看：第 ' + (card.id + 1) + ' 号' + (partner !== null ? ' × 第 ' + (partner + 1) + ' 号（玩家原答案）' : '（玩家未作答）'));
+}
+// 批改模式匹配视角：点卡片直接看它和谁相连；没有配对就作为参照对象。
+// 不强制“先解绑再换人”：✕ 只清展示槽，底部「✅ 批改」时才写入阅卷副本。
+function handleGradeMatchSelect(card, pairs, store) {
+  if (!examinerOn) { toast('批改模式为只读：点「✎ 阅卷人」进入批改'); return; }
+  gradeFreePick = false;
+  // 优先用阅卷副本里已修正的 CP；还没修正过时，回落到玩家原答案，先看玩家选了什么。
+  let partner = pairPartnerOf(pairs, card.id);
+  if (partner === null) partner = gradePlayerPartnerOf(card.id);
+  if (matchSlotA === null) {
+    setGradeMatchSlots(card.id, partner, store);
+  } else if (card.id === matchSlotA && matchSlotB === null) {
+    setGradeMatchSlots(null, null, store);
+  } else if (card.id === matchSlotA) {
+    // 再点一次当前参照卡 = 取消选中、清空展示（等同「自由点选」），方便直接换下一张参照
+    setGradeMatchSlots(null, null, store);
+    gradeWrongId = null;
+    gradePairLocked = false;
+    refreshMatchSelection();
+    toast('已取消参照：展示区清空，可重新点选其它卡片');
+    return;
+  } else if (matchSlotB === null) {
+    setGradeMatchSlots(matchSlotA, card.id, store);
+  } else if (card.id === matchSlotB) {
+    setGradeMatchSlots(matchSlotA, null, store);
+  } else {
+    setGradeMatchSlots(card.id, partner, store);
+  }
+  gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
+  gradePairLocked = matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB);
+  // 批改匹配：两槽凑成正确 CP 就自动写入阅卷副本并保存；错误则提示按 ✕ 换人
+  if (matchSlotA !== null && matchSlotB !== null) {
+    if (gradePairLocked) {
+      if (commitExaminerSelection(matchSlotA, matchSlotB)) {
+        viewDirty.global = true;
+        triggerAutoSave();
+        toast('已自动锁定第 ' + (Math.min(matchSlotA, matchSlotB) + 1) + ' 号 × 第 ' +
+          (Math.max(matchSlotA, matchSlotB) + 1) + ' 号（黄色阅卷线，已同步全局）');
+      }
+    } else {
+      toast('这对还是错误 CP：点右侧 ✕ 叉掉，再点正确对象即可自动锁定');
+    }
+  }
+  refreshMatchSelection();
+}
+
 function handleMatchCardSelect(card, pairedId, pairs, store) {
+  if (state.role === 'grade') {
+    if (examinerOn) handleGradeMatchSelect(card, pairs, store);
+    else handleGradeMatchInspect(card, pairs, store);
+    return;
+  }
+  matchUserPicked = true;
   lockTip = null;
   clearLockHintTimer();
   const oldHint = $('#matchView .lock-hint.float');
@@ -6180,7 +7194,7 @@ function handleMatchCardSelect(card, pairedId, pairs, store) {
   }
 
   if (card.id === matchSlotA) {
-    toast('参照对象已固定；要换参照，请先点「✕ 清空展示」', 1500, true);
+    toast('参照对象已固定；要换参照，请先点「🔄 换组展示」', 1500, true);
     return;
   }
 
@@ -6219,7 +7233,12 @@ function renderMatch(opts) {
   }
   const store = pairStore();
   const hideAns = answersHidden();
-  const pairs = hideAns ? [] : store.pairs;   // 加密未公开时，不把标准配对带到列表 / 展示框
+  // 批改匹配视角：分组顺序仍按玩家原答案；但打开阅卷人后，展示/连线/左列表都优先用阅卷副本，
+  // 这样阅卷人改过的正确 CP 会直接显示黄线；关闭阅卷人则回落到玩家原答案做前后对比。
+  const basePairs = (state.role === 'grade' && p)
+    ? ((examinerOn && p.examiner && p.examiner.inited) ? (p.examiner.pairs || []) : (p.pairs || []))
+    : store.pairs;
+  const pairs = hideAns ? [] : basePairs;   // 加密未公开时，不把标准配对带到列表 / 展示框
   const compactThumbs = window.matchMedia('(max-width:900px)').matches;
 
   const head = document.createElement('div');
@@ -6231,15 +7250,26 @@ function renderMatch(opts) {
   } else if (state.role === 'player') {
     head.innerHTML = '<span>🎮 ' + esc(p ? p.name : '') + '</span><span class="ref">已连 ' + pairs.length + ' 对</span>';
   } else {
-    const sc = computeScore(p);
+    const gp = gradeDataPlayer();
+    const sc = computeScore(gp);
     head.innerHTML = '<span>🧑‍🏫 批改 · ' + esc(p ? p.name : '') + '</span>' +
       '<span class="ref">CP 正确 ' + sc.pairCorrect + '/' + sc.pairTotal + '</span>';
   }
   mv.appendChild(head);
+  if (state.role === 'grade') {
+    const exBtn = document.createElement('button');
+    exBtn.type = 'button';
+    exBtn.className = 'grade-chip examiner-toggle' + (examinerOn ? ' on' : '');
+    exBtn.textContent = examinerOn ? '✓ 阅卷人' : '✎ 阅卷人';
+    exBtn.title = examinerOn ? '退出阅卷人修改，恢复只读批改' : '进入阅卷人修改（黄色线，不改原玩家数据）';
+    exBtn.setAttribute('aria-pressed', examinerOn ? 'true' : 'false');
+    exBtn.addEventListener('click', toggleExaminer);
+    head.appendChild(exBtn);
+  }
   if (state.role === 'player') {
     const guide = document.createElement('div');
     guide.className = 'match-guide';
-    guide.innerHTML = '<b>① 点一张卡定为参照（锁定）</b> → ② 再点其它卡切换预想 CP → ③ 锁死 CP → ④ 清空展示换参照';
+    guide.innerHTML = '<b>① 点一张卡定为参照（锁定）</b> → ② 再点其它卡切换预想 CP → ③ 锁死 CP → ④ 换组展示换参照';
     mv.appendChild(guide);
   }
 
@@ -6261,8 +7291,14 @@ function renderMatch(opts) {
     const item = document.createElement('div');
     const isRef = matchSlotA === card.id, isCand = matchSlotB === card.id && !isRef;
     const markOrder = state.role === 'player';
+    const isGradeWrong = state.role === 'grade' && examinerOn && gradeWrongId === card.id;
+    const gradedCur = examinerIsGraded(currentPlayer(), matchSlotA);
+    const isGradeSel = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && gradedCur;
+    const isGradePicking = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && !gradedCur;
     item.className = 'match-mini' + (pairedId !== null ? ' paired' : '') +
-      ((isRef || isCand) ? ' selected' : '') + (markOrder && isRef ? ' ref' : markOrder && isCand ? ' cand' : '');
+      ((isRef || isCand) ? ' selected' : '') + (markOrder && isRef ? ' ref' : markOrder && isCand ? ' cand' : '') +
+      (isGradeSel ? ' grade-selected' : '') + (isGradePicking ? ' grade-picking' : '') +
+      (isGradeWrong ? ' grade-wrong' : '');
     item.dataset.cardId = String(card.id);
 
     const num = document.createElement('div');
@@ -6313,7 +7349,7 @@ function renderMatch(opts) {
     // pairedId 不能缓存：解绑后旧配对会残留，导致再点其他卡仍提示“已绑定”
     item.addEventListener('click', () => {
       const st = pairStore();
-      const nowPairs = answersHidden() ? [] : (st.pairs || []);
+      const nowPairs = answersHidden() ? [] : basePairs;
       const pr = nowPairs.find(x => x[0] === card.id || x[1] === card.id);
       const pid = pr ? (pr[0] === card.id ? pr[1] : pr[0]) : null;
       handleMatchCardSelect(card, pid, nowPairs, st);
@@ -6343,7 +7379,7 @@ function renderMatch(opts) {
   if (state.role === 'grade') {
     const lg = document.createElement('div');
     lg.className = 'grade-chip ro-chip';
-    lg.textContent = '红底=正确答案 · 绿底=答对 · 红圈=半对 · 蓝虚框=玩家所选';
+    lg.textContent = '黄=正确 CP · 红框=玩家原错选 · 绿/蓝/粉/紫=玩家原作答（虚线=玩家错误连线）';
     lg.style.marginLeft = 'auto';
     head.appendChild(lg);
     if (matchSlotA !== null && matchSlotB !== null) {
@@ -6353,6 +7389,9 @@ function renderMatch(opts) {
       chip.textContent = ok ? '✔ 这对 CP 判断正确' : '✘ 这对 CP 判断错误（正确连线已在全局视角标红）';
       head.appendChild(chip);
     }
+    // 批改模式匹配视角不再显示“更新阅卷 CP / 移除阅卷 CP / 清空展示”按钮；
+    // 直接点卡片查看玩家原配对，✕ 清掉错误对象后点正确对象，最后用底部「✅ 批改」确认。
+
   } else {
     const hasPair = (matchSlotA !== null && matchSlotB !== null) &&
       pairs.some(pr => (pr[0] === matchSlotA && pr[1] === matchSlotB) || (pr[0] === matchSlotB && pr[1] === matchSlotA));
@@ -6407,8 +7446,8 @@ function renderMatch(opts) {
       lockTip = {
         t: stillPaired ? '✅ 已更新该组 CP 合照' : '✅ 已锁死保存该组新人 CP',
         full: '（第 ' + (a + 1) + ' 号 · ' + nA + ' × 第 ' + (b + 1) + ' 号 · ' + nB + '）' +
-              '<br>请继续下一步：可「🔒 更新 CP 合照」换合照，或点「✕ 清空展示」再组合新的 CP',
-        short: '（' + (a + 1) + '号' + nA + ' × ' + (b + 1) + '号' + nB + '）· 可更新合照或清空展示'
+              '<br>请继续下一步：可「🔒 更新 CP 合照」换合照，或点「🔄 换组展示」再组合新的 CP',
+        short: '（' + (a + 1) + '号' + nA + ' × ' + (b + 1) + '号' + nB + '）· 可更新合照或换组展示'
       };
       refreshMatchSelection();
       showLockHint();
@@ -6444,18 +7483,19 @@ function renderMatch(opts) {
     bar.appendChild(unlockBtn);
     const clearSlotBtn = document.createElement('button');
     clearSlotBtn.className = 'btn-clear-slot';
-    clearSlotBtn.textContent = '✕ 清空展示';
-    clearSlotBtn.title = '只清空下方两个展示框，不影响已锁死的 CP';
+    clearSlotBtn.textContent = '🔄 换组展示';
+    clearSlotBtn.title = '清空当前两个展示框，换下一组 CP（不删除已保存的 CP）';
     clearSlotBtn.disabled = roAuthor || (matchSlotA === null && matchSlotB === null);
-    clearSlotBtn.title = roAuthor ? '项目已加密：解锁后才能编辑' : '只清空下方两个展示框，不影响已锁死的 CP';
+    clearSlotBtn.title = roAuthor ? '项目已加密：解锁后才能编辑' : '清空当前两个展示框，换下一组 CP（不删除已保存的 CP）';
     clearSlotBtn.addEventListener('click', () => {
       if (state.role === 'author' && !requireEdit()) return;
       matchSlotA = null; matchSlotB = null;
       matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
       matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+      matchUserPicked = false;
       lockTip = null;
       refreshMatchSelection();
-      toast('已清空展示框（已锁死的 CP 仍保留，点对应卡片可继续操作）');
+      toast('已清空当前展示框，可换下一组 CP（已保存的 CP 不受影响）');
     });
     bar.appendChild(clearSlotBtn);
   }
@@ -6476,6 +7516,8 @@ function renderMatch(opts) {
   const gift = giftForSelection();
   if (gift) mv.appendChild(makeGiftCorner(gift));
   else lastGiftKey = null;
+  // 匹配视角重绘后同步底部按钮（批改 / 已批改），避免换玩家、换组后状态滞后
+  if (typeof updateAnnotUI === 'function') updateAnnotUI();
   requestAnimationFrame(() => {
     if (oldList) listWrap.scrollTop = oldScroll;
     syncMatchHeights();
@@ -6532,7 +7574,8 @@ function roleViewSignature() {
   const players = state.players.map(p => [
     p.id, p.name, p.color,
     p.attrs, p.pairs, p.pairOffsets,
-    anySig(p.pairPhotos)
+    anySig(p.pairPhotos),
+    p.examiner ? [p.examiner.attrs, p.examiner.pairs, p.examiner.pairOffsets, anySig(p.examiner.pairPhotos)] : null
   ]);
   const a = state.answers || {};
   return JSON.stringify([
@@ -6576,8 +7619,8 @@ function renderAll(opts) {
   if (opts.roleSwitch || opts.viewSwitch) restored = restoreViewCache(state.role, target);
   if (restored) viewDirty[target] = false;
   if (!switching) viewDirty[target === 'global' ? 'match' : 'global'] = true;
-  // 进入匹配视角，让展示槽跟上当前数据源的最近 CP；槽位变了才标脏
-  if (target === 'match') {
+  // 进入匹配视角：只有玩家模式自动带出最近 CP；出题 / 批改模式留空，等点选对象再显示
+  if (target === 'match' && state.role === 'player') {
     if (syncMatchSlotsToStore()) viewDirty.match = true;
   }
   const gv = $('#globalView');
@@ -6718,6 +7761,58 @@ function positionPreview(e) {
 /* =========================================================
    设置
    ========================================================= */
+function resetPlayerAnswerData(p) {
+  if (!p) return;
+  p.attrs = {};
+  p.pairs = [];
+  p.pairOffsets = {};
+  p.pairPhotos = {};
+  p.examiner = null;
+}
+function clearPlayerAndReviewerAnnots() {
+  if (!state.annot) state.annot = { author: { strokes: [], texts: [] }, player: { strokes: [], texts: [] }, grade: { strokes: [], texts: [] } };
+  ['player', 'grade'].forEach(r => {
+    state.annot[r] = { strokes: [], texts: [] };
+  });
+  if (typeof annot !== 'undefined') {
+    annot.selectedId = null;
+    annot.editingId = null;
+  }
+}
+function resetGradeUiForPlayerClear() {
+  gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+  gradeGroupIndex = 0;
+  matchSlotA = null; matchSlotB = null;
+  matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  globalPairingRef = null;
+  lastGiftKey = null;
+  viewDirty.global = true; viewDirty.match = true;
+  if (typeof VIEW_CACHE !== 'undefined') { VIEW_CACHE.global = null; VIEW_CACHE.match = null; }
+}
+// 只清阅卷人的批阅（玩家连线、属性、批注都保留）
+function clearCurrentPlayerReviewNow() {
+  const p = currentPlayer();
+  if (!p) return;
+  const name = p.name || '当前玩家';
+  p.examiner = null;
+  if (state.role === 'grade' && examinerOn) ensureExaminer(p);
+  resetGradeUiForPlayerClear();
+  invalidateGradeViewCache();
+  renderAll();
+  if (typeof triggerAutoSave === 'function') triggerAutoSave();
+  toast('已清除「' + name + '」的阅卷批阅，玩家连线与属性保留');
+}
+function promptClearCurrentPlayerReview() {
+  const p = currentPlayer();
+  if (!p) { toast('当前没有可清空的玩家'); return; }
+  if (state.role === 'player') { toast('请在出题模式或批改模式清空玩家数据'); return; }
+  if (state.role === 'author' && !requireEdit()) return;
+  // 批改模式下即使暂时关闭阅卷人，也允许清除已保存的批阅
+  askConfirm('清空当前玩家的批阅',
+    '只清除阅卷人对「' + (p.name || '当前玩家') + '」的批改记录；玩家自己的连线、属性、批注都会保留。\n此操作会同步保存，不可撤销。',
+    '确认清除批阅', () => clearCurrentPlayerReviewNow());
+}
 function renderPlayerList() {
   const list = $('#playerList');
   list.innerHTML = '';
@@ -6765,34 +7860,49 @@ function renderPlayerList() {
       // 只有一名玩家时，删除 = 清空该玩家数据并恢复初始名称；玩家2及以后才整个删除
       if (state.players.length <= 1) {
         p.name = '玩家1';
-        p.attrs = {};
-        p.pairs = [];
-        p.pairOffsets = {};
-        p.pairPhotos = {};
-        if (state.annot && state.annot.player) {
-          state.annot.player = { strokes: [], texts: [] };
-        }
+        resetPlayerAnswerData(p);
+        clearPlayerAndReviewerAnnots();
+        resetGradeUiForPlayerClear();
+        if (state.role === 'grade' && examinerOn) ensureExaminer(p);
         state.currentPlayerId = p.id;
         syncMatchSlotsToStore();
         renderPlayerList();
         renderScores();
         refreshFilterSelects();
         renderAll();
+        if (typeof redrawAnnot === 'function') { redrawAnnot(); placeAnnotTexts(); }
         triggerAutoSave();
         toast('已清空当前玩家数据，并恢复为「玩家1」');
         return;
       }
+      const wasCurrent = state.currentPlayerId === p.id;
       state.players = state.players.filter(x => x.id !== p.id);
-      if (state.currentPlayerId === p.id) state.currentPlayerId = state.players[0].id;
-      syncMatchSlotsToStore();
+      if (wasCurrent) state.currentPlayerId = state.players[0].id;
+      // 删除当前玩家时一并清掉玩家/阅卷人的批注与阅卷副本，避免残留在当前项目里
+      if (wasCurrent) {
+        clearPlayerAndReviewerAnnots();
+        resetGradeUiForPlayerClear();
+      }
+      // 删别人不能 sync，否则会把当前玩家的连线覆盖成空；
+      // 删的是当前玩家时展示槽清空，避免把被删玩家的连线灌给剩下的玩家
+      if (wasCurrent) clearMatchSlotsBlank();
       renderPlayerList();
       refreshFilterSelects();
       renderAll();
+      if (wasCurrent && typeof redrawAnnot === 'function') { redrawAnnot(); placeAnnotTexts(); }
       triggerAutoSave();
+      toast(wasCurrent ? '已删除玩家，并同步清空相关批注与阅卷数据' : '已删除玩家');
     });
     row.appendChild(del);
     list.appendChild(row);
   });
+  const addBtn = $('#addPlayer');
+  if (addBtn) {
+    const full = state.players.length >= MAX_PLAYERS;
+    addBtn.disabled = full;
+    addBtn.textContent = full ? '已达上限（最多 4 名玩家）' : '＋ 添加玩家';
+    addBtn.title = full ? '最多 4 名玩家一起玩' : '添加玩家（最多 4 名）';
+  }
 }
 function openSettings() {
   syncAutoOrigChk();
@@ -6812,7 +7922,45 @@ function openSettings() {
 /* =========================================================
    项目数据 / 导入导出
    ========================================================= */
-function projectData() {
+function cloneAnnotSet(a) {
+  a = a || {};
+  return {
+    strokes: Array.isArray(a.strokes) ? JSON.parse(JSON.stringify(a.strokes)) : [],
+    texts: Array.isArray(a.texts) ? JSON.parse(JSON.stringify(a.texts)) : []
+  };
+}
+// 导入答题记录时合并批注：相同笔迹 / 相同文字 id 不重复添加，避免反复导入叠层
+function mergeAnnotSet(target, src) {
+  if (!src || typeof src !== 'object') return;
+  const t = target || { strokes: [], texts: [] };
+  if (!Array.isArray(t.strokes)) t.strokes = [];
+  if (!Array.isArray(t.texts)) t.texts = [];
+  const strokeKeys = new Set(t.strokes.map(s => JSON.stringify([s && s.color, s && s.width, s && s.points])));
+  (Array.isArray(src.strokes) ? src.strokes : []).forEach(s => {
+    const k = JSON.stringify([s && s.color, s && s.width, s && s.points]);
+    if (!strokeKeys.has(k)) { strokeKeys.add(k); t.strokes.push(JSON.parse(JSON.stringify(s))); }
+  });
+  const textIds = new Set(t.texts.map(x => x && x.id));
+  (Array.isArray(src.texts) ? src.texts : []).forEach(x => {
+    if (!x) return;
+    if (x.id && textIds.has(x.id)) {
+      const idx = t.texts.findIndex(y => y && y.id === x.id);
+      if (idx >= 0) t.texts[idx] = JSON.parse(JSON.stringify(x));
+    } else {
+      if (x.id) textIds.add(x.id);
+      t.texts.push(JSON.parse(JSON.stringify(x)));
+    }
+  });
+  return t;
+}
+function blankExportPlayer() {
+  return {
+    id: 'player1', name: '玩家1', color: PALETTE[0],
+    attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, examiner: null
+  };
+}
+function projectData(opts) {
+  const exportOnly = !!(opts && opts.exportOnly);
   return {
     projectId: state.projectId,
     projectName: limitProjectName(state.projectName || '') || '未命名项目',
@@ -6869,15 +8017,29 @@ function projectData() {
         return Object.keys(s).length ? s : undefined;
       })()
     },
-    players: state.players.map(p => ({
+    players: exportOnly ? [blankExportPlayer()] : state.players.map(p => ({
       id: p.id, name: p.name, color: p.color,
-      attrs: p.attrs, pairs: p.pairs, pairOffsets: p.pairOffsets, pairPhotos: p.pairPhotos
+      attrs: p.attrs, pairs: p.pairs, pairOffsets: p.pairOffsets, pairPhotos: p.pairPhotos,
+      examiner: p.examiner ? {
+        inited: true,
+        attrs: p.examiner.attrs,
+        pairs: p.examiner.pairs,
+        pairOffsets: p.examiner.pairOffsets,
+        pairPhotos: p.examiner.pairPhotos,
+        graded: examinerGradedRefs(p.examiner),
+        done: p.examiner.done === true
+      } : undefined
     })),
-    currentPlayerId: state.currentPlayerId,
+    currentPlayerId: exportOnly ? 'player1' : state.currentPlayerId,
     author: { name: state.author.name, url: state.author.url },
     named: !!state.named,
     lock: state.lock ? { v: 1, salt: state.lock.salt, hash: state.lock.hash } : null,
-    annot: state.annot,
+    // 题库文件只带出题人自己的批注；玩家与阅卷人的批注不进入项目文件
+    annot: exportOnly ? {
+      author: cloneAnnotSet(state.annot && state.annot.author),
+      player: { strokes: [], texts: [] },
+      grade: { strokes: [], texts: [] }
+    } : state.annot,
     savedAt: new Date().toISOString()
   };
 }
@@ -6939,7 +8101,7 @@ function saveFile(name, text, type) {
 function exportQuestion() {
   if (!state.named) { ensureNamed(); return; }
   const saveIt = () => {
-    const data = projectData();
+    const data = projectData({ exportOnly: true });
     // questionHash 放在 JSON 第一个字段，方便拉取更新时只读文件开头就能判断题面是否变化。
     const withHash = Object.assign({ questionHash: questionFingerprint(data) }, data);
     saveFile(exportProjectFileName(), JSON.stringify(withHash, null, 2));
@@ -7006,18 +8168,71 @@ function exportResult() {
   const data = {
     projectName: state.projectName,
     exportedAt: new Date().toISOString(),
+    // 答题记录额外带出画布批注：玩家/阅卷人的笔迹与文字单独保留，便于复盘批改过程
+    annot: {
+      author: cloneAnnotSet(state.annot && state.annot.author),
+      player: cloneAnnotSet(state.annot && state.annot.player),
+      grade: cloneAnnotSet(state.annot && state.annot.grade)
+    },
+    currentPlayerId: state.currentPlayerId,
+    currentPlayerName: (currentPlayer() && currentPlayer().name) || '',
     // 只导出玩家作答与评分，不携带属性 / 连线标准答案
+    // examiner：该玩家被批改后的最终副本（含阅卷人改动 + 玩家原本就正确、无需改动的内容）
+    // modified / kept 同时列出，方便复盘“改了什么、哪些原本就对”。
     players: state.players.map(p => {
       const sc = computeScore(p);
+      const ex = p.examiner ? normalizeExaminer(p.examiner) : null;
+      let examiner = null;
+      if (ex && ex.inited) {
+        const escore = computeScore(ex);
+        const playerKeys = new Set((p.pairs || []).map(pr => getPairKey(pr[0], pr[1])));
+        const modifiedPairs = [];
+        const keptPairs = [];
+        const removedPairs = [];
+        (ex.pairs || []).forEach(pr => {
+          (playerKeys.has(getPairKey(pr[0], pr[1])) ? keptPairs : modifiedPairs).push(pr);
+        });
+        (p.pairs || []).forEach(pr => {
+          if (!(ex.pairs || []).some(x => getPairKey(x[0], x[1]) === getPairKey(pr[0], pr[1]))) removedPairs.push(pr);
+        });
+        const modifiedAttrs = [];
+        const keptAttrs = [];
+        state.cards.forEach(c => {
+          const from = p.attrs ? p.attrs[c.id] : undefined;
+          const to = ex.attrs ? ex.attrs[c.id] : undefined;
+          if (from === undefined && to === undefined) return;
+          if (from === undefined || to === undefined || Number(from) !== Number(to)) {
+            modifiedAttrs.push({ id: c.id, from, to });
+          } else {
+            keptAttrs.push(c.id);
+          }
+        });
+        examiner = {
+          attrs: ex.attrs,
+          pairs: ex.pairs,
+          pairOffsets: ex.pairOffsets,
+          pairPhotos: ex.pairPhotos,
+          score: escore,
+          percent: scorePct(escore),
+          graded: (ex.graded && typeof ex.graded === 'object') ? ex.graded : {},
+          done: ex.done === true,
+          modifiedPairs,
+          keptPairs,
+          removedPairs,
+          modifiedAttrs,
+          keptAttrs
+        };
+      }
       return {
-        name: p.name, attrs: p.attrs, pairs: p.pairs,
+        id: p.id, name: p.name, color: p.color, attrs: p.attrs, pairs: p.pairs,
         pairOffsets: p.pairOffsets, pairPhotos: p.pairPhotos,
-        score: sc, percent: scorePct(sc)
+        score: sc, percent: scorePct(sc),
+        examiner
       };
     })
   };
   saveFile('CP答题记录_' + state.projectName + '_' + stamp() + '.json', JSON.stringify(data, null, 2));
-  toast('答题记录已导出');
+  toast('答题记录已导出（含玩家得分与阅卷人修改）');
 }
 
 function loadProject(data) {
@@ -7044,6 +8259,13 @@ function loadProject(data) {
   // 打开项目时清理上一个项目的视图态，避免旧卡片/旧图片残留在弹窗里
   state.role = 'author';
   state.mode = 'global';
+  examinerOn = false;
+  // 换项目时清掉上一项目的筛选 / 统计 / 批改临时态，避免旧筛选条件把新项目的卡片或连线藏掉
+  filterPlayerId = ''; filterCardId = '';
+  statsVisible = false;
+  gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+  gradeGroupIndex = 0; gradeFreePick = false;
+  matchUserPicked = false; lastGiftKey = null;
   editingCard = null; photoTarget = null; replaceTarget = null;
   $('#cardInfoModal').classList.remove('show');
   $('#origView').classList.remove('show');
@@ -7078,29 +8300,24 @@ function loadProject(data) {
     });
   }
 
-  state.players = (Array.isArray(data.players) && data.players.length ? data.players : [newPlayer('玩家1', 0)]).map((p, i) => ({
-    id: p.id || ('p' + Date.now() + '_' + i),
-    name: p.name || ('玩家' + (i + 1)),
-    color: p.color || PALETTE[i % PALETTE.length],
-    attrs: normalizeAttrs(p.attrs),
-    pairs: normalizePairs(p.pairs),
-    pairOffsets: normalizeOffsets(p.pairOffsets),
-    pairPhotos: normalizePairPhotos(p.pairPhotos)
-  }));
-  state.currentPlayerId = data.currentPlayerId && state.players.some(p => p.id === data.currentPlayerId)
-    ? data.currentPlayerId : state.players[0].id;
+  // 项目文件只保存题目与标准答案：任何项目文件载入后都从「玩家1」空数据开始。
+  // 浏览器自动存档 / 本地项目切换会由 restoreSnapshot 另外回填 players，
+  // 因此正常刷新或切换项目时不会丢失玩家作答；单纯导入项目 JSON 才会清空玩家区。
+  state.players = [newPlayer('玩家1', 0)];
+  state.currentPlayerId = state.players[0].id;
 
   state.annot = { author: { strokes: [], texts: [] }, player: { strokes: [], texts: [] }, grade: { strokes: [], texts: [] } };
   if (data.annot && typeof data.annot === 'object') {
-    ['author', 'player', 'grade'].forEach(r => {
-      const a = data.annot[r] || {};
-      state.annot[r] = {
-        strokes: Array.isArray(a.strokes) ? a.strokes : [],
-        texts: Array.isArray(a.texts) ? a.texts : []
-      };
-    });
+    // 项目文件只恢复出题人的批注；玩家/阅卷人的笔迹由答题记录承载，不算题目文件内容
+    const a = data.annot.author || {};
+    state.annot.author = {
+      strokes: Array.isArray(a.strokes) ? a.strokes : [],
+      texts: Array.isArray(a.texts) ? a.texts : []
+    };
   }
-  matchSlotA = null; matchSlotB = null; globalPairingRef = null;
+  matchSlotA = null; matchSlotB = null; matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  globalPairingRef = null;
   applyOrigCache();
   hydrateOriginalCache();
   // 设置面板勾选「一键预加载原图」且当前是 WiFi / 电脑网络时，打开项目后自动补齐原图
@@ -8201,7 +9418,7 @@ async function openRemotePicker() {
 /* =========================================================
    批改标注层（画笔 / 橡皮 / 文本）
    ========================================================= */
-const annot = { tool: null, color: '#fbbf24', width: 3, drawing: false, last: null, selectedId: null, editingId: null };
+const annot = { tool: null, color: '#ef4444', width: 3, drawing: false, last: null, selectedId: null, editingId: null };
 
 function annotLayer() { return document.getElementById('annotLayer'); }
 function annotCanvas() { return document.getElementById('annotCanvas'); }
@@ -8504,6 +9721,36 @@ function updateAnnotUI() {
     bar.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === annot.tool));
     const ci = bar.querySelector('#annotColor');
     if (ci) ci.value = annot.color;
+    const gradeBtn = bar.querySelector('#annotGrade');
+    const p = currentPlayer();
+    // 「已批改」只针对阅卷人点过「✅ 批改」的当前这一组；新组 / 无需改动的正确组仍是「批改」。
+    // 已批改的组若又被改动（叉掉旧对象、或暂时点成别的对象还没确认），按钮也回到「批改」。
+    const doneRef = gradeCurrentRefId();
+    const shownPartner = state.mode === 'match' ? matchSlotB : gradeSelB;
+    const savedPartner = doneRef === null ? null : gradeCorrectedPartnerOf(doneRef);
+    const done = !!(p && p.examiner && p.examiner.inited && doneRef !== null &&
+      examinerIsGraded(p, doneRef) && savedPartner !== null && shownPartner === savedPartner);
+    const gradeToolsOn = state.role === 'grade' && examinerOn;
+    if (gradeBtn) gradeBtn.style.display = gradeToolsOn ? '' : 'none';
+    if (gradeBtn) {
+      gradeBtn.innerHTML = !examinerOn
+        ? '✎<span class="lb"> 批改</span>'
+        : (done ? '✅<span class="lb"> 已批改</span>' : '✅<span class="lb"> 批改</span>');
+      gradeBtn.title = !examinerOn
+        ? '进入阅卷批改'
+        : (done ? '这一组已批改并保存；继续修改卡片后按钮会自动回到「批改」'
+               : '确定批改完成：保存这一组的阅卷结果，按钮变为「已批改」');
+      gradeBtn.classList.toggle('on', examinerOn && !done);
+      gradeBtn.classList.toggle('done', examinerOn && done);
+    }
+    const nextBtn = bar.querySelector('#annotNext');
+    if (nextBtn) nextBtn.style.display = gradeToolsOn ? '' : 'none';
+    const freeBtn = bar.querySelector('#annotFree');
+    if (freeBtn) {
+      freeBtn.style.display = gradeToolsOn ? '' : 'none';
+      freeBtn.classList.toggle('on', !!gradeFreePick);
+      freeBtn.title = '自由点选：保存当前批改并清空展示，随后可点任意卡片选参照（不受下一组顺序限制）';
+    }
   }
   if (state.role !== 'grade') {
     annot.tool = null;
@@ -8529,7 +9776,10 @@ function setupAnnot() {
     '<button data-tool="text" title="添加文字">🅣<span class="lb"> 文本</span></button>' +
     '<button data-tool="off" title="关闭标注">⏹<span class="lb"> 关闭</span></button>' +
     '<button data-act="clear" title="清空本模式批注">🗑<span class="lb"> 清空</span></button>' +
-    '<span class="sep"></span><input type="color" class="palette" id="annotColor" value="#fbbf24" title="调色盘：自选画笔颜色">';
+    '<span class="sep"></span><input type="color" class="palette" id="annotColor" value="#ef4444" title="调色盘：自选画笔颜色">' +
+    '<button data-act="grade" id="annotGrade" class="grade-finish" title="确定批改完成：保存阅卷修改">✅<span class="lb"> 批改</span></button>' +
+    '<button data-act="next" id="annotNext" class="grade-next" title="下一组：换下一组 CP 并按卡片顺序批阅">⏭<span class="lb"> 下一组</span></button>' +
+    '<button data-act="free" id="annotFree" class="grade-free" title="自由点选：保存当前批改并清空展示，随后点任意卡片选参照">🎯<span class="lb"> 自由点选</span></button>';
   document.body.appendChild(bar);
 
   bar.querySelectorAll('[data-tool]').forEach(b => {
@@ -8570,6 +9820,12 @@ function setupAnnot() {
       updateAnnotUI();
     });
   }
+  const gradeBtn = bar.querySelector('#annotGrade');
+  if (gradeBtn) gradeBtn.addEventListener('click', finishGradeEditing);
+  const nextBtn = bar.querySelector('#annotNext');
+  if (nextBtn) nextBtn.addEventListener('click', nextGradeGroup);
+  const freeBtn = bar.querySelector('#annotFree');
+  if (freeBtn) freeBtn.addEventListener('click', freePickGrade);
 
   cv.addEventListener('pointerdown', e => {
     if (state.role !== 'grade' || !annot.tool) return;
@@ -8932,11 +10188,37 @@ function bindEvents() {
       saveViewCache(state.role, 'global');
       saveViewCache(state.role, 'match');
       state.role = role;
+      // 批改模式默认自动开启阅卷人；点「已批改」保存后仍保留阅卷人，手动关顶部「✓ 阅卷人」才回玩家只读
+      // 从玩家模式进来时保留当前玩家（不要跳到玩家1，避免批改错人）；玩家列表异常时才回落第一个
+      if (role === 'grade' && state.players.length && !state.players.some(pl => pl.id === state.currentPlayerId)) {
+        state.currentPlayerId = state.players[0].id;
+      }
+      examinerOn = role === 'grade';
+      // 进入批改模式自动切到「正确率」视图（之后仍可用眼睛按钮手动隐藏）
+      if (role === 'grade') statsVisible = true;
+      if (examinerOn) ensureExaminer(currentPlayer());
       globalPairingRef = null;
+      gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false; gradeGroupIndex = 0; gradeFreePick = false;
       lockTip = null;
       matchSlotA = null; matchSlotB = null;
+      matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+      matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+      matchUserPicked = false;
+      lastGiftKey = null;
       annot.tool = null;
-      if (state.mode === 'match') syncMatchSlotsToStore();
+      if (state.mode === 'match' && role === 'grade') {
+        // 进入批改匹配视角不自动带出第一组：展示区留空，等阅卷人自己点卡片再显示
+        VIEW_CACHE['grade:match'] = null;
+        gradeGroupIndex = 0;
+        matchSlotA = null; matchSlotB = null;
+        matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+        matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+        gradeWrongId = null; gradePairLocked = false;
+      }
+      else if (state.mode === 'match') {
+        if (role === 'player') syncMatchSlotsToStore();
+        else clearMatchSlotsBlank();
+      }
       document.body.dataset.role = role;
       document.body.dataset.mode = state.mode;
       renderAll({ roleSwitch: true });
@@ -8953,7 +10235,40 @@ function bindEvents() {
       try {
         saveViewCache(state.role, state.mode);
         state.mode = btn.dataset.mode;
-        if (state.mode === 'global') globalPairingRef = null;
+        matchUserPicked = false;
+        gradePairLocked = false;
+        if (state.mode === 'global') {
+          globalPairingRef = null;
+          // 批改模式：把匹配视角正在看的这组同步到全局；演示区为空时等于做一次「自由点选」重置
+          if (state.role === 'grade' && matchSlotA !== null) {
+            gradeSelA = matchSlotA;
+            gradeSelB = matchSlotB;
+            gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
+            gradePairLocked = (matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB));
+            const groups = playerOriginalPairs();
+            const gi = groups.findIndex(g => g.a === gradeSelA || g.b === gradeSelA);
+            gradeGroupIndex = gi >= 0 ? gi : 0;
+          } else {
+            gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false; gradeFreePick = false;
+          }
+        }
+        // 批改模式进入匹配视角：展示区留空，不自动打开第一组；点卡片或「下一组」再显示
+        if (state.mode === 'match' && state.role === 'grade') {
+          VIEW_CACHE['grade:match'] = null;
+          gradeGroupIndex = 0;
+          clearMatchSlotsBlank();
+          invalidateGradeViewCache();
+          viewDirty.match = true;
+        } else if (state.mode === 'match' && state.role === 'author') {
+          // 出题模式进入匹配视角同样留空：必须点选对象后才显示那一对
+          VIEW_CACHE['author:match'] = null;
+          clearMatchSlotsBlank();
+          viewDirty.match = true;
+        } else if (state.mode === 'global' && state.role === 'grade') {
+          // 从匹配视角切回全局，批改数据强制重绘，避免旧缓存先出一帧
+          VIEW_CACHE['grade:global'] = null;
+          viewDirty.global = true;
+        }
         renderAll({ viewSwitch: true });
         triggerAutoSave();
       } finally {
@@ -9161,7 +10476,7 @@ function bindEvents() {
 
   // 玩家管理
   $('#addPlayer').addEventListener('click', () => {
-    if (state.players.length >= 10) { toast('最多 10 名玩家'); return; }
+    if (state.players.length >= MAX_PLAYERS) { toast('最多 4 名玩家一起玩'); return; }
     const p = newPlayer('玩家' + (state.players.length + 1), state.players.length);
     state.players.push(p);
     state.currentPlayerId = p.id;
@@ -9334,27 +10649,44 @@ function bindEvents() {
       });
       if (!valid.length) { toast('导入失败：没有可识别的答题记录'); return; }
       const doMerge = () => {
-        let added = 0, updated = 0, skipped = 0, lastId = '';
+        let added = 0, updated = 0, skipped = 0, lastId = '', annotImported = false;
         valid.forEach(v => {
           (v.data.players || []).forEach((rec, idx) => {
             const name = String((rec && rec.name) || '').trim();
             if (!name) { skipped++; return; }
             let p = state.players.find(x => x.name === name);
-            if (!p) { p = newPlayer(name, state.players.length + idx); state.players.push(p); added++; }
+            if (!p) {
+              if (state.players.length >= MAX_PLAYERS) { skipped++; return; }
+              p = newPlayer(name, state.players.length + idx); state.players.push(p); added++;
+            }
             else updated++;
             if (rec.attrs !== undefined) p.attrs = normalizeAttrs(rec.attrs);
             if (rec.pairs !== undefined) p.pairs = normalizePairs(rec.pairs);
             if (rec.pairOffsets !== undefined) p.pairOffsets = normalizeOffsets(rec.pairOffsets);
             if (rec.pairPhotos !== undefined) p.pairPhotos = normalizePairPhotos(rec.pairPhotos);
+            // 答题记录里的阅卷副本必须一起回填，否则导入后只剩玩家答案、批改黄线和“已批改”都没了
+            if (rec.examiner !== undefined) p.examiner = normalizeExaminer(rec.examiner);
             lastId = p.id;
           });
+          // 批注按「出题人 / 玩家 / 阅卷人」三套一起合并，重复导入不会重复叠字
+          if (v.data.annot && typeof v.data.annot === 'object') {
+            state.annot = state.annot || {};
+            ['author', 'player', 'grade'].forEach(role => {
+              if (!state.annot[role]) state.annot[role] = { strokes: [], texts: [] };
+              mergeAnnotSet(state.annot[role], v.data.annot[role]);
+            });
+            annotImported = true;
+          }
         });
         if (lastId) state.currentPlayerId = lastId;
+        // 导入后直接切到「正确率」显示，避免只看到属性个数、看不出得分
+        statsVisible = true;
         renderAll();
         triggerAutoSave(true);
         $('#settingsModal').classList.remove('show');
         toast('已合并 ' + valid.length + ' 份答题记录：新增 ' + added + ' 位、更新 ' + updated + ' 位玩家' +
           (skipped ? ('；跳过 ' + skipped + ' 条无姓名记录') : '') +
+          (annotImported ? '；批注已合并' : '') +
           (invalid.length ? ('；' + invalid.length + ' 个文件无法识别') : ''));
       };
       const names = Array.from(new Set(valid.map(v => String(v.data.projectName || '').trim()).filter(Boolean)));
@@ -9399,29 +10731,44 @@ function bindEvents() {
 
   // 清空
   $('#clearPairs').addEventListener('click', () => {
-    if (state.role === 'grade') { toast('批改模式为只读'); return; }
+    if (state.role === 'grade') { toast('批改模式请用「清空当前玩家的批阅」；玩家连线请在玩家模式或出题模式清空'); return; }
     if (state.role === 'author' && !requireEdit()) return;
-    const store = pairStore();
-    store.pairs.length = 0;
-    for (const k in store.offsets) delete store.offsets[k];
-    if (store.photos) for (const k in store.photos) delete store.photos[k];
-    matchSlotA = null; matchSlotB = null; globalPairingRef = null;
+    if (state.role === 'author') {
+      // 出题人：只清标准答案的连线
+      const store = state.answers;
+      store.pairs.length = 0;
+      for (const k in store.pairOffsets) delete store.pairOffsets[k];
+      if (store.pairPhotos) for (const k in store.pairPhotos) delete store.pairPhotos[k];
+    } else {
+      // 玩家 / 批改：只清当前玩家的连线（属性、批注、批阅属性都不动）
+      const p = currentPlayer();
+      if (!p) return;
+      p.pairs = [];
+      p.pairOffsets = {};
+      p.pairPhotos = {};
+      // 阅卷人的批阅是独立数据，不随玩家连线一起清
+    }
+    resetGradeUiForPlayerClear();
+    invalidateGradeViewCache();
     renderAll();
     triggerAutoSave();
-    toast('已清空连线');
+    toast('已清空当前玩家连线（属性与批注保留）');
   });
   $('#clearAttrs').addEventListener('click', () => {
-    if (state.role === 'grade') { toast('批改模式为只读'); return; }
+    if (state.role === 'grade') { toast('批改模式请用「清空当前玩家的批阅」；玩家属性请在玩家模式或出题模式清空'); return; }
     if (state.role === 'author' && !requireEdit()) return;
-    if (state.role === 'author') state.answers.attrs = {};
-    else {
+    if (state.role === 'author') {
+      state.answers.attrs = {};
+    } else {
       const p = currentPlayer();
       if (!p) return;
       p.attrs = {};
+      // 阅卷人的属性批改独立保存，不随玩家属性一起清
     }
+    invalidateGradeViewCache();
     renderAll();
     triggerAutoSave();
-    toast('已清空属性');
+    toast('已清空当前玩家属性（连线与批注保留）');
   });
   $('#clearAnnot').addEventListener('click', () => {
     const d = annotData();
@@ -9434,6 +10781,8 @@ function bindEvents() {
     saveAnnotState();
     toast('已清空本模式批注');
   });
+  const clearPlayerReviewSettings = $('#clearPlayerReview');
+  if (clearPlayerReviewSettings) clearPlayerReviewSettings.addEventListener('click', promptClearCurrentPlayerReview);
   const hideAttrsChk = $('#hideAttrsChk');
   if (hideAttrsChk) hideAttrsChk.addEventListener('change', () => {
     const on = !!hideAttrsChk.checked;
