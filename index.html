@@ -267,6 +267,7 @@ body.hide-midbar .author-bar,body.hide-midbar .score-panel{display:none !importa
 .score-card.active{color:#f8fafc;background:#16233a;border-color:var(--c)}
 .score-card .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
 .score-card .pname{font-weight:600;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-card .pname .imp-tag{display:inline-block;margin-left:3px;font-size:9px;line-height:1;padding:2px 3px;border-radius:4px;background:#3b0764;color:#e9d5ff;border:1px solid #7e22ce;vertical-align:1px}
 .score-card b{color:#f1f5f9}
 .score-card .pct{color:var(--c);font-weight:700}
 .score-card .sitem{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
@@ -989,6 +990,8 @@ main{
 .pp-item .pp-meta{margin-left:auto;font-size:11px;color:#7dd3fc;white-space:nowrap;text-align:right;line-height:1.5}
 /* 远程题库拉取进度 */
 .modal-mask.mask-top{z-index:260}
+/* 确认框必须能盖住项目选择/下载进度等弹窗，否则“加载存档”按钮会被下层遮罩挡住 */
+#confirmModal{z-index:300}
 .remote-loading{width:min(430px,100%);gap:10px}
 .remote-loading .rl-file{font-size:12px;color:#7dd3fc;word-break:break-all;line-height:1.5}
 .rl-bar{height:9px;border-radius:999px;background:#1e293b;overflow:hidden;position:relative}
@@ -1004,6 +1007,7 @@ main{
 }
 .modal input:focus,.modal select:focus{border-color:#38bdf8}
 .player-row{display:flex;align-items:center;gap:8px}
+.player-row .imp-tag{flex:none;font-size:10px;line-height:1;padding:3px 5px;border-radius:5px;background:#3b0764;color:#e9d5ff;border:1px solid #7e22ce;white-space:nowrap}
 .player-row input[type=text]{flex:1;min-width:0;user-select:text;-webkit-user-select:text}
 #playerList input[type=text]::selection,#abInput::selection{background:#38bdf8;color:#fff}
 .player-row .cdot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
@@ -1361,6 +1365,12 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   .ci-block > input{font-size:13px;padding:8px 9px}
 }
 
+/* 平板（触屏 721–1366px）：工具栏已只剩图标时，按钮框按图标收紧，不再沿用 42px 的最小宽度 */
+@media (min-width:721px) and (max-width:1366px) and (pointer:coarse){
+  body.compact-ui .top-tools .tbtn{min-width:30px;height:30px;padding:0 6px;border-radius:8px;font-size:13px}
+  body.compact-ui .top-tools .tbtn.layout{min-width:30px;height:30px;padding:0 6px}
+  body.compact-ui .top-tools .tbtn.midbar-toggle{width:30px;height:30px;min-width:30px;padding:0}
+}
 </style>
 </head>
 <body>
@@ -1466,6 +1476,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <button class="btn-ghost" id="clearAttrs">清空当前玩家属性</button>
         <button class="btn-ghost" id="clearAnnot">🧽 清空本模式批注</button>
         <button class="btn-ghost" id="clearPlayerReview">🧹 清空当前玩家的批阅</button>
+        <button class="btn-ghost" id="clearAllPlayers">🧹 清空所有玩家数据</button>
       </div>
       <label class="chk" style="margin-top:8px" title="仅出题模式可设置；开启后隐藏所有 1/0 属性按钮、属性评分与批改属性判定">
         <input type="checkbox" id="hideAttrsChk"> 隐藏属性面板（只按 CP 连线判定）
@@ -1943,6 +1954,8 @@ const state = {
   hideAttrs: false,        // 隐藏属性面板：纯 CP 连线项目（BG / 二次元等）
   role: 'author',          // author | player | grade
   annot: { author: { strokes: [], texts: [] }, player: { strokes: [], texts: [] }, grade: { strokes: [], texts: [] } },
+  // 导入答题记录时保存导入前的批注备份；删除该批导入的玩家后可恢复
+  importBatches: {},
   projectId: 'proj_' + Date.now(),
   projectName: '未命名项目',
   projectFolder: '',                   // 虚拟文件夹 / 大项目分组；单文件为空
@@ -2824,9 +2837,12 @@ function askNewPassword(isChange) {
    ========================================================= */
 const DB_NAME = 'CPGameDB';
 const STORE_NAME = 'projects';
+// 项目文件刚载入时，旧玩家进度暂存在这里；等第一次切到玩家模式再询问是否续用。
+const PENDING_PLAYER_PREFIX = 'pendingPlayer:';
 let autosaveTimer = null;
 let autosaveIdle = null;
 let BOOT_LOCAL_SNAPSHOT = null;
+function pendingPlayerKey(projectId) { return PENDING_PLAYER_PREFIX + String(projectId || ''); }
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -2882,6 +2898,7 @@ function snapshot() {
     lastMode: state.mode,
     lastRole: state.role,
     annot: state.annot,
+    importBatches: state.importBatches || {},
     savedAt: new Date().toISOString()
   };
 }
@@ -2939,7 +2956,11 @@ function restoreSnapshot(saved) {
       color: PALETTE[i % PALETTE.length],
       attrs: normalizeAttrs(p.attrs), pairs: normalizePairs(p.pairs),
       pairOffsets: normalizeOffsets(p.pairOffsets), pairPhotos: normalizePairPhotos(p.pairPhotos),
-      examiner: normalizeExaminer(p.examiner)
+      examiner: normalizeExaminer(p.examiner),
+      recordFp: typeof p.recordFp === 'string' ? p.recordFp : '',
+      recordImported: p.recordImported === true,
+      recordSource: typeof p.recordSource === 'string' ? p.recordSource : '',
+      importBatch: typeof p.importBatch === 'string' ? p.importBatch : ''
     }));
   }
   if (saved.annot) {
@@ -2953,6 +2974,7 @@ function restoreSnapshot(saved) {
   }
   if (saved.lastMode === 'match' || saved.lastMode === 'global') state.mode = saved.lastMode;
   state.role = 'author';
+  state.importBatches = (saved.importBatches && typeof saved.importBatches === 'object') ? saved.importBatches : {};
   state.projectName = limitProjectName(saved.projectName || state.projectName) || '未命名项目';
   state.projectFolder = cleanFolderName(saved.projectFolder || (saved.project && (saved.project.folder || saved.project.folderName)) || '');
   setProjNameDisplay(state.projectName);
@@ -3016,19 +3038,24 @@ async function findLocalProgressSnapshot(projectId, liveSnapshot) {
   push(BOOT_LOCAL_SNAPSHOT);
   try { push(await loadFromDB('autosave')); } catch (e) {}
   try { push(await loadFromDB('proj:' + projectId)); } catch (e) {}
+  try { push(await loadFromDB(pendingPlayerKey(projectId))); } catch (e) {}
   // 多个来源时取最新的那份，避免读到较早的空存档
   list.sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
   return list[0] || null;
 }
 // 把本地存档里的玩家答案 / 批注 / 阅卷数据回填到“刚载入的题库”上
-function applySavedProgress(snap) {
+function applySavedProgress(snap, opts) {
   if (!snap || !Array.isArray(snap.players) || !snap.players.length) return false;
   state.players = snap.players.slice(0, MAX_PLAYERS).map((p, i) => ({
     id: p.id || ('p' + i), name: p.name || ('玩家' + (i + 1)),
     color: PALETTE[i % PALETTE.length],
     attrs: normalizeAttrs(p.attrs), pairs: normalizePairs(p.pairs),
     pairOffsets: normalizeOffsets(p.pairOffsets), pairPhotos: normalizePairPhotos(p.pairPhotos),
-    examiner: normalizeExaminer(p.examiner)
+    examiner: normalizeExaminer(p.examiner),
+    recordFp: typeof p.recordFp === 'string' ? p.recordFp : '',
+    recordImported: p.recordImported === true,
+    recordSource: typeof p.recordSource === 'string' ? p.recordSource : '',
+    importBatch: typeof p.importBatch === 'string' ? p.importBatch : ''
   }));
   // 题面卡片可能已更新：丢掉指向不存在卡片的旧连线/属性，避免画面出现幽灵线
   const validIds = new Set(state.cards.map(c => Number(c.id)));
@@ -3054,8 +3081,62 @@ function applySavedProgress(snap) {
       };
     });
   }
-  if (snap.lastMode === 'match' || snap.lastMode === 'global') state.mode = snap.lastMode;
+  state.importBatches = (snap.importBatches && typeof snap.importBatches === 'object') ? snap.importBatches : {};
+  if ((!opts || opts.restoreMode !== false) && (snap.lastMode === 'match' || snap.lastMode === 'global')) {
+    state.mode = snap.lastMode;
+  }
   return true;
+}
+
+// 重置为一个空白玩家1：题库 / 标准答案 / 出题人批注都不动，只清玩家作答与批阅。
+function resetAllPlayersRunData() {
+  state.players = [newPlayer('玩家1', 0)];
+  state.currentPlayerId = state.players[0].id;
+  state.importBatches = {};
+  clearPlayerAndReviewerAnnots();
+  globalPairingRef = null;
+  matchSlotA = null; matchSlotB = null;
+  matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+  matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+}
+let playerRestorePromptBusy = false;
+// 第一次进入玩家模式时消费 pending 存档；无论选旧数据还是重置，都只询问这一次。
+async function promptPendingPlayerRestore() {
+  if (playerRestorePromptBusy) return;
+  playerRestorePromptBusy = true;
+  try {
+    const key = pendingPlayerKey(state.projectId);
+    const snap = await loadFromDB(key);
+    if (!snap || !snapshotHasProgress(snap)) {
+      if (snap) await delFromDB(key);
+      return;
+    }
+    const sm = progressSummaryOf(snap);
+    const parts = [];
+    if (sm.players > 0) parts.push(sm.players + ' 位玩家');
+    if (sm.pairs > 0) parts.push(sm.pairs + ' 条玩家 CP 连线');
+    if (sm.graded > 0) parts.push(sm.graded + ' 组阅卷批改');
+    if (sm.annots > 0) parts.push(sm.annots + ' 处批注');
+    const desc = parts.length ? parts.join('、') : '玩家答题数据';
+    const useOld = await askConfirmChoice(
+      '使用之前的玩家数据？',
+      '「' + state.projectName + '」本地还留有：' + desc + '。\n\n' +
+      '进入玩家模式前请选择一次（本次加载只询问这一次）：\n' +
+      '· 使用旧数据：保留之前的玩家连线、属性、批注和阅卷批改。\n' +
+      '· 重置空数据重玩：只保留题目和标准答案，用“玩家1”空数据重新开始。',
+      '使用旧数据',
+      '重置空数据重玩'
+    );
+    if (useOld) applySavedProgress(snap, { restoreMode: false });
+    else resetAllPlayersRunData();
+    await delFromDB(key);
+    triggerAutoSave(true);
+  } catch (err) {
+    console.warn('玩家存档选择失败', err);
+  } finally {
+    playerRestorePromptBusy = false;
+  }
 }
 
 /* =========================================================
@@ -3383,7 +3464,12 @@ function newPlayer(name, idx) {
     pairs: [],
     pairOffsets: {},
     pairPhotos: {},
-    examiner: null
+    examiner: null,
+    // 答题记录导入身份：同一指纹才视为同一份记录，不再按同名覆盖
+    recordFp: '',
+    recordImported: false,
+    recordSource: '',
+    importBatch: ''
   };
 }
 function initDefault() {
@@ -4047,7 +4133,7 @@ function renderScores() {
     const card = document.createElement('div');
     card.className = 'score-card' + (p.id === state.currentPlayerId ? ' active' : '');
     card.style.setProperty('--c', p.color);
-    card.innerHTML = '<span class="dot"></span><span class="pname">' + esc(p.name) + '</span>' + scoreStatsHtml(sc, p);
+    card.innerHTML = '<span class="dot"></span><span class="pname" title="' + esc(p.name) + '">' + esc(p.name) + (p.recordImported ? '<span class="imp-tag">导入</span>' : '') + '</span>' + scoreStatsHtml(sc, p);
     card.addEventListener('click', () => {
       switchPlayerLight(p.id);
     });
@@ -7839,7 +7925,7 @@ function refreshFilterSelects() {
   const cSel = $('#filterCard');
   if (!pSel || !cSel) return;
   pSel.innerHTML = '<option value="">全部玩家</option>' +
-    state.players.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('');
+    state.players.map(p => '<option value="' + p.id + '">' + esc(p.name) + (p.recordImported ? '（导入）' : '') + '</option>').join('');
   pSel.value = filterPlayerId;
   cSel.innerHTML = '<option value="">全部卡片</option>' +
     state.cards.map(c => '<option value="' + c.id + '">NO.' + (c.id + 1) + ' ' + esc(isInfoHidden(c, 'name') ? '' : (c.name || '')) + '</option>').join('');
@@ -8139,6 +8225,13 @@ function renderPlayerList() {
       triggerAutoSave();
     });
     row.appendChild(input);
+    if (p.recordImported) {
+      const imp = document.createElement('span');
+      imp.className = 'imp-tag';
+      imp.textContent = '导入';
+      imp.title = '导入自：' + (p.recordSource || '答题记录文件') + '；删除只移除这份导入记录，不会清空原有玩家数据';
+      row.appendChild(imp);
+    }
 
     const cur = document.createElement('button');
     cur.className = 'btn-ghost';
@@ -8156,6 +8249,38 @@ function renderPlayerList() {
     del.className = 'btn-ghost';
     del.textContent = '删除';
     del.addEventListener('click', () => {
+      // 导入的答题记录是独立数据：删除只移除本次导入的玩家，并恢复导入前的批注状态；
+      // 本地答题记录文件不受影响，未导入前的那份玩家数据也原样保留。
+      if (p.recordImported) {
+        const wasCurrent = state.currentPlayerId === p.id;
+        const batchId = p.importBatch || '';
+        const removedName = p.name || '该玩家';
+        state.players = state.players.filter(x => x.id !== p.id);
+        if (wasCurrent) state.currentPlayerId = state.players.length ? state.players[0].id : '';
+        // 同一份答题记录文件里可能导入多名玩家：最后一名被删掉时才恢复整份批注备份
+        const batchStill = !!(batchId && state.players.some(x => x.recordImported && x.importBatch === batchId));
+        if (batchId && !batchStill && state.importBatches && state.importBatches[batchId]) {
+          restoreAnnotAll(state.importBatches[batchId].annotBefore);
+          delete state.importBatches[batchId];
+        }
+        if (!state.players.length) {
+          state.players = [newPlayer('玩家1', 0)];
+          state.currentPlayerId = state.players[0].id;
+        }
+        if (wasCurrent) {
+          clearMatchSlotsBlank();
+          resetGradeUiForPlayerClear();
+        }
+        invalidateGradeViewCache();
+        renderPlayerList();
+        renderScores();
+        refreshFilterSelects();
+        renderAll();
+        if (typeof redrawAnnot === 'function') { redrawAnnot(); placeAnnotTexts(); }
+        triggerAutoSave(true);
+        toast('已移除导入的「' + removedName + '」记录；本地答题记录文件不变，已恢复导入前的玩家与批注');
+        return;
+      }
       // 只有一名玩家时，删除 = 清空该玩家数据并恢复初始名称；玩家2及以后才整个删除
       if (state.players.length <= 1) {
         p.name = '玩家1';
@@ -8177,11 +8302,9 @@ function renderPlayerList() {
       const wasCurrent = state.currentPlayerId === p.id;
       state.players = state.players.filter(x => x.id !== p.id);
       if (wasCurrent) state.currentPlayerId = state.players[0].id;
-      // 删除当前玩家时一并清掉玩家/阅卷人的批注与阅卷副本，避免残留在当前项目里
-      if (wasCurrent) {
-        clearPlayerAndReviewerAnnots();
-        resetGradeUiForPlayerClear();
-      }
+      // 只移除这一个玩家对象；不要清空全局的玩家/阅卷批注，
+      // 否则删玩家2会把玩家1的批注也一起清掉。剩下的玩家数据保持原样。
+      if (wasCurrent) resetGradeUiForPlayerClear();
       // 删别人不能 sync，否则会把当前玩家的连线覆盖成空；
       // 删的是当前玩家时展示槽清空，避免把被删玩家的连线灌给剩下的玩家
       if (wasCurrent) clearMatchSlotsBlank();
@@ -8190,7 +8313,7 @@ function renderPlayerList() {
       renderAll();
       if (wasCurrent && typeof redrawAnnot === 'function') { redrawAnnot(); placeAnnotTexts(); }
       triggerAutoSave();
-      toast(wasCurrent ? '已删除玩家，并同步清空相关批注与阅卷数据' : '已删除玩家');
+      toast(wasCurrent ? '已删除玩家；其余玩家数据保留' : '已删除玩家');
     });
     row.appendChild(del);
     list.appendChild(row);
@@ -8227,6 +8350,24 @@ function cloneAnnotSet(a) {
     strokes: Array.isArray(a.strokes) ? JSON.parse(JSON.stringify(a.strokes)) : [],
     texts: Array.isArray(a.texts) ? JSON.parse(JSON.stringify(a.texts)) : []
   };
+}
+function cloneAnnotAll() {
+  return {
+    author: cloneAnnotSet(state.annot && state.annot.author),
+    player: cloneAnnotSet(state.annot && state.annot.player),
+    grade: cloneAnnotSet(state.annot && state.annot.grade)
+  };
+}
+function restoreAnnotAll(snap) {
+  if (!snap) return false;
+  state.annot = {
+    author: cloneAnnotSet(snap.author),
+    player: cloneAnnotSet(snap.player),
+    grade: cloneAnnotSet(snap.grade)
+  };
+  if (typeof annot !== 'undefined') { annot.selectedId = null; annot.editingId = null; }
+  try { redrawAnnot(); placeAnnotTexts(); } catch (e) {}
+  return true;
 }
 // 导入答题记录时合并批注：相同笔迹 / 相同文字 id 不重复添加，避免反复导入叠层
 function mergeAnnotSet(target, src) {
@@ -8463,6 +8604,61 @@ function lockAfterExport() {
   renderAll();
   updateRoleButtons();
 }
+// 答题记录指纹：用于区分“同名但不同一份作答”的记录，导入时不再按姓名硬覆盖。
+// 只把作答本身（属性/连线/连线偏移/连线照片/阅卷副本）纳入指纹；
+// 注: 同一份记录重复导出、重新排序连线时，指纹保持稳定。
+function canonicalValue(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(canonicalValue);
+  const out = {};
+  Object.keys(v).sort().forEach(k => { out[k] = canonicalValue(v[k]); });
+  return out;
+}
+function canonicalPairList(pairs) {
+  return (Array.isArray(pairs) ? pairs : [])
+    .map(pr => [Number(pr && pr[0]), Number(pr && pr[1])])
+    .filter(pr => isFinite(pr[0]) && isFinite(pr[1]))
+    .sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+}
+function playerRecordCore(p) {
+  p = p || {};
+  const ex = p.examiner ? {
+    inited: p.examiner.inited !== false,
+    attrs: canonicalValue(p.examiner.attrs || {}),
+    pairs: canonicalPairList(p.examiner.pairs || []),
+    pairOffsets: canonicalValue(p.examiner.pairOffsets || {}),
+    pairPhotos: canonicalValue(p.examiner.pairPhotos || {}),
+    graded: canonicalValue(p.examiner.graded || {}),
+    done: p.examiner.done === true
+  } : null;
+  return {
+    name: String(p.name || '').trim(),
+    attrs: canonicalValue(p.attrs || {}),
+    pairs: canonicalPairList(p.pairs || []),
+    pairOffsets: canonicalValue(p.pairOffsets || {}),
+    pairPhotos: canonicalValue(p.pairPhotos || {}),
+    examiner: ex
+  };
+}
+function shortHash64(text) {
+  text = String(text || '');
+  return shortHash32(text) + shortHash32('#' + text + '#' + text.length);
+}
+function playerRecordFingerprint(p) {
+  return 'ar_' + shortHash64(JSON.stringify(playerRecordCore(p)));
+}
+function answerRecordFileHash(data) {
+  const players = ((data && data.players) || []).map(p => {
+    return (p && p.fingerprint) ? String(p.fingerprint) : playerRecordFingerprint(p);
+  });
+  return 'ar_' + shortHash64(JSON.stringify({
+    projectName: (data && data.projectName) || '',
+    questionHash: (data && data.questionHash) || '',
+    annot: canonicalValue((data && data.annot) || null),
+    players: players
+  }));
+}
 function exportResult() {
   const data = {
     projectName: state.projectName,
@@ -8526,12 +8722,16 @@ function exportResult() {
         id: p.id, name: p.name, color: p.color, attrs: p.attrs, pairs: p.pairs,
         pairOffsets: p.pairOffsets, pairPhotos: p.pairPhotos,
         score: sc, percent: scorePct(sc),
+        // 答题记录身份指纹：导入时同名但不同指纹会作为独立记录，不覆盖原玩家
+        fingerprint: playerRecordFingerprint(p),
         examiner
       };
     })
   };
+  data.questionHash = questionFingerprint(projectData());
+  data.recordHash = answerRecordFileHash(data);
   saveFile('CP答题记录_' + state.projectName + '_' + stamp() + '.json', JSON.stringify(data, null, 2));
-  toast('答题记录已导出（含玩家得分与阅卷人修改）');
+  toast('答题记录已导出（含玩家得分、批改与记录指纹）');
 }
 
 function loadProject(data) {
@@ -8604,6 +8804,7 @@ function loadProject(data) {
   // 因此正常刷新或切换项目时不会丢失玩家作答；单纯导入项目 JSON 才会清空玩家区。
   state.players = [newPlayer('玩家1', 0)];
   state.currentPlayerId = state.players[0].id;
+  state.importBatches = {};
 
   state.annot = { author: { strokes: [], texts: [] }, player: { strokes: [], texts: [] }, grade: { strokes: [], texts: [] } };
   if (data.annot && typeof data.annot === 'object') {
@@ -8624,8 +8825,8 @@ function loadProject(data) {
   return true;
 }
 
-// 载入题库文件后：如果本地还有同 projectId 的玩家进度，先问是否继续；
-// 选“清空重来”就保留 loadProject 刚生成的玩家1空数据，并立即覆盖本地存档。
+// 载入题库文件后：不立刻打断。若本地还有同 projectId 的答题进度，先暂存起来；
+// 等用户第一次切到「玩家模式」时再一次性询问：继续旧数据，或重置为玩家1重新玩。
 async function loadProjectWithLocalProgress(data, opts) {
   if (!data || typeof data !== 'object') return false;
   const live = snapshot();   // 取载入前的当前项目，防止刚做的改动还没落盘
@@ -8633,30 +8834,12 @@ async function loadProjectWithLocalProgress(data, opts) {
   if (opts && opts.skipLocalProgress) return true;
   const local = await findLocalProgressSnapshot(state.projectId, live);
   if (!local || !snapshotHasProgress(local)) return true;
-  // 远程项目下载完成后才走到这里；先收起下载遮罩，避免它盖住存档选择弹窗
-  const rlMask = $('#remoteLoading');
-  if (rlMask && rlMask.classList.contains('show')) {
-    setRemoteLoading(100, '题面已下载，等待选择本地存档');
-    rlMask.classList.remove('show');
-  }
-  const sm = progressSummaryOf(local);
-  const parts = [];
-  if (sm.players > 0) parts.push(sm.players + ' 位玩家');
-  if (sm.pairs > 0) parts.push(sm.pairs + ' 条玩家 CP 连线');
-  if (sm.graded > 0) parts.push(sm.graded + ' 组阅卷批改');
-  if (sm.annots > 0) parts.push(sm.annots + ' 处批注');
-  const desc = parts.length ? parts.join('、') : '玩家答题数据';
-  const loadIt = await askConfirmChoice(
-    '发现本地答题存档',
-    '「' + state.projectName + '」在本地还留有：' + desc + '。\n\n' +
-    '要接着之前的进度继续吗？\n' +
-    '· 加载存档：保留玩家连线、属性、批注和阅卷批改。\n' +
-    '· 清空重来：用“玩家1”空数据覆盖本地这份答题记录，题库内容不变。',
-    '加载存档继续',
-    '清空重来'
-  );
-  if (loadIt) applySavedProgress(local);
-  // 选清空时 loadProject 已经是玩家1空数据；这里立即落盘，避免旧记录下次又弹出来
+  // 关键：后续 loadProject 调用方会保存一份空玩家数据；把旧进度单独放 pending 键，
+  // 避免 autosave / proj:<id> 被空数据覆盖后，玩家模式再也找不到旧答案。
+  // pending 只需要玩家/批注部分，不带整套 project，避免图片数据重复占空间。
+  await saveToDB(pendingPlayerKey(state.projectId), Object.assign({}, local, { project: null }));
+  // 文件本身先按“玩家1空数据”正常显示；旧进度只留在 pending 键里等玩家模式选择。
+  // 立即落盘空玩家数据，避免刷新时 autosave 仍把旧答案直接顶到界面上。
   triggerAutoSave(true);
   return true;
 }
@@ -8956,6 +9139,7 @@ async function deleteProject(id, name) {
     '已经导出到磁盘的 JSON 文件不受影响，如需彻底删除请到文件夹里手动删。',
     '确认删除', async () => {
       await delFromDB('proj:' + id);
+      await delFromDB(pendingPlayerKey(id));
       let tip = '已删除项目：' + (name || '未命名项目');
       if (cur) {
         await delFromDB('autosave');
@@ -10516,9 +10700,11 @@ async function startRecording() {
 function bindEvents() {
   // 模式（出题 / 玩家 / 批改）
   $$('[data-role]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const role = btn.dataset.role;
       if (role === state.role) return;
+      // 项目文件刚载入时不打断；第一次切到玩家模式才询问旧玩家数据。
+      if (role === 'player') await promptPendingPlayerRestore();
       if (role === 'grade') {
         if (answersHidden()) { toast('加密项目答案已隐藏：请先点「公开」显示答案，或解锁项目后再批改'); return; }
         if (state.role === 'player') {
@@ -11009,16 +11195,47 @@ function bindEvents() {
       if (!valid.length) { toast('导入失败：没有可识别的答题记录'); return; }
       const doMerge = () => {
         let added = 0, updated = 0, skipped = 0, lastId = '', annotImported = false;
-        valid.forEach(v => {
+        const importSeed = Date.now();
+        valid.forEach((v, fileIdx) => {
+          // 导入前先备份三套批注；同一次导入的玩家删完后可整体恢复
+          const beforeAnnot = cloneAnnotAll();
+          let batchId = '';
+          const ensureBatch = () => {
+            if (batchId) return batchId;
+            batchId = 'imp_' + importSeed + '_' + fileIdx + '_' + Math.random().toString(36).slice(2, 7);
+            if (!state.importBatches || typeof state.importBatches !== 'object') state.importBatches = {};
+            state.importBatches[batchId] = {
+              id: batchId,
+              source: v.name || '',
+              savedAt: new Date().toISOString(),
+              annotBefore: beforeAnnot
+            };
+            return batchId;
+          };
           (v.data.players || []).forEach((rec, idx) => {
             const name = String((rec && rec.name) || '').trim();
             if (!name) { skipped++; return; }
-            let p = state.players.find(x => x.name === name);
+            // 新格式带 fingerprint；旧答题记录没有时按内容现场计算
+            const fp = String((rec && rec.fingerprint) || '').trim() || playerRecordFingerprint(rec);
+            // 只认指纹，不认姓名：同名但不同一份作答会作为独立玩家保留
+            let p = state.players.find(x => {
+              const stored = String(x.recordFp || '').trim();
+              if (stored) return stored === fp;
+              return playerRecordFingerprint(x) === fp;
+            });
             if (!p) {
               if (state.players.length >= MAX_PLAYERS) { skipped++; return; }
-              p = newPlayer(name, state.players.length + idx); state.players.push(p); added++;
+              ensureBatch();
+              p = newPlayer(name, state.players.length + idx);
+              p.recordImported = true;
+              p.recordFp = fp;
+              p.recordSource = v.name || '';
+              p.importBatch = batchId;
+              state.players.push(p);
+              added++;
+            } else {
+              updated++;
             }
-            else updated++;
             if (rec.attrs !== undefined) p.attrs = normalizeAttrs(rec.attrs);
             if (rec.pairs !== undefined) p.pairs = normalizePairs(rec.pairs);
             if (rec.pairOffsets !== undefined) p.pairOffsets = normalizeOffsets(rec.pairOffsets);
@@ -11044,15 +11261,24 @@ function bindEvents() {
         triggerAutoSave(true);
         $('#settingsModal').classList.remove('show');
         toast('已合并 ' + valid.length + ' 份答题记录：新增 ' + added + ' 位、更新 ' + updated + ' 位玩家' +
-          (skipped ? ('；跳过 ' + skipped + ' 条无姓名记录') : '') +
+          (skipped ? ('；跳过 ' + skipped + ' 条（无姓名或已达 4 人上限）') : '') +
           (annotImported ? '；批注已合并' : '') +
           (invalid.length ? ('；' + invalid.length + ' 个文件无法识别') : ''));
       };
       const names = Array.from(new Set(valid.map(v => String(v.data.projectName || '').trim()).filter(Boolean)));
       const mismatch = names.filter(n => n !== state.projectName);
-      if (mismatch.length) {
-        askConfirm('答题记录项目名不一致',
-          '记录属于「' + mismatch.join('、') + '」，当前项目是「' + state.projectName + '」。仍要合并到当前项目吗？',
+      // 新版答题记录带 questionHash：同名但题库指纹不同也先提醒，避免把别的题库答案混进来
+      const currentQHash = questionFingerprint(projectData());
+      const qMismatch = valid.filter(v => String(v.data.questionHash || '').trim() && String(v.data.questionHash).trim() !== currentQHash);
+      // 记录自带 recordHash：校验文件内容有没有被改动；校验失败仍允许导入，但明确提示
+      const hashBad = valid.filter(v => String(v.data.recordHash || '').trim() && String(v.data.recordHash).trim() !== answerRecordFileHash(v.data));
+      if (mismatch.length || qMismatch.length || hashBad.length) {
+        const tips = [];
+        if (mismatch.length) tips.push('记录属于「' + mismatch.join('、') + '」，当前项目是「' + state.projectName + '」。');
+        if (qMismatch.length) tips.push(qMismatch.length + ' 份记录的题库指纹与当前项目不一致（可能来自不同版本/题库）。');
+        if (hashBad.length) tips.push(hashBad.length + ' 份记录的记录指纹校验不通过（文件可能被修改过）。');
+        askConfirm('答题记录指纹 / 项目名不一致',
+          tips.join('\n') + '\n仍要合并到当前项目吗？',
           '仍然合并', doMerge);
       } else {
         doMerge();
@@ -11142,6 +11368,20 @@ function bindEvents() {
   });
   const clearPlayerReviewSettings = $('#clearPlayerReview');
   if (clearPlayerReviewSettings) clearPlayerReviewSettings.addEventListener('click', promptClearCurrentPlayerReview);
+  const clearAllPlayersBtn = $('#clearAllPlayers');
+  if (clearAllPlayersBtn) clearAllPlayersBtn.addEventListener('click', () => {
+    askConfirm('清空所有玩家数据',
+      '将把所有玩家恢复为“玩家1”空数据，并清空玩家/阅卷人的连线、属性、批注和批阅。\n题库、标准答案和出题人批注不会改变。',
+      '清空所有玩家数据', async () => {
+        resetAllPlayersRunData();
+        await delFromDB(pendingPlayerKey(state.projectId));
+        resetGradeUiForPlayerClear();
+        invalidateGradeViewCache();
+        renderAll();
+        triggerAutoSave(true);
+        toast('已清空所有玩家数据，恢复为玩家1');
+      });
+  });
   const hideAttrsChk = $('#hideAttrsChk');
   if (hideAttrsChk) hideAttrsChk.addEventListener('change', () => {
     const on = !!hideAttrsChk.checked;
