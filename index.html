@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <!-- 图片/请求一律不带 Referer：兼容 QQ 空间相册等防盗链图床 -->
 <meta name="referrer" content="no-referrer">
+<!-- 视频播放器预连接：提前完成 DNS / TLS，减少 B 站播放器首屏等待 -->
+<link rel="preconnect" href="https://player.bilibili.com" crossorigin>
+<link rel="preconnect" href="https://www.bilibili.com" crossorigin>
+<link rel="dns-prefetch" href="//player.bilibili.com">
+<link rel="dns-prefetch" href="//www.bilibili.com">
 <title>💞 趣味CP连线游戏</title>
 <style>
 /* =========================================================
@@ -212,21 +217,28 @@ body.compact-ui .ps-item .ps-meta{display:none}
   stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #btnPullProject{display:inline-flex;align-items:center;gap:5px}
 .tbtn{
-  background:#182234;border:1px solid #253247;color:#cbd5e1;
-  padding:5px 10px;border-radius:9px;font-size:12px;white-space:nowrap;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;
+  height:30px;padding:0 10px;border-radius:9px;font-size:12px;line-height:1;
+  white-space:nowrap;flex:0 0 auto;background:#182234;border:1px solid #253247;color:#cbd5e1;transition:.15s;
 }
 .tbtn:hover{background:#1e2b40;border-color:#334155;color:#f1f5f9}
 .tbtn.on{background:#0f2a42;border-color:#0e7490;color:#67e8f9}
-.tbtn.layout{padding:5px 9px;font-weight:700;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
+.tbtn.layout{height:30px;padding:0 9px;font-weight:700;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .tbtn.layout .layout-ico{font-size:14px;line-height:1}
 .tbtn.layout .layout-label{font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
 /* 中间信息栏折叠按钮：出题人条 / 玩家得分条 */
-.tbtn.midbar-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:27px;padding:5px 7px;font-weight:800;line-height:1}
-.tbtn.midbar-toggle .tri{display:inline-block;line-height:1;transition:transform .18s}
+.tbtn.midbar-toggle{width:30px;height:30px;min-width:30px;padding:0;font-weight:800;line-height:1}
+.tbtn.midbar-toggle .tri{display:block;line-height:1;transition:transform .18s}
+/* 右侧工具组：整组一起换行，避免只把“全屏”挤到下一行 */
+.top-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;margin-left:auto}
 .tbtn.midbar-toggle.collapsed{background:#0f2a42;border-color:#0e7490;color:#67e8f9}
 .tbtn.midbar-toggle.collapsed .tri{transform:rotate(180deg)}
 body.hide-midbar .author-bar,body.hide-midbar .score-panel{display:none !important}
-@media (max-width:1234px){.tbtn.layout .layout-label{display:none}.tbtn.layout{padding:5px 8px}}
+@media (max-width:1366px){.tbtn.layout .layout-label{display:none}.tbtn.layout{padding:0 8px}}
+/* 桌面右栏按钮统一宽度；三角/布局两个图标按钮保持小方块 */
+@media (min-width:901px) and (pointer:fine){
+  .tbtn:not(.layout):not(.midbar-toggle){min-width:78px}
+}
 .grow{flex:1}
 .modes{display:flex;gap:4px;background:#131d2e;border:1px solid #1e293b;border-radius:11px;padding:3px}
 .mode-btn{
@@ -325,6 +337,11 @@ main{
 .card[data-attr="1"]{border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf833,0 10px 26px -18px #38bdf8,0 0 22px -8px #38bdf8aa}
 .card[data-attr="0"]{border-color:#f472b6;box-shadow:0 0 0 1px #f472b633,0 10px 26px -18px #f472b6,0 0 22px -8px #f472b6aa}
 .card[data-attr="0.5"]{border-color:#a855f7;box-shadow:0 0 0 1px #a855f733,0 10px 26px -18px #a855f7,0 0 22px -8px #a855f7aa}
+.card.player-pick{
+  border-color:var(--pick-color,#22c55e)!important;
+  box-shadow:0 0 0 2px var(--pick-color,#22c55e),0 0 18px -6px var(--pick-color,#22c55e),0 10px 28px -16px rgba(0,0,0,.95);
+}
+
 
 .card-num{
   position:absolute;left:-6px;top:4px;z-index:5;
@@ -416,14 +433,14 @@ main{
 .card-info .editable:hover{color:#38bdf8;text-decoration:underline dotted}
 .info-hit{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
 .card-info .info-hit.editable{cursor:pointer}
-.card.grade-selected{outline:2px solid #facc15;outline-offset:-2px;border-color:#facc15!important;box-shadow:0 0 0 2px #facc1566,0 12px 28px -18px #facc15}
-.card.grade-ref{outline-color:#fde047}
-.card.grade-partner{outline-color:#facc15}
-.card.grade-wrong{outline:2px solid #ef4444;outline-offset:-2px;border-color:#ef4444!important;box-shadow:0 0 0 2px #ef444455,0 12px 28px -18px #ef4444}
+.card.grade-selected{border-color:#facc15!important;box-shadow:0 0 0 2px #facc15,0 0 18px -6px #facc15,0 12px 28px -18px #000}
+.card.grade-ref{border-color:#fde047!important;box-shadow:0 0 0 2px #fde047,0 0 18px -6px #facc15,0 12px 28px -18px #000}
+.card.grade-partner{border-color:#facc15!important;box-shadow:0 0 0 2px #facc15,0 0 18px -6px #facc15,0 12px 28px -18px #000}
 /* 已批改组的持久框：黄=正确 CP 两人，红=玩家错选对象 */
-.card.grade-graded-yellow{outline:2px solid #fde047;outline-offset:-2px;border-color:#fde047!important;box-shadow:0 0 0 2px #fde04755,0 12px 28px -18px #facc15}
-.card.grade-graded-red{outline:2px solid #ef4444;outline-offset:-2px;border-color:#ef4444!important;box-shadow:0 0 0 2px #ef444455,0 12px 28px -18px #ef4444}
-.card.grade-picking{outline:2px solid #38bdf8;outline-offset:-2px;border-color:#38bdf8!important;box-shadow:0 0 0 2px #38bdf855,0 12px 28px -18px #38bdf8}
+.card.grade-graded-yellow{border-color:#fde047!important;box-shadow:0 0 0 2px #fde047,0 0 18px -6px #facc15,0 12px 28px -18px #000}
+.card.grade-graded-red{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef4444,0 0 18px -6px #ef4444,0 12px 28px -18px #000}
+.card.grade-picking{border-color:#38bdf8!important;box-shadow:0 0 0 2px #38bdf8,0 0 18px -6px #38bdf8,0 12px 28px -18px #000}
+.card.grade-wrong{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef4444,0 0 18px -6px #ef4444,0 12px 28px -18px #000}
 .grade-x{
   position:absolute;top:5px;left:30px;z-index:7;width:20px;height:20px;padding:0;border-radius:50%;
   border:1.5px solid #f87171;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:800;
@@ -786,8 +803,8 @@ main{
 .match-mini.selected{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee88}
 .match-mini.ref{border-color:#f472b6;background:#2a1631;box-shadow:0 0 0 1px #f472b688,0 0 14px -6px #f472b6}
 .match-mini.cand{border-color:#22d3ee;background:#102b3a;box-shadow:0 0 0 1px #22d3ee88,0 0 14px -6px #22d3ee}
-.match-mini.grade-selected{border-color:#facc15;box-shadow:0 0 0 2px #facc1566,0 0 14px -6px #facc15}
-.match-mini.grade-wrong{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455,0 0 14px -6px #ef4444}
+.match-mini.grade-selected{border-color:#facc15;box-shadow:0 0 0 2px #facc15,0 0 14px -6px #facc15}
+.match-mini.grade-wrong{border-color:#ef4444;box-shadow:0 0 0 2px #ef4444,0 0 14px -6px #ef4444}
 .match-mini.grade-graded-yellow{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
 .match-mini.grade-graded-red{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455}
 .match-mini.ref::after,.match-mini.cand::after{position:absolute;top:-1px;right:-1px;padding:1px 4px;
@@ -1162,7 +1179,11 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 }
 @media (max-width:720px){
   .brand{font-size:13px}
-  .tbtn{padding:4px 7px;font-size:11px}
+  .tbtn{height:26px;padding:0 7px;font-size:11px}
+  .tbtn.layout{height:26px;padding:0 7px}
+  .tbtn.midbar-toggle{width:26px;height:26px;min-width:26px}
+  .top-tools{gap:4px}
+  .top-tools .tbtn{min-width:30px}
   .mode-btn{padding:4px 8px;font-size:11px}
   main{padding:6px 6px 8px}
   .card{flex:0 0 128px;min-width:128px;width:128px;height:calc(100% - 50px);max-height:none;min-height:112px;padding:6px 6px 5px}
@@ -1218,6 +1239,17 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-auto input{accent-color:#f472b6;width:14px;height:14px}
 .gift-auto input:disabled{opacity:.35;cursor:not-allowed}
 .gift-auto:has(input:disabled){opacity:.55;cursor:default}
+/* 大礼包视频播放器切换（仅平板 B 站显示） */
+.gift-player-switch{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 10px;border-radius:999px;border:1px solid #38bdf8;background:#0f172a;
+  color:#bae6fd;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap;cursor:pointer;
+}
+.gift-player-switch:hover{background:#0e7490;border-color:#67e8f9;color:#fff}
+.gift-player-switch[hidden]{display:none}
+@media (max-width:760px){
+  .gift-player-switch{font-size:10px;padding:4px 8px}
+}
 .gift-stage{position:relative;min-height:0;min-width:0;background:#020617;border:1px solid #26344c;border-radius:16px;overflow:hidden;
   display:flex;align-items:center;justify-content:center}
 .gift-stage iframe,.gift-stage video{width:100%;height:100%;border:0;display:block;background:#000}
@@ -1275,9 +1307,12 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   #topbar .bar{gap:9px;row-gap:8px}
   .brand{font-size:17px}
   .proj-name{font-size:13px;padding:4px 12px;max-width:140px}
-  .tbtn{font-size:13px;padding:7px 12px;border-radius:10px}
-  .tbtn.layout{padding:7px 9px}
+  .tbtn{font-size:13px;height:34px;padding:0 12px;border-radius:10px}
+  .tbtn.layout{height:34px;padding:0 9px}
   .tbtn.layout .layout-label{display:none}
+  .tbtn.midbar-toggle{width:34px;height:34px;min-width:34px}
+  .top-tools{gap:8px}
+  .top-tools .tbtn{min-width:42px}
   .mode-btn{font-size:13px;padding:6px 13px}
   .score-card{font-size:12.5px;padding:5px 11px}
   .score-card .sitem em{font-size:10.5px}
@@ -1354,13 +1389,15 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     </div>
 
     <div class="grow"></div>
-    <button class="tbtn midbar-toggle" id="btnToggleMidbar" type="button" title="隐藏中间信息栏（出题人 / 玩家得分）" aria-label="隐藏中间信息栏" aria-expanded="true"><span class="tri">▼</span></button>
-    <button class="tbtn layout" id="btnToggleLayout" title="统一切换卡片显示：单图 / 多宫格"><span class="layout-ico">⊞</span><span class="layout-label">多图显示</span></button>
-    <button class="tbtn" id="btnToggleStats" title="显示正确率（当前显示已选属性个数）">👁️ 显示正确率</button>
-    <button class="tbtn" id="btnSettings">⚙ 设置</button>
-    <button class="tbtn" id="btnShot">📷 截图</button>
-    <button class="tbtn" id="btnRec">🎬 录屏</button>
-    <button class="tbtn" id="btnFullscreen">🔍 全屏</button>
+    <div class="top-tools" id="topTools">
+      <button class="tbtn midbar-toggle" id="btnToggleMidbar" type="button" title="隐藏中间信息栏（出题人 / 玩家得分）" aria-label="隐藏中间信息栏" aria-expanded="true"><span class="tri">▼</span></button>
+      <button class="tbtn layout" id="btnToggleLayout" title="统一切换卡片显示：单图 / 多宫格"><span class="layout-ico">⊞</span><span class="layout-label">多图显示</span></button>
+      <button class="tbtn" id="btnToggleStats" title="显示正确率（当前显示已选属性个数）">👁️ 正确率</button>
+      <button class="tbtn" id="btnSettings">⚙ 设置</button>
+      <button class="tbtn" id="btnShot">📷 截图</button>
+      <button class="tbtn" id="btnRec">🎬 录屏</button>
+      <button class="tbtn" id="btnFullscreen">🔍 全屏</button>
+    </div>
     </div>
   </div>
   <div class="score-panel" id="scorePanel"></div>
@@ -1502,7 +1539,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <h2 id="cfTitle">确认操作</h2>
     <h3 id="cfText" style="white-space:pre-line"></h3>
     <div class="row" style="justify-content:flex-end">
-      <button class="btn-ghost" data-close="confirmModal">取消</button>
+      <button class="btn-ghost" id="cfCancel" data-close="confirmModal">取消</button>
       <button class="btn-primary" id="cfOk">确定</button>
     </div>
   </div>
@@ -1723,6 +1760,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <div class="ci-top">
       <div class="ci-brand">🎁 年度最佳 CP 视频大礼包 <span id="giftPairTag" style="font-size:11px;color:#fbcfe8;font-weight:700"></span></div>
       <label class="gift-auto" title="填了停止时间的视频到点自动切下一条；未填停止时间时，直链 mp4 播完自动切；B站无停止时间无法判断结束"><input type="checkbox" id="giftAutoPlay" checked> 到点 / 播完自动连播</label>
+      <button class="gift-player-switch" id="giftPlayerSwitch" type="button" aria-label="切换大礼包视频播放器" hidden>⇄ 换移动播放器</button>
       <button class="ci-x" data-close="giftModal" title="关闭">✕</button>
     </div>
     <div class="gift-main">
@@ -1774,7 +1812,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
    常量 / 状态
    ========================================================= */
 const SVGNS = 'http://www.w3.org/2000/svg';
-const PALETTE = ['#22c55e','#3b82f6','#f472b6','#a855f7','#06b6d4','#84cc16','#f97316','#14b8a6','#eab308','#d946ef'];
+const PALETTE = ['#22c55e','#3b82f6','#fb923c','#a855f7','#06b6d4','#84cc16','#f97316','#14b8a6','#eab308','#d946ef'];
 const MAX_PLAYERS = 4;
 const EXAMINER_COLOR = '#facc15';
 const ATTR_VALUES = [1, 0, 0.5];
@@ -2371,12 +2409,39 @@ function giftAdvance() {
   if (!currentGift || !giftAutoEnabled()) return;
   if (giftPlayIndex + 1 < currentGift.urls.length) playGiftIndex(giftPlayIndex + 1);
 }
+// 大礼包与全屏共用同一套播放器偏好；只对平板 B 站视频显示切换按钮
+function updateGiftPlayerSwitch(emb) {
+  const sw = $('#giftPlayerSwitch');
+  if (!sw) return;
+  const isBili = !!(emb && emb.type === 'iframe' && /bilibili\.com/i.test(String(emb.url || '')));
+  const show = isBili && isTabletUI();
+  sw.hidden = !show;
+  if (!show) { sw.onclick = null; return; }
+  const mobile = preferBiliMobilePlayer();
+  sw.textContent = mobile ? '⇄ 换桌面播放器' : '⇄ 换移动播放器';
+  sw.title = mobile
+    ? '大礼包当前用移动播放器；若卡顿，可换回桌面播放器'
+    : '大礼包当前用桌面播放器；若卡顿，可换到移动播放器';
+  sw.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    biliPlayerOverride = mobile ? 'desktop' : 'mobile';
+    biliAutoMuteUntil = Date.now() + 20000;
+    BILI_AUTO_SWITCHED[biliAutoKey(emb, 'gift')] = true;
+    // 大礼包换播放器也重新计时：清掉自动连播和到点停止的旧计时
+    clearGiftAutoTimer();
+    clearVideoStopTimer($('#giftStage'));
+    playGiftIndex(giftPlayIndex);
+    toast('已切换大礼包播放器，重新载入中…');
+  };
+}
 function renderGiftStage(url, opts) {
   opts = opts || {};
   const stage = $('#giftStage');
   if (!stage) return;
   clearGiftAutoTimer();
   clearVideoStopTimer(stage);
+  stopBackgroundVideoFrames('#giftStage');
+  stopVideoIn(stage);
   stage.innerHTML = '';
   const emb = videoEmbed(url);
   const start = normalizeVideoStop(opts.start || 0);
@@ -2395,6 +2460,7 @@ function renderGiftStage(url, opts) {
         : '填了停止时间的视频到点自动切下一条；直链未填停止时间则按播完切换');
   }
   if (!e) {
+    updateGiftPlayerSwitch(null);
     const empty = document.createElement('div');
     empty.className = 'gift-empty';
     empty.innerHTML = '该链接暂不支持内嵌播放。<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开视频</a>';
@@ -2410,12 +2476,14 @@ function renderGiftStage(url, opts) {
     f.referrerPolicy = 'no-referrer';
     f.title = '年度最佳 CP 视频';
     stage.appendChild(f);
+    watchBiliAutoSwitch(f, e, 'gift', () => { if (currentGift) playGiftIndex(giftPlayIndex); });
   } else {
     const v = document.createElement('video');
     v.src = e.url; v.controls = true; v.autoplay = false; v.preload = 'auto'; v.playsInline = true;
     stage.appendChild(v);
     startDirectVideo(v, e.start);
   }
+  updateGiftPlayerSwitch(e);
   // 内嵌被平台限制时，给一个始终可点的跳转兜底
   const jump = document.createElement('a');
   jump.className = 'gift-fallback';
@@ -2447,6 +2515,8 @@ function playGiftIndex(i) {
   renderGiftStage(urls[i], { auto: giftAutoEnabled(), hasNext: i + 1 < urls.length, start: starts[i] || 0, stop: stops[i] || 0 });
 }
 function openGiftModal(gift) {
+  // 打开大礼包前先停掉个人信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
+  stopBackgroundVideoFrames('#giftStage');
   currentGift = gift;
   $('#giftPairTag').textContent = '· ' + giftPairTitle(gift.a, gift.b);
   const list = $('#giftList');
@@ -2473,7 +2543,8 @@ function closeGiftModal() {
     mask.classList.remove('mask-top'); // 预览播放层恢复普通层级，下面仍保留设置窗
   }
   const stage = $('#giftStage');
-  if (stage) { clearVideoStopTimer(stage); stage.innerHTML = ''; }
+  if (stage) { clearVideoStopTimer(stage); stopVideoIn(stage); stage.innerHTML = ''; }
+  updateGiftPlayerSwitch(null);
   currentGift = null;
   giftPlayIndex = 0;
 }
@@ -2755,6 +2826,7 @@ const DB_NAME = 'CPGameDB';
 const STORE_NAME = 'projects';
 let autosaveTimer = null;
 let autosaveIdle = null;
+let BOOT_LOCAL_SNAPSHOT = null;
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -2825,6 +2897,7 @@ function triggerAutoSave(now) {
     autosaveIdle = null;
     const snap = snapshot();
     // autosave 记录「当前打开的项目」，proj:<id> 记录项目库里的这一份
+    BOOT_LOCAL_SNAPSHOT = snap;
     saveToDB('autosave', snap);
     saveToDB('proj:' + state.projectId, snap);
   };
@@ -2883,6 +2956,105 @@ function restoreSnapshot(saved) {
   state.projectName = limitProjectName(saved.projectName || state.projectName) || '未命名项目';
   state.projectFolder = cleanFolderName(saved.projectFolder || (saved.project && (saved.project.folder || saved.project.folderName)) || '');
   setProjNameDisplay(state.projectName);
+  return true;
+}
+
+// 本地存档里是否有“玩家答题 / 批改 / 批注”这类需要询问是否续用的内容
+function snapshotHasProgress(snap) {
+  if (!snap || typeof snap !== 'object') return false;
+  const players = Array.isArray(snap.players) ? snap.players : [];
+  for (const p of players) {
+    if (!p || typeof p !== 'object') continue;
+    if (p.name && p.name !== '玩家1') return true;
+    if (p.attrs && Object.keys(p.attrs).length) return true;
+    if (Array.isArray(p.pairs) && p.pairs.length) return true;
+    const ex = p.examiner;
+    if (ex && typeof ex === 'object') {
+      if (ex.attrs && Object.keys(ex.attrs).length) return true;
+      if (Array.isArray(ex.pairs) && ex.pairs.length) return true;
+      if (ex.graded && Object.keys(ex.graded).some(k => ex.graded[k])) return true;
+      if (ex.done === true) return true;
+    }
+  }
+  const annot = snap.annot;
+  if (annot && typeof annot === 'object') {
+    for (const role of ['author', 'player', 'grade']) {
+      const a = annot[role] || {};
+      if ((Array.isArray(a.strokes) && a.strokes.length) || (Array.isArray(a.texts) && a.texts.length)) return true;
+    }
+  }
+  return false;
+}
+function progressSummaryOf(snap) {
+  const players = Array.isArray(snap && snap.players) ? snap.players : [];
+  let pairs = 0, graded = 0, annots = 0;
+  players.forEach(p => {
+    if (!p) return;
+    if (Array.isArray(p.pairs)) pairs += p.pairs.length;
+    const ex = p.examiner;
+    if (ex && ex.graded) graded += Object.keys(ex.graded).filter(k => ex.graded[k]).length;
+  });
+  const annot = snap && snap.annot;
+  if (annot && typeof annot === 'object') {
+    ['author', 'player', 'grade'].forEach(role => {
+      const a = annot[role] || {};
+      if (Array.isArray(a.strokes)) annots += a.strokes.length;
+      if (Array.isArray(a.texts)) annots += a.texts.length;
+    });
+  }
+  return { players: players.length, pairs, graded, annots };
+}
+// 从 boot 存档 / 自动存档 / 项目库存档中找当前 projectId 的本地答题进度
+async function findLocalProgressSnapshot(projectId, liveSnapshot) {
+  if (!projectId) return null;
+  const list = [];
+  const push = snap => {
+    if (!snap || snap.projectId !== projectId || !snapshotHasProgress(snap)) return;
+    list.push(snap);
+  };
+  push(liveSnapshot);
+  push(BOOT_LOCAL_SNAPSHOT);
+  try { push(await loadFromDB('autosave')); } catch (e) {}
+  try { push(await loadFromDB('proj:' + projectId)); } catch (e) {}
+  // 多个来源时取最新的那份，避免读到较早的空存档
+  list.sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+  return list[0] || null;
+}
+// 把本地存档里的玩家答案 / 批注 / 阅卷数据回填到“刚载入的题库”上
+function applySavedProgress(snap) {
+  if (!snap || !Array.isArray(snap.players) || !snap.players.length) return false;
+  state.players = snap.players.slice(0, MAX_PLAYERS).map((p, i) => ({
+    id: p.id || ('p' + i), name: p.name || ('玩家' + (i + 1)),
+    color: PALETTE[i % PALETTE.length],
+    attrs: normalizeAttrs(p.attrs), pairs: normalizePairs(p.pairs),
+    pairOffsets: normalizeOffsets(p.pairOffsets), pairPhotos: normalizePairPhotos(p.pairPhotos),
+    examiner: normalizeExaminer(p.examiner)
+  }));
+  // 题面卡片可能已更新：丢掉指向不存在卡片的旧连线/属性，避免画面出现幽灵线
+  const validIds = new Set(state.cards.map(c => Number(c.id)));
+  state.players.forEach(p => {
+    Object.keys(p.attrs || {}).forEach(k => { if (!validIds.has(Number(k))) delete p.attrs[k]; });
+    p.pairs = (p.pairs || []).filter(pr => validIds.has(Number(pr[0])) && validIds.has(Number(pr[1])));
+    const ex = p.examiner;
+    if (ex) {
+      Object.keys(ex.attrs || {}).forEach(k => { if (!validIds.has(Number(k))) delete ex.attrs[k]; });
+      ex.pairs = (ex.pairs || []).filter(pr => validIds.has(Number(pr[0])) && validIds.has(Number(pr[1])));
+      if (ex.graded) Object.keys(ex.graded).forEach(k => { if (!validIds.has(Number(k))) delete ex.graded[k]; });
+    }
+  });
+  if (snap.currentPlayerId && state.players.some(p => p.id === snap.currentPlayerId)) {
+    state.currentPlayerId = snap.currentPlayerId;
+  }
+  if (snap.annot) {
+    ['author', 'player', 'grade'].forEach(role => {
+      const a = snap.annot[role] || {};
+      state.annot[role] = {
+        strokes: Array.isArray(a.strokes) ? a.strokes : [],
+        texts: Array.isArray(a.texts) ? a.texts : []
+      };
+    });
+  }
+  if (snap.lastMode === 'match' || snap.lastMode === 'global') state.mode = snap.lastMode;
   return true;
 }
 
@@ -3243,7 +3415,7 @@ function initDefault() {
   lockTip = null;
   filterPlayerId = ''; filterCardId = ''; statsVisible = false;
   editingCard = null; photoTarget = null; replaceTarget = null;
-  $('#cardInfoModal').classList.remove('show');
+  closeCardInfoModalNow();
 }
 
 /* =========================================================
@@ -3330,7 +3502,7 @@ function scoreStatsHtml(sc, player) {
 }
 function statsButtonLabel(compact) {
   if (compact) return statsVisible ? '🙈' : '👁️';
-  return statsVisible ? '🙈 隐藏正确率' : '👁️ 显示正确率';
+  return statsVisible ? '🙈 正确率' : '👁️ 正确率';
 }
 function statsButtonTitle() {
   return statsVisible ? '隐藏正确率（隐藏后显示已选属性个数）' : '显示正确率（当前显示已选属性个数）';
@@ -4190,6 +4362,11 @@ function makeCard(card, opts) {
   el.dataset.id = card.id;
 
   const p = state.role === 'grade' ? gradeDataPlayer() : currentPlayer();
+  // 玩家模式：点击卡片空白选中的参照对象，用当前玩家颜色描边
+  if (state.role === 'player' && !opts.slot && state.mode === 'global' && globalPairingRef === card.id) {
+    el.classList.add('player-pick');
+    el.style.setProperty('--pick-color', (p && p.color) || PALETTE[0]);
+  }
   const studentP = state.role === 'grade' ? currentPlayer() : null;
   const hideAns = answersHidden();
   let attrVal = hideAns ? undefined : (state.role === 'author' ? state.answers.attrs[card.id] : (p ? p.attrs[card.id] : undefined));
@@ -4302,7 +4479,8 @@ function makeCard(card, opts) {
     const isWrong = gradeWrongId === card.id;
     // 只有当前选中的这一组画框：已批改组=黄框，还没批改=蓝色编辑框，玩家错选对象=红框
     const curRef = isMatch ? matchSlotA : gradeSelA;
-    const gradedCur = examinerOn && curRef !== null && examinerIsGraded(currentPlayer(), curRef);
+    // 阅卷人模式：选中即为黄框（未批改也是黄框，等待批改），不再先显示蓝色编辑框
+    const gradedCur = examinerOn && curRef !== null;
     if (isWrong) el.classList.add('grade-wrong');
     if (selA || (selB && !isWrong)) {
       el.classList.add(gradedCur ? 'grade-selected' : 'grade-picking');
@@ -4331,6 +4509,14 @@ function makeCard(card, opts) {
         else handleGradeGlobalInspect(card.id);
       });
     }
+  }
+
+  // 玩家模式全局视角：点卡片空白也能选参照 / 自动连线；再次点已连 CP 的卡空白则解绑
+  if (state.role === 'player' && state.mode === 'global' && !opts.slot) {
+    el.addEventListener('click', e => {
+      if (e.target.closest('button,.attr-row,.photo-box,.photo-nav,.photo-tools,a,input,select,textarea')) return;
+      toggleGlobalPair(card.id, { keepRefAfterUnpair: true });
+    });
   }
 
   // 隐藏属性面板：整张卡不渲染属性按钮，只保留照片 / 姓名 / CP 交互
@@ -4602,10 +4788,15 @@ function renderGlobal() {
 // 全局视角只更新 CP 状态，不重建卡片和图片
 function refreshGlobalPairUI() {
   const cards = state.cards;
+  const p = currentPlayer();
   document.querySelectorAll('#globalView .card').forEach(el => {
     const id = Number(el.dataset.id);
     const card = cards.find(c => c.id === id);
     if (!card) return;
+    const picked = state.role === 'player' && globalPairingRef === id;
+    el.classList.toggle('player-pick', picked);
+    if (picked) el.style.setProperty('--pick-color', (p && p.color) || PALETTE[0]);
+    else el.style.removeProperty('--pick-color');
     const oldBtn = el.querySelector('.lock-btn');
     if (oldBtn) oldBtn.replaceWith(makeLockBtn(card));
   });
@@ -4677,7 +4868,14 @@ function switchPlayerLight(playerId) {
     if (examinerOn) ensureExaminer(currentPlayer());
     // 切玩家后展示区保持空白，等阅卷人点卡片再带出这组的答案（不自动开第一组）
     invalidateGradeViewCache();
-  } else if (state.role === 'player') syncMatchSlotsToStore();
+  } else if (state.role === 'player') {
+    globalPairingRef = null;
+    document.querySelectorAll('#globalView .card.player-pick').forEach(el => {
+      el.classList.remove('player-pick');
+      el.style.removeProperty('--pick-color');
+    });
+    syncMatchSlotsToStore();
+  }
   else clearMatchSlotsBlank();
   refreshFilterSelects();
   renderScores();
@@ -4976,7 +5174,8 @@ function setAttr(cardId, val) {
   triggerAutoSaveQuiet();
 }
 
-function toggleGlobalPair(cardId) {
+function toggleGlobalPair(cardId, opts) {
+  opts = opts || {};
   if (!state.named) { state.role === 'author' ? ensureNamed() : toast('项目尚未命名，暂不能作答'); return; }
   if (state.role === 'grade' && !examinerOn) { toast('批改模式为只读；点「阅卷人」后可修改副本'); return; }
   if (state.role === 'author' && answersHidden()) { toast('答案已隐藏：点「公开」图标后可查看 / 修改属性和 CP'); return; }
@@ -5034,7 +5233,8 @@ function toggleGlobalPair(cardId) {
     pairs.splice(existIdx, 1);
     delete store.offsets[getPairKey(pr[0], pr[1])];
       if (store.photos) delete store.photos[getPairKey(pr[0], pr[1])];
-    globalPairingRef = null;
+    // 点卡片空白解绑后，把这张卡留作新的参照对象；下一次点其它卡即可直接重连
+    globalPairingRef = opts.keepRefAfterUnpair ? cardId : null;
     refreshGlobalPairUI();
     triggerAutoSave();
     return;
@@ -5888,6 +6088,66 @@ function biliMobilePlayerUrl(src) {
     return 'https://www.bilibili.com/blackboard/html5mobileplayer.html?' + q.toString();
   } catch (e) { return src; }
 }
+// —— 视频播放器自适应：B 站 iframe 跨域读不到真实帧率/缓冲，只能按「首屏加载耗时」判定；
+// 加载明显偏慢时自动换另一个播放器一次，避免一直卡在慢的那个。手动换过播放器的 20 秒内不自动抢回。
+const BILI_AUTO_SWITCHED = Object.create(null);
+let biliAutoMuteUntil = 0;
+function biliAutoKey(emb, context) {
+  const u = String((emb && emb.url) || '');
+  const bv = (u.match(/BV[0-9A-Za-z]{10}/) || [''])[0];
+  return (bv || u) + '|' + context;
+}
+function biliSlowLoadMs() {
+  try {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+    if (c.saveData || /slow-2g|2g/i.test(c.effectiveType || '')) return 9500;
+    if (/3g/i.test(c.effectiveType || '')) return 8500;
+  } catch (e) {}
+  return 7000;
+}
+function biliWantLowQuality() {
+  try {
+    const c = navigator.connection || {};
+    // 只在系统明确开了省流 / 2G 网络时降清晰度；普通 WiFi、4G 不擅自降画质
+    return !!(c.saveData || /slow-2g|2g/i.test(c.effectiveType || ''));
+  } catch (e) { return false; }
+}
+function watchBiliAutoSwitch(frame, emb, context, rerender) {
+  if (!frame || !emb || !/bilibili\.com/i.test(String(emb.url || ''))) return;
+  if (!isTabletUI()) return;                       // 电脑默认桌面播放器已最快；手机默认移动播放器
+  if (Date.now() < biliAutoMuteUntil) return;
+  const key = biliAutoKey(emb, context);
+  if (BILI_AUTO_SWITCHED[key]) return;
+  const start = performance.now();
+  let timer = null;
+  let done = false;
+  const alt = () => (preferBiliMobilePlayer() ? 'desktop' : 'mobile');
+  const trySwitch = elapsed => {
+    if (done) return;
+    const live = frame.isConnected && /bilibili\.com/i.test(String(frame.src || ''));
+    if (!live) { done = true; return; }
+    if (elapsed <= biliSlowLoadMs()) { done = true; return; }
+    done = true;
+    const target = alt();
+    // 标记本视频已自动换过一次，换过去后不再重复判定，避免来回弹跳
+    BILI_AUTO_SWITCHED[key] = true;
+    biliPlayerOverride = target;
+    biliAutoMuteUntil = Date.now() + 20000;
+    toast('播放器加载约 ' + Math.round(elapsed / 1000) + ' 秒，已自动换成' +
+      (target === 'mobile' ? '移动播放器' : '桌面播放器') + '，继续卡可再手动切换');
+    setTimeout(() => { if (frame.isConnected) { try { rerender(); } catch (e) {} } }, 80);
+  };
+  frame.addEventListener('load', () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    trySwitch(performance.now() - start);
+  }, { once: true });
+  // 连 load 都迟迟不触发时也要兜底，避免一直白屏
+  const fallbackMs = biliSlowLoadMs() + 1200;
+  timer = setTimeout(() => {
+    timer = null;
+    if (!done) trySwitch(fallbackMs);
+  }, fallbackMs);
+}
 // 给嵌入地址加起播点：B 站用 t=秒，YouTube 用 start=秒；直链由 video 自己 seek
 function embedAtStart(emb, start) {
   if (!emb) return emb;
@@ -5896,6 +6156,8 @@ function embedAtStart(emb, start) {
   if (/player\.bilibili\.com/i.test(u)) {
     // B 站用 t 参数把进度条定位到起点；0 也显式写入，避免记忆播放从上次位置续播
     u = setQueryParam(u, 't', s);
+    // 系统省流 / 2G 网络时自动降一档清晰度，先保证不卡；普通 WiFi 仍保留高清
+    if (biliWantLowQuality()) u = setQueryParam(u, 'high_quality', '0');
     if (preferBiliMobilePlayer()) u = biliMobilePlayerUrl(u);
   } else if (s > 0 && /youtube\.com\/embed\//i.test(u)) {
     u = setQueryParam(u, 'start', s);
@@ -5972,12 +6234,21 @@ function markPreviewTime(which) {
   setCiVideoMeta('已打点：' + (which === 'start' ? '起点 ' : '终点 ') + formatVideoStop(sec));
 }
 
+// 关闭个人信息面板：隐藏 + 立即停播 + 恢复占位，避免弹窗关了视频还在后台解码
+function closeCardInfoModalNow() {
+  const modal = $('#cardInfoModal');
+  if (modal) modal.classList.remove('show');
+  const ci = $('#ciPlayer');
+  if (ci) { stopVideoIn(ci); ci.innerHTML = '<div class="ph"></div>'; }
+  editingCard = null;
+}
 function resetCiPlayer(card) {
   const box = $('#ciPlayer');
   if (!box) return;
   clearVideoStopTimer(box);
   const blk = box.closest('.ci-video-block');
   if (blk) blk.classList.toggle('compact', !(card && card.videoUrl));
+  stopVideoIn(box);
   box.innerHTML = '<div class="ph"></div>';
   const ph = box.querySelector('.ph');
   const title = document.createElement('b');
@@ -6193,18 +6464,33 @@ function applyVideoStop(container, emb, seconds, opts) {
   setTimeout(startTimer, 1800);
 }
 
-function stopBackgroundVideoFrames() {
-  // 全屏播放前卸掉后台已加载的预览播放器，避免平板同时解码两个 B 站 iframe / 视频。
-  ['#ciPlayer', '#giftStage'].forEach(sel => {
+// 停止单个播放节点：iframe 先发暂停指令再卸载；video 暂停并释放 src/解码器。
+function stopVideoNode(node) {
+  if (!node) return;
+  if (node.tagName === 'IFRAME') {
+    try { node.contentWindow.postMessage('setPlayer-{"type":"play","value":false}', '*'); } catch (e) {}
+    try { node.src = 'about:blank'; } catch (e) {}
+    return;
+  }
+  if (node.tagName === 'VIDEO') {
+    try { node.pause(); } catch (e) {}
+    try { node.removeAttribute('src'); } catch (e) {}
+    try { node.load(); } catch (e) {}
+  }
+}
+function stopVideoIn(container) {
+  if (!container) return;
+  // 停止画面时连同该容器的到点停止计时器一起清掉，避免弹窗关闭后计时器再触发
+  try { clearVideoStopTimer(container); } catch (e) {}
+  container.querySelectorAll('iframe,video').forEach(stopVideoNode);
+}
+// 全屏 / 大礼包 / 预览切换前统一断开后台播放，避免多个视频同时解码造成卡顿。
+// except 传入当前要重建的容器选择器，不重复处理它。
+function stopBackgroundVideoFrames(except) {
+  ['#ciPlayer', '#giftStage', '#videoWrap'].forEach(sel => {
+    if (except && sel === except) return;
     const box = document.querySelector(sel);
-    if (!box) return;
-    box.querySelectorAll('iframe').forEach(f => {
-      try { f.src = 'about:blank'; } catch (e) {}
-      try { f.dataset.pausedByFullscreen = '1'; } catch (e) {}
-    });
-    box.querySelectorAll('video').forEach(v => {
-      try { v.pause(); } catch (e) {}
-    });
+    if (box) stopVideoIn(box);
   });
 }
 function hideVideoSwitch() {
@@ -6230,7 +6516,13 @@ function updateVideoSwitch(emb, fallbackUrl, stopSeconds, startSeconds) {
   sw.onclick = e => {
     e.stopPropagation();
     biliPlayerOverride = mobile ? 'desktop' : 'mobile';
+    biliAutoMuteUntil = Date.now() + 20000;
+    BILI_AUTO_SWITCHED[biliAutoKey(emb, 'full')] = true;
+    // 切换播放器等于重新起播：清掉旧的到点停止计时，按起点→终点重新计时
+    clearVideoStopTimer($('#videoWrap'));
+    stopBackgroundVideoFrames('#videoWrap');
     openVideoView(emb, fallbackUrl, stopSeconds, startSeconds);
+    toast('已切换播放器，重新载入中…');
   };
 }
 function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
@@ -6250,6 +6542,7 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
     f.allowFullscreen = true;
     f.referrerPolicy = 'no-referrer';
     w.appendChild(f);
+    watchBiliAutoSwitch(f, e, 'full', () => openVideoView(emb, fallbackUrl, stopSeconds, e.start));
     // 跨域 iframe 无法读取真实错误：超时未加载或加载失败时给出跳转提示
     const timer = setTimeout(() => fb.classList.add('show'), 8000);
     f.addEventListener('load', () => clearTimeout(timer));
@@ -6265,10 +6558,10 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
   applyVideoStop(w, e, stopSeconds, {
     start: e.start,
     note: '已到达设定终点，已停止播放',
-    replay: () => openVideoView(emb, fallbackUrl, stopSeconds, startSeconds)
+    replay: () => openVideoView(emb, fallbackUrl, stopSeconds, e.start)
   });
   v.classList.add('show');
-  updateVideoSwitch(emb, fallbackUrl, stopSeconds, startSeconds);
+  updateVideoSwitch(emb, fallbackUrl, stopSeconds, e.start);
 }
 function closeVideoView() {
   const v = $('#videoView');
@@ -6276,7 +6569,7 @@ function closeVideoView() {
   v.classList.remove('show');
   hideVideoSwitch();
   const w = $('#videoWrap');
-  if (w) { clearVideoStopTimer(w); w.innerHTML = ''; }
+  if (w) { clearVideoStopTimer(w); stopVideoIn(w); w.innerHTML = ''; }
 }
 function addZoomBtn(box, emb, stopSeconds, startSeconds) {
   if (!box || !emb) return;
@@ -6284,7 +6577,9 @@ function addZoomBtn(box, emb, stopSeconds, startSeconds) {
   b.className = 'zoom';
   b.textContent = '⤢';
   b.title = '放大观看';
-  b.addEventListener('click', e => { e.stopPropagation(); const em = embedAtStart(emb, startSeconds); openVideoView(em, em.url, stopSeconds, em.start); });
+  // 传原始 embed 对象，让全屏按当前播放器偏好重新生成地址；不要把预览已转换的
+  // 移动播放器地址再传进去，否则全屏里从移动切回桌面时会转不回来。
+  b.addEventListener('click', e => { e.stopPropagation(); openVideoView(emb, emb.url, stopSeconds, startSeconds); });
   box.appendChild(b);
 }
 
@@ -6293,6 +6588,8 @@ function embedVideo(emb, stopSeconds, startSeconds) {
   if (!box || !emb) return;
   const e = embedAtStart(emb, startSeconds);
   clearVideoStopTimer(box);
+  stopBackgroundVideoFrames('#ciPlayer');
+  stopVideoIn(box);
   box.innerHTML = '';
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
@@ -6302,7 +6599,8 @@ function embedVideo(emb, stopSeconds, startSeconds) {
     f.loading = 'lazy';
     f.referrerPolicy = 'no-referrer';
     box.appendChild(f);
-    addZoomBtn(box, e, stopSeconds, e.start);
+    watchBiliAutoSwitch(f, e, 'preview', () => embedVideo(emb, stopSeconds, e.start));
+    addZoomBtn(box, emb, stopSeconds, startSeconds != null ? startSeconds : emb.start);
   } else {
     const v = document.createElement('video');
     v.src = e.url;
@@ -6317,13 +6615,13 @@ function embedVideo(emb, stopSeconds, startSeconds) {
     };
     if (v.readyState >= 1) showMeta();
     else v.addEventListener('loadedmetadata', showMeta, { once: true });
-    addZoomBtn(box, e, stopSeconds, e.start);
+    addZoomBtn(box, emb, stopSeconds, startSeconds != null ? startSeconds : emb.start);
   }
   if (e.type === 'iframe') setCiVideoMeta('B 站/外链总时长未知 · 终点需手填');
   applyVideoStop(box, e, stopSeconds, {
     start: e.start,
     note: '已到达设定终点，已停止播放',
-    replay: () => embedVideo(emb, stopSeconds, startSeconds)
+    replay: () => embedVideo(emb, stopSeconds, e.start)
   });
 }
 
@@ -6791,7 +7089,7 @@ function saveCardInfo() {
   c.nationality = selNation.slice();
   c.showName = c.showHeight = c.showWeight = c.showVideo = true;
 
-  $('#cardInfoModal').classList.remove('show');
+  closeCardInfoModalNow();
   editingCard = null;
   // 只重绘当前卡片，避免保存一次就把全部图片/缩略图重新加载一遍
   if (state.mode === 'match') refreshMatchOne(c);
@@ -6957,7 +7255,8 @@ function renderMatchSlot(which) {
 
 function updateMatchListSelection(list, pairs) {
   if (!list) return;
-  const gradedCur = examinerIsGraded(currentPlayer(), matchSlotA);
+  // 阅卷人模式选中即黄框；关闭阅卷人时仍用蓝色只读对比框
+  const gradedCur = examinerOn && matchSlotA !== null;
   list.querySelectorAll('.match-mini').forEach(el => {
     const id = Number(el.dataset.cardId);
     const isRef = id === matchSlotA;
@@ -7292,7 +7591,7 @@ function renderMatch(opts) {
     const isRef = matchSlotA === card.id, isCand = matchSlotB === card.id && !isRef;
     const markOrder = state.role === 'player';
     const isGradeWrong = state.role === 'grade' && examinerOn && gradeWrongId === card.id;
-    const gradedCur = examinerIsGraded(currentPlayer(), matchSlotA);
+    const gradedCur = examinerOn && matchSlotA !== null;
     const isGradeSel = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && gradedCur;
     const isGradePicking = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && !gradedCur;
     item.className = 'match-mini' + (pairedId !== null ? ' paired' : '') +
@@ -8267,7 +8566,7 @@ function loadProject(data) {
   gradeGroupIndex = 0; gradeFreePick = false;
   matchUserPicked = false; lastGiftKey = null;
   editingCard = null; photoTarget = null; replaceTarget = null;
-  $('#cardInfoModal').classList.remove('show');
+  closeCardInfoModalNow();
   $('#origView').classList.remove('show');
   setProjNameDisplay(state.projectName);
 
@@ -8322,6 +8621,43 @@ function loadProject(data) {
   hydrateOriginalCache();
   // 设置面板勾选「一键预加载原图」且当前是 WiFi / 电脑网络时，打开项目后自动补齐原图
   if (AUTO_ORIG && netAllowsAutoOrig()) setTimeout(() => pullAllOriginals(true), 400);
+  return true;
+}
+
+// 载入题库文件后：如果本地还有同 projectId 的玩家进度，先问是否继续；
+// 选“清空重来”就保留 loadProject 刚生成的玩家1空数据，并立即覆盖本地存档。
+async function loadProjectWithLocalProgress(data, opts) {
+  if (!data || typeof data !== 'object') return false;
+  const live = snapshot();   // 取载入前的当前项目，防止刚做的改动还没落盘
+  if (!loadProject(data)) return false;
+  if (opts && opts.skipLocalProgress) return true;
+  const local = await findLocalProgressSnapshot(state.projectId, live);
+  if (!local || !snapshotHasProgress(local)) return true;
+  // 远程项目下载完成后才走到这里；先收起下载遮罩，避免它盖住存档选择弹窗
+  const rlMask = $('#remoteLoading');
+  if (rlMask && rlMask.classList.contains('show')) {
+    setRemoteLoading(100, '题面已下载，等待选择本地存档');
+    rlMask.classList.remove('show');
+  }
+  const sm = progressSummaryOf(local);
+  const parts = [];
+  if (sm.players > 0) parts.push(sm.players + ' 位玩家');
+  if (sm.pairs > 0) parts.push(sm.pairs + ' 条玩家 CP 连线');
+  if (sm.graded > 0) parts.push(sm.graded + ' 组阅卷批改');
+  if (sm.annots > 0) parts.push(sm.annots + ' 处批注');
+  const desc = parts.length ? parts.join('、') : '玩家答题数据';
+  const loadIt = await askConfirmChoice(
+    '发现本地答题存档',
+    '「' + state.projectName + '」在本地还留有：' + desc + '。\n\n' +
+    '要接着之前的进度继续吗？\n' +
+    '· 加载存档：保留玩家连线、属性、批注和阅卷批改。\n' +
+    '· 清空重来：用“玩家1”空数据覆盖本地这份答题记录，题库内容不变。',
+    '加载存档继续',
+    '清空重来'
+  );
+  if (loadIt) applySavedProgress(local);
+  // 选清空时 loadProject 已经是玩家1空数据；这里立即落盘，避免旧记录下次又弹出来
+  triggerAutoSave(true);
   return true;
 }
 
@@ -8593,12 +8929,22 @@ async function openProjectSwitch() {
 
 // 通用确认框
 let confirmCb = null;
-function askConfirm(title, text, okText, cb) {
+let confirmCancelCb = null;
+function askConfirm(title, text, okText, cb, onCancel, cancelText) {
   $('#cfTitle').textContent = title;
   $('#cfText').textContent = text;
   $('#cfOk').textContent = okText || '确定';
-  confirmCb = cb;
+  const cancelBtn = $('#cfCancel');
+  if (cancelBtn) cancelBtn.textContent = cancelText || '取消';
+  confirmCb = cb || null;
+  confirmCancelCb = onCancel || null;
   $('#confirmModal').classList.add('show');
+}
+// 两个明确选项的确认（用于“加载玩家存档 / 清空重来”）
+function askConfirmChoice(title, text, okText, cancelText) {
+  return new Promise(resolve => {
+    askConfirm(title, text, okText, () => resolve(true), () => resolve(false), cancelText);
+  });
 }
 
 // 删除项目：移除面板记录 + 清本地存档（已导出的 JSON 文件需自行删除）
@@ -8681,7 +9027,7 @@ async function newProject(name, quiet, folder) {
   lockTip = null;
   filterPlayerId = ''; filterCardId = ''; statsVisible = false;
   editingCard = null; photoTarget = null; replaceTarget = null;
-  $('#cardInfoModal').classList.remove('show');
+  closeCardInfoModalNow();
   renderAll();
   updateRoleButtons();
   triggerAutoSave(true);
@@ -9061,7 +9407,7 @@ async function loadRemoteEntry(e, opts) {
           toast('检测到「' + (e.sub || e.name || '远程项目') + '」有更新，正在拉取最新版本…');
         }
       }
-      if (useCache && cache && loadProject(cache.data)) {
+      if (useCache && cache && await loadProjectWithLocalProgress(cache.data)) {
         if (!state.projectFolder && e.folder) state.projectFolder = e.folder;
         renderAll(); triggerAutoSave(true);
         $('#projPicker').classList.remove('show');
@@ -9089,7 +9435,7 @@ async function loadRemoteEntry(e, opts) {
         length: r.meta.length || 0,
         savedAt: new Date().toISOString()
       });
-      if (loadProject(oldCache.data)) {
+      if (await loadProjectWithLocalProgress(oldCache.data)) {
         if (!state.projectFolder && e.folder) state.projectFolder = e.folder;
         renderAll(); triggerAutoSave(true);
         $('#projPicker').classList.remove('show');
@@ -9100,7 +9446,7 @@ async function loadRemoteEntry(e, opts) {
       }
     }
     await cacheRemote(e.url, r);
-    if (!loadProject(r.data)) { toast('该项目读取失败'); return false; }
+    if (!await loadProjectWithLocalProgress(r.data)) { toast('该项目读取失败'); return false; }
     if (!state.projectFolder && e.folder) state.projectFolder = e.folder;
     renderAll(); triggerAutoSave(true);
     $('#projPicker').classList.remove('show');
@@ -9274,7 +9620,7 @@ async function openRemoteProject(remote, preloaded, quiet, opts) {
       hideRemoteLoading(300);
     }
     if (data && Array.isArray(data.cards)) {           // 单个项目文件，直接载入
-      if (loadProject(data)) { renderAll(); triggerAutoSave(true); return true; }
+      if (await loadProjectWithLocalProgress(data)) { renderAll(); triggerAutoSave(true); return true; }
       return false;
     }
     // 清单里带投稿箱数据：只解析一次，弹窗打开时再渲染，避免启动时卡顿
@@ -10341,9 +10687,20 @@ function bindEvents() {
   $('#cfOk').addEventListener('click', () => {
     const cb = confirmCb;
     confirmCb = null;
+    confirmCancelCb = null;
     $('#confirmModal').classList.remove('show');
     if (cb) cb();
   });
+  const cfCancelBtn = $('#cfCancel');
+  if (cfCancelBtn) {
+    // data-close 会先关闭弹窗；这里再执行“清空重来”的回调
+    cfCancelBtn.addEventListener('click', () => {
+      const cb = confirmCancelCb;
+      confirmCb = null;
+      confirmCancelCb = null;
+      if (cb) setTimeout(cb, 0);
+    });
+  }
 
   // 设置
   const midbarToggle = $('#btnToggleMidbar');
@@ -10356,15 +10713,17 @@ function bindEvents() {
       const id = btn.dataset.close;
       const el = document.getElementById(id);
       if (el) el.classList.remove('show');
-      if (id === 'cardInfoModal') editingCard = null;
+      if (id === 'cardInfoModal') closeCardInfoModalNow();
     });
   });
   $$('.modal-mask').forEach(mask => {
     mask.addEventListener('click', e => {
       if (mask.id === 'remoteLoading') return;   // 下载进度不可点遮罩关闭
       if (e.target === mask) {
+        // 有明确二选一的存档提示时，必须点按钮，避免点遮罩误清空本地答题记录
+        if (mask.id === 'confirmModal' && confirmCancelCb) return;
         mask.classList.remove('show');
-        if (mask.id === 'cardInfoModal') editingCard = null;
+        if (mask.id === 'cardInfoModal') closeCardInfoModalNow();
         if (mask.id === 'inputModal') inputCallback = null;
       }
     });
@@ -10554,7 +10913,7 @@ function bindEvents() {
         r.onerror = () => res(null);
         r.readAsText(f);
       });
-      Promise.all(files.map(readOne)).then(items => {
+      Promise.all(files.map(readOne)).then(async items => {
         const valid = [], invalid = [];
         items.filter(Boolean).forEach(it => {
           let data = null, err = '';
@@ -10573,11 +10932,11 @@ function bindEvents() {
           const nm = nameFromFile(v.name);
           if (nm && nm !== v.data.projectName) v.data.projectName = nm;
         };
-        const doLoad = (v, tip) => {
+        const doLoad = async (v, tip) => {
           try {
             if (!v) throw new Error('格式错误');
             adoptFileName(v);
-            if (!loadProject(v.data)) throw new Error('格式错误');
+            if (!await loadProjectWithLocalProgress(v.data)) throw new Error('格式错误');
             renderAll();
             triggerAutoSave();
             $('#settingsModal').classList.remove('show');
@@ -10589,7 +10948,7 @@ function bindEvents() {
         };
         if (!valid.length) { toast('导入失败：没有可识别的项目文件'); return; }
         if (valid.length === 1) {
-          doLoad(valid[0], invalid.length ? ('项目已导入：' + valid[0].name + '（另有 ' + invalid.length + ' 个文件无法识别）') : null);
+          await doLoad(valid[0], invalid.length ? ('项目已导入：' + valid[0].name + '（另有 ' + invalid.length + ' 个文件无法识别）') : null);
           return;
         }
         // 多个有效文件 → 让用户挑一个，不做合并
@@ -10606,10 +10965,10 @@ function bindEvents() {
               title: d.projectName || '未命名项目',
               sub: v.name,
               meta: pairs + ' 对 · ' + (Array.isArray(d.cards) ? d.cards.length : 0) + ' 张卡' + (when ? ' · ' + when : ''),
-              action: () => {
-                $('#cardInfoModal').classList.remove('show');
+              action: async () => {
+                closeCardInfoModalNow();
                 $('#projPicker').classList.remove('show');
-                doLoad(v, '已载入项目：' + (d.projectName || v.name));
+                await doLoad(v, '已载入项目：' + (d.projectName || v.name));
               }
             };
           })
@@ -10872,6 +11231,13 @@ function bindEvents() {
       syncAnnotGeom();
     });
   }, { passive: true });
+  // 玩家全局视角：点卡片以外的空白区域，取消当前参照卡片的选中
+  $('#globalView').addEventListener('click', e => {
+    if (state.role !== 'player' || state.mode !== 'global' || globalPairingRef === null) return;
+    if (e.target.closest('.card')) return;
+    globalPairingRef = null;
+    refreshGlobalPairUI();
+  });
   let globalScrollRaf = 0;
   $('#globalView').addEventListener('scroll', () => {
     if (globalScrollRaf) return;
@@ -10885,10 +11251,13 @@ function bindEvents() {
   // Esc 关闭弹窗 / 退出标注
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      // 存档二选一必须先点按钮；否则 Esc 关闭会让加载流程悬空
+      if ($('#confirmModal').classList.contains('show') && confirmCancelCb) return;
       const vv = $('#videoView'), ov = $('#origView');
       if (vv && vv.classList.contains('show')) { closeVideoView(); return; }
       if (ov && ov.classList.contains('show')) { closeOriginal(); return; }
       $$('.modal-mask').forEach(m => { if (m.id !== 'remoteLoading') m.classList.remove('show'); });
+      stopBackgroundVideoFrames();
       editingCard = null;
       inputCallback = null;
       if (annot.tool) { annot.tool = null; updateAnnotUI(); }
@@ -10930,6 +11299,10 @@ async function initApp() {
   applyHeaderCompact();
   checkOrientation();
 
+  // 先读取一次当前自动存档：远程/清单载入题库时要用它判断本地有没有玩家答题进度
+  const saved = await loadFromDB('autosave');
+  BOOT_LOCAL_SNAPSHOT = saved || null;
+
   // 1. 通过 ?project= 拉取远程题库（单项目文件或多个项目的清单）
   const params = new URLSearchParams(location.search);
   const remote = params.get('project');
@@ -10942,7 +11315,6 @@ async function initApp() {
   }
 
   // 2. IndexedDB 自动存档恢复
-  const saved = await loadFromDB('autosave');
   if (!restoreSnapshot(saved)) initDefault();
 
   renderAll();
