@@ -696,8 +696,10 @@ main{
   border-radius:15px;background:#0f172ae8;border:1px solid #334155;box-shadow:0 16px 44px #0009;color:#e2e8f0;text-align:center}
 .video-stop-overlay .vs-card b{font-size:14px;color:#fbcfe8;letter-spacing:.5px}
 .video-stop-overlay .vs-card span{font-size:11px;color:#94a3b8;line-height:1.5}
-.video-stop-overlay .vs-replay{padding:6px 14px;border-radius:9px;border:1px solid #22d3ee;background:#0e7490;color:#fff;font-size:12px;font-weight:800}
-.video-stop-overlay .vs-replay:hover{filter:brightness(1.12)}
+.video-stop-overlay .vs-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.video-stop-overlay .vs-replay,.video-stop-overlay .vs-full{padding:6px 14px;border-radius:9px;border:1px solid #22d3ee;background:#0e7490;color:#fff;font-size:12px;font-weight:800}
+.video-stop-overlay .vs-replay:hover,.video-stop-overlay .vs-full:hover{filter:brightness(1.12)}
+.video-stop-overlay .vs-full{border-color:#a78bfa;background:#6d28d9}
 /* 视频放大浮层 */
 #videoView{position:fixed;inset:0;z-index:430;display:none;align-items:center;justify-content:center;
   background:#020617;padding:16px}
@@ -723,6 +725,13 @@ main{
   font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 24px #0008;cursor:pointer}
 #videoSwitch:hover{background:#0e7490;border-color:#67e8f9;color:#fff}
 #videoSwitch[hidden]{display:none}
+/* 定时播放中，拖动进度条后可手动“从当前画面重新计时”（B站 iframe 无法读取 seek） */
+#videoRetime{position:fixed;top:calc(18px + env(safe-area-inset-top));right:calc(70px + env(safe-area-inset-right));
+  z-index:9;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 13px;border-radius:999px;border:1px solid #fbbf24;background:#422006;color:#fde68a;
+  font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 24px #0008;cursor:pointer}
+#videoRetime:hover{background:#78350f;border-color:#fcd34d;color:#fff}
+#videoRetime[hidden]{display:none}
 /* 查看原图 */
 #origView{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;
   background:rgba(2,6,23,.94);backdrop-filter:blur(4px);padding:18px}
@@ -1251,8 +1260,15 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 }
 .gift-player-switch:hover{background:#0e7490;border-color:#67e8f9;color:#fff}
 .gift-player-switch[hidden]{display:none}
+.gift-retime{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 10px;border-radius:999px;border:1px solid #fbbf24;background:#422006;
+  color:#fde68a;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap;cursor:pointer;
+}
+.gift-retime:hover{background:#78350f;border-color:#fcd34d;color:#fff}
+.gift-retime[hidden]{display:none}
 @media (max-width:760px){
-  .gift-player-switch{font-size:10px;padding:4px 8px}
+  .gift-player-switch,.gift-retime{font-size:10px;padding:4px 8px}
 }
 .gift-stage{position:relative;min-height:0;min-width:0;background:#020617;border:1px solid #26344c;border-radius:16px;overflow:hidden;
   display:flex;align-items:center;justify-content:center}
@@ -1748,6 +1764,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 
 <div id="videoView">
   <button class="vp-switch" id="videoSwitch" type="button" aria-label="切换视频播放器" hidden>⇄ 换移动播放器</button>
+  <button id="videoRetime" type="button" aria-label="从当前画面重新计时" hidden>⟲ 重新计时</button>
   <button class="x" id="videoClose" title="关闭">✕</button>
   <div class="wrap" id="videoWrap"></div>
 </div>
@@ -1772,6 +1789,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
       <div class="ci-brand">🎁 年度最佳 CP 视频大礼包 <span id="giftPairTag" style="font-size:11px;color:#fbcfe8;font-weight:700"></span></div>
       <label class="gift-auto" title="填了停止时间的视频到点自动切下一条；未填停止时间时，直链 mp4 播完自动切；B站无停止时间无法判断结束"><input type="checkbox" id="giftAutoPlay" checked> 到点 / 播完自动连播</label>
       <button class="gift-player-switch" id="giftPlayerSwitch" type="button" aria-label="切换大礼包视频播放器" hidden>⇄ 换移动播放器</button>
+      <button class="gift-retime" id="giftRetime" type="button" aria-label="从当前画面重新计时" hidden>⟲ 重新计时</button>
       <button class="ci-x" data-close="giftModal" title="关闭">✕</button>
     </div>
     <div class="gift-main">
@@ -2510,7 +2528,25 @@ function renderGiftStage(url, opts) {
     auto: !!(opts.auto && giftAutoEnabled() && hasNext),
     onStop: giftAdvance,
     note: stop ? '已到达设定时间，已停止播放' : '视频已播放完毕',
-    replay: () => playGiftIndex(giftPlayIndex)
+    replay: opts.replay || (() => playGiftIndex(giftPlayIndex)),
+    full: opts.full || (() => playGiftFull(giftPlayIndex))
+  });
+}
+// 忽略起点/终点，从头播放当前大礼包视频；不挂任何到点计时器
+function playGiftFull(i) {
+  if (!currentGift) return;
+  const urls = currentGift.urls || [];
+  if (!urls.length) return;
+  i = Math.max(0, Math.min(Number(i) || 0, urls.length - 1));
+  giftPlayIndex = i;
+  const list = $('#giftList');
+  if (list) {
+    list.querySelectorAll('.gift-item').forEach((el, j) => el.classList.toggle('on', j === i));
+  }
+  renderGiftStage(urls[i], {
+    auto: false, hasNext: false, start: 0, stop: 0,
+    replay: () => playGiftFull(giftPlayIndex),
+    full: () => playGiftFull(giftPlayIndex)
   });
 }
 function playGiftIndex(i) {
@@ -6434,6 +6470,8 @@ function showVideoStopOverlay(container, opts) {
   if (!container) return;
   opts = opts || {};
   clearVideoStopTimer(container);
+  delete container.__cpRetime;
+  syncRetimeUi();
   if (opts.clear) container.innerHTML = '';
   const old = container.querySelector('.video-stop-overlay');
   if (old) old.remove();
@@ -6446,26 +6484,46 @@ function showVideoStopOverlay(container, opts) {
   const note = document.createElement('span');
   note.textContent = opts.note || '已到达设定的停止时间';
   card.appendChild(title); card.appendChild(note);
-  if (opts.replay) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'vs-replay';
-    btn.textContent = '↻ 重新播放';
-    btn.addEventListener('click', e => { e.stopPropagation(); ov.remove(); try { opts.replay(); } catch (err) {} });
-    card.appendChild(btn);
+  if (opts.replay || opts.full) {
+    const actions = document.createElement('div');
+    actions.className = 'vs-actions';
+    if (opts.replay) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vs-replay';
+      btn.textContent = '↻ 重新播放';
+      btn.addEventListener('click', e => { e.stopPropagation(); ov.remove(); try { opts.replay(); } catch (err) {} });
+      actions.appendChild(btn);
+    }
+    if (opts.full) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vs-full';
+      btn.textContent = '▶ 播放完整视频';
+      btn.title = '从 0 秒开始播放完整视频，不受起点/终点限制，可自由拖动进度';
+      btn.addEventListener('click', e => { e.stopPropagation(); ov.remove(); try { opts.full(); } catch (err) {} });
+      actions.appendChild(btn);
+    }
+    card.appendChild(actions);
   }
   ov.appendChild(card);
   container.appendChild(ov);
 }
 function finishVideoAtStop(container, emb, opts) {
   opts = opts || {};
-  if (opts.onStop) { opts.onStop(); return; }
+  if (opts.onStop) {
+    delete container.__cpRetime;
+    syncRetimeUi();
+    opts.onStop();
+    return;
+  }
   const clear = emb && emb.type === 'iframe';
   showVideoStopOverlay(container, {
     clear: clear,
     title: opts.title || '播放完毕',
     note: opts.note || '已到达设定时间，已停止播放',
-    replay: opts.replay
+    replay: opts.replay,
+    full: opts.full
   });
 }
 // 将停止规则挂到已创建好的播放器上；无停止时间时只保留直链的 ended 自动连播
@@ -6473,45 +6531,84 @@ function applyVideoStop(container, emb, seconds, opts) {
   if (!container || !emb) return;
   opts = opts || {};
   clearVideoStopTimer(container);
+  delete container.__cpRetime;
   const stop = normalizeVideoStop(seconds);
   const start = normalizeVideoStop(opts.start != null ? opts.start : emb.start);
+  const span = Math.max(1, stop > start ? stop - start : stop);
   if (emb.type === 'video') {
     const v = container.querySelector('video');
     if (!v) return;
     let done = false;
     let manual = false;
-    const cancelManual = () => { if (done) return; manual = true; clearVideoStopTimer(container); };
+    let dynamic = false;
+    let pendingRetime = false;
+    let seekArmed = false;
+    const cancelManual = () => { if (done) return; manual = true; pendingRetime = false; clearVideoStopTimer(container); };
+    // 拖动进度条：从当前画面重新计原设定的总时长，不再盯原始终点
+    const resetFromNow = () => {
+      if (done || !stop) return;
+      dynamic = true;
+      manual = false;
+      clearVideoStopTimer(container);
+      if (!v.paused) {
+        pendingRetime = false;
+        armVideoStop(container, span, () => finish(false));
+      } else {
+        pendingRetime = true;
+      }
+    };
     let manualArmed = false;
+    const markSeeking = () => {
+      if (done || !stop) return;
+      dynamic = true;
+      manual = false;
+      pendingRetime = true;
+      clearVideoStopTimer(container);
+    };
+    const armSeek = () => {
+      if (seekArmed) return;
+      seekArmed = true;
+      v.addEventListener('seeking', markSeeking);
+      v.addEventListener('seeked', resetFromNow);
+    };
     const armManual = () => {
       if (manualArmed) return;
       manualArmed = true;
       v.addEventListener('pause', () => { if (!done) cancelManual(); });
-      v.addEventListener('seeking', () => { if (!done) cancelManual(); });
       v.addEventListener('ratechange', () => { if (!done && Math.abs(v.playbackRate - 1) > .01) cancelManual(); });
+      armSeek();
     };
     const armManualSoon = () => setTimeout(armManual, 300);
     if (!v.paused && v.readyState >= 2) armManualSoon();
     else v.addEventListener('playing', armManualSoon, { once: true });
+    v.addEventListener('play', () => {
+      if (!done && pendingRetime && !manual) {
+        pendingRetime = false;
+        armVideoStop(container, span, () => finish(false));
+      }
+    });
     const finish = quiet => {
       if (done) return;
       done = true;
       try { v.pause(); } catch (e) {}
-      // 用户手动拖动/暂停后，计时已取消：自然播完就停在原视频末尾，不再拉回设定终点
-      if (!manual && stop && isFinite(v.duration) && v.duration > 0) {
+      // 只有正常到点才拉回原始终点；用户拖动进度条后动态计时，停在当前画面
+      if (!manual && !dynamic && stop && isFinite(v.duration) && v.duration > 0) {
         try { v.currentTime = Math.min(stop, Math.max(0, v.duration - 0.05)); } catch (e) {}
       }
       finishVideoAtStop(container, emb, {
         onStop: opts.onStop && opts.auto ? opts.onStop : null,
         note: opts.note,
-        replay: quiet ? null : (opts.replay || (() => { try { v.currentTime = 0; v.play(); } catch (e) {} }))
+        replay: quiet ? null : (opts.replay || (() => { try { v.currentTime = 0; v.play(); } catch (e) {} })),
+        full: opts.full
       });
     };
     if (stop) {
-      const onTime = () => { if (!manual && v.currentTime >= stop) finish(false); };
+      const onTime = () => { if (!manual && !dynamic && v.currentTime >= stop) finish(false); };
       v.addEventListener('timeupdate', onTime);
       v.addEventListener('ended', () => finish(false));
       // 视频本身比停止时间短：正常结束也走同一套“完毕/自动下一条”
       if (opts.onStop && opts.auto) v.addEventListener('ended', () => { if (!done) { done = true; opts.onStop(); } });
+      container.__cpRetime = resetFromNow;
     } else {
       if (opts.onStop && opts.auto) {
         v.addEventListener('ended', () => { if (!done) { done = true; opts.onStop(); } });
@@ -6519,15 +6616,15 @@ function applyVideoStop(container, emb, seconds, opts) {
         v.addEventListener('ended', () => finish(false));
       }
     }
+    syncRetimeUi();
     return;
   }
-  if (!stop) return;
+  if (!stop) { syncRetimeUi(); return; }
   const frame = container.querySelector('iframe');
   if (!frame) return;
   const touch = (navigator.maxTouchPoints || 0) > 0 || (matchMedia && matchMedia('(pointer:coarse)').matches);
   let started = false;
   let focusUsed = false;
-  const span = stop > start ? stop - start : stop;
   const startTimer = () => {
     if (started) return;
     const current = container.querySelector('iframe');
@@ -6539,7 +6636,8 @@ function applyVideoStop(container, emb, seconds, opts) {
       finishVideoAtStop(container, emb, {
         onStop: opts.onStop && opts.auto ? opts.onStop : null,
         note: opts.note,
-        replay: opts.replay
+        replay: opts.replay,
+        full: opts.full
       });
     });
   };
@@ -6559,6 +6657,14 @@ function applyVideoStop(container, emb, seconds, opts) {
   // 自动播放 / 桌面端：加载后开始计时；触屏若之后点击播放，上面的 focus 会重新校准起点。
   frame.addEventListener('load', () => setTimeout(startTimer, 500), { once: true });
   setTimeout(startTimer, 1800);
+  // B站 iframe 读不到 seek：拖动进度条后由用户点“重新计时”，按当前画面重新计同样时长
+  container.__cpRetime = () => {
+    if (!stop) return;
+    clearVideoStopTimer(container);
+    started = false;
+    startTimer();
+  };
+  syncRetimeUi();
 }
 
 // 停止单个播放节点：iframe 先发暂停指令再卸载；video 暂停并释放 src/解码器。
@@ -6579,7 +6685,33 @@ function stopVideoIn(container) {
   if (!container) return;
   // 停止画面时连同该容器的到点停止计时器一起清掉，避免弹窗关闭后计时器再触发
   try { clearVideoStopTimer(container); } catch (e) {}
+  try { delete container.__cpRetime; } catch (e) {}
   container.querySelectorAll('iframe,video').forEach(stopVideoNode);
+  syncRetimeUi();
+}
+function syncRetimeUi() {
+  const vw = $('#videoWrap');
+  const vb = $('#videoRetime');
+  if (vb) {
+    const visible = !!(vw && vw.__cpRetime && $('#videoView') && $('#videoView').classList.contains('show'));
+    vb.hidden = !visible;
+    vb.onclick = visible ? e => {
+      e.stopPropagation();
+      try { vw.__cpRetime(); toast('已从当前画面重新计时'); } catch (err) {}
+    } : null;
+    vb.title = visible ? '拖动进度条后点这里：从当前画面重新计时原设定时长' : '';
+  }
+  const gs = $('#giftStage');
+  const gb = $('#giftRetime');
+  if (gb) {
+    const visible = !!(gs && gs.__cpRetime && currentGift && $('#giftModal') && $('#giftModal').classList.contains('show'));
+    gb.hidden = !visible;
+    gb.onclick = visible ? e => {
+      e.stopPropagation();
+      try { gs.__cpRetime(); toast('已从当前画面重新计时'); } catch (err) {}
+    } : null;
+    gb.title = visible ? '拖动进度条后点这里：从当前画面重新计时原设定时长' : '';
+  }
 }
 // 全屏 / 大礼包 / 预览切换前统一断开后台播放，避免多个视频同时解码造成卡顿。
 // except 传入当前要重建的容器选择器，不重复处理它。
@@ -6655,9 +6787,11 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
   applyVideoStop(w, e, stopSeconds, {
     start: e.start,
     note: '已到达设定终点，已停止播放',
-    replay: () => openVideoView(emb, fallbackUrl, stopSeconds, e.start)
+    replay: () => openVideoView(emb, fallbackUrl, stopSeconds, e.start),
+    full: () => openVideoView(emb, fallbackUrl, 0, 0)
   });
   v.classList.add('show');
+  syncRetimeUi();
   updateVideoSwitch(emb, fallbackUrl, stopSeconds, e.start);
 }
 function closeVideoView() {
@@ -6718,7 +6852,8 @@ function embedVideo(emb, stopSeconds, startSeconds) {
   applyVideoStop(box, e, stopSeconds, {
     start: e.start,
     note: '已到达设定终点，已停止播放',
-    replay: () => embedVideo(emb, stopSeconds, e.start)
+    replay: () => embedVideo(emb, stopSeconds, e.start),
+    full: () => openVideoView(emb, emb.url, 0, 0)
   });
 }
 
