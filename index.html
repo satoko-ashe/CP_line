@@ -6524,18 +6524,16 @@ function applyVideoStop(container, emb, seconds, opts) {
   if (!stop) return;
   const frame = container.querySelector('iframe');
   if (!frame) return;
+  const touch = (navigator.maxTouchPoints || 0) > 0 || (matchMedia && matchMedia('(pointer:coarse)').matches);
   let started = false;
-  let manual = false;
-  // B 站 iframe 无法读内部暂停/拖动；用户点进播放器（focus）视为手动接管，取消自动截停，让原视频继续
-  frame.addEventListener('focus', () => { manual = true; clearVideoStopTimer(container); });
+  let focusUsed = false;
   const span = stop > start ? stop - start : stop;
   const startTimer = () => {
-    if (started || manual) return;
+    if (started) return;
     const current = container.querySelector('iframe');
     if (!current || current !== frame) return;
     started = true;
     armVideoStop(container, span, () => {
-      if (manual) return;
       const f = container.querySelector('iframe');
       if (f) pauseBiliFrame(f);
       finishVideoAtStop(container, emb, {
@@ -6545,7 +6543,20 @@ function applyVideoStop(container, emb, seconds, opts) {
       });
     });
   };
-  // B站播放器加载后开始计时；若 load 事件异常，1.5 秒后兜底开始
+  // 触屏上“点击播放”本身就会触发 iframe focus。第一次 focus 视为真正的播放起点：
+  // 重新起算计时，而不是像旧版那样取消自动截停；否则平板点一下播放就会一路播到片尾推荐。
+  if (touch) {
+    frame.addEventListener('focus', () => {
+      if (focusUsed) return;
+      focusUsed = true;
+      const current = container.querySelector('iframe');
+      if (!current || current !== frame) return;
+      clearVideoStopTimer(container);
+      started = false;
+      setTimeout(startTimer, 300);
+    });
+  }
+  // 自动播放 / 桌面端：加载后开始计时；触屏若之后点击播放，上面的 focus 会重新校准起点。
   frame.addEventListener('load', () => setTimeout(startTimer, 500), { once: true });
   setTimeout(startTimer, 1800);
 }
