@@ -157,7 +157,7 @@ body.hide-capture #btnShot,body.hide-capture #btnRec{display:none !important}
 }
 /* 项目选择面板右上角也放一个投稿箱图标 */
 #projPicker .modal{position:relative}
-#projPicker .modal h2{padding-right:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#projPicker .modal h2{padding-right:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #projPicker .ps-inbox{right:14px}
 /* 小窗口：项目行不显示保存时间；当前项目文件名单起一行，避免压住右上角按钮 */
 body.compact-ui .ps-item .ps-meta{display:none}
@@ -166,7 +166,7 @@ body.compact-ui .ps-item .ps-meta{display:none}
   padding-right:0;white-space:normal;overflow:visible;flex-wrap:wrap;row-gap:2px;
 }
 #projSwitch .proj-switch-modal h2 #psCurFolder{
-  flex:0 1 auto;min-width:0;max-width:calc(100% - 92px);font-size:12px;color:#7dd3fc;
+  flex:0 1 auto;min-width:0;max-width:calc(100% - 168px);font-size:12px;color:#7dd3fc;
   font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 #projSwitch .proj-switch-modal h2 #psCurName{
@@ -442,6 +442,10 @@ main{
 .card.grade-graded-red{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef4444,0 0 18px -6px #ef4444,0 12px 28px -18px #000}
 .card.grade-picking{border-color:#38bdf8!important;box-shadow:0 0 0 2px #38bdf8,0 0 18px -6px #38bdf8,0 12px 28px -18px #000}
 .card.grade-wrong{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef4444,0 0 18px -6px #ef4444,0 12px 28px -18px #000}
+/* 统一框口径：谁选的用谁的颜色 —— 阅卷人=黄、玩家=玩家色、系统标准答案=红 */
+.card.grade-frame-yellow{border-color:#fde047!important;box-shadow:0 0 0 2px #fde047,0 0 18px -6px #facc15,0 12px 28px -18px #000}
+.card.grade-frame-player{border-color:var(--grade-pc,#22c55e)!important;box-shadow:0 0 0 2px var(--grade-pc,#22c55e),0 0 18px -6px var(--grade-pc,#22c55e),0 12px 28px -18px #000}
+.card.grade-frame-answer{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef4444,0 0 18px -6px #ef4444,0 12px 28px -18px #000}
 .grade-x{
   position:absolute;top:5px;left:30px;z-index:7;width:20px;height:20px;padding:0;border-radius:50%;
   border:1.5px solid #f87171;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:800;
@@ -628,6 +632,16 @@ main{
   border:1px solid #334155!important;border-radius:7px!important;padding:3px 5px!important;font-size:11.5px!important}
 .ci-video .ci-stop::placeholder{color:#64748b}
 .ci-play{width:30px;height:30px;border-radius:50%;background:#182234;border:1px solid #334155;color:#94a3b8;font-size:12px;flex:none}
+/* 本地视频缓存按钮：📥 未缓存 / 📦 已缓存 */
+.vlocal-btn{flex:none;width:30px;height:30px;border-radius:50%;background:#16233a;border:1px solid #334155;color:#93c5fd;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.vlocal-btn:hover{border-color:#60a5fa;color:#bfdbfe}
+.vlocal-btn.on{border-color:#22c55e;color:#86efac;background:#0e2418;box-shadow:0 0 10px -4px #22c55e}
+.vlocal-menu{position:fixed;z-index:4000;min-width:190px;max-width:min(280px,92vw);padding:6px;border-radius:12px;border:1px solid #3b4b63;background:linear-gradient(180deg,#18253a,#0f1a2b);box-shadow:0 18px 40px -12px #000;display:flex;flex-direction:column;gap:2px}
+.vlocal-menu[hidden]{display:none}
+.vlocal-menu button{display:flex;align-items:center;gap:7px;width:100%;padding:8px 9px;border:none;border-radius:8px;background:transparent;color:#dbe4f0;font-size:12.5px;text-align:left;cursor:pointer}
+.vlocal-menu button:hover{background:#1e293b}
+.vlocal-menu button.del{color:#fda4af}
+.vlocal-menu .vm-hint{padding:4px 9px 2px;font-size:10.5px;color:#64748b;line-height:1.4}
 .ci-play.has{background:#0e7490;border-color:#22d3ee;color:#fff;box-shadow:0 0 12px #06b6d466}
 .ci-video-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px}
 .ci-time-group{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;color:#7dd3fc;font-weight:800;white-space:nowrap}
@@ -817,6 +831,9 @@ main{
 .match-mini.grade-wrong{border-color:#ef4444;box-shadow:0 0 0 2px #ef4444,0 0 14px -6px #ef4444}
 .match-mini.grade-graded-yellow{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
 .match-mini.grade-graded-red{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455}
+.match-mini.grade-frame-yellow{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.match-mini.grade-frame-player{border-color:var(--grade-pc,#22c55e);box-shadow:0 0 0 2px color-mix(in srgb,var(--grade-pc,#22c55e) 45%,transparent)}
+.match-mini.grade-frame-answer{border-color:#ef4444;box-shadow:0 0 0 2px #ef444455}
 .match-mini.ref::after,.match-mini.cand::after{position:absolute;top:-1px;right:-1px;padding:1px 4px;
   border-radius:0 9px 0 8px;font-size:9px;font-weight:800;line-height:1.35;pointer-events:none}
 .match-mini.ref::after{content:'参照';background:#7f1d3f;color:#fbcfe8}
@@ -1252,6 +1269,14 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-auto input{accent-color:#f472b6;width:14px;height:14px}
 .gift-auto input:disabled{opacity:.35;cursor:not-allowed}
 .gift-auto:has(input:disabled){opacity:.55;cursor:default}
+/* 大礼包标题：宽屏一行“标题 · NO.x × NO.y”，小屏拆成两行（标题 / CP 组合） */
+.gift-modal .ci-brand{flex-wrap:wrap;row-gap:2px}
+.gift-modal .ci-brand #giftPairTag::before{content:'· '}
+@media (max-width:760px){
+  .gift-modal .ci-brand{display:block;flex:1 1 100%;line-height:1.35;padding-right:26px}
+  .gift-modal .ci-brand #giftPairTag{display:block;margin-top:3px}
+  .gift-modal .ci-brand #giftPairTag::before{content:''}
+}
 /* 大礼包视频播放器切换（仅平板 B 站显示） */
 .gift-player-switch{
   flex:none;display:inline-flex;align-items:center;justify-content:center;
@@ -1387,6 +1412,36 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   body.compact-ui .top-tools .tbtn.layout{min-width:30px;height:30px;padding:0 6px}
   body.compact-ui .top-tools .tbtn.midbar-toggle{width:30px;height:30px;min-width:30px;padding:0}
 }
+
+/* ==== 下载客户端 / 网页版 入口（在投稿箱左边） ==== */
+.ps-dl{position:absolute;top:12px;width:32px;height:32px;border-radius:8px;border:0;background:transparent;
+  color:#a5b4fc;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;
+  transition:.15s;z-index:1;padding:0;cursor:pointer}
+.ps-dl:hover{color:#c4b5fd;text-shadow:0 0 12px #8b5cf6}
+.ps-dl[hidden]{display:none}
+#projSwitch .ps-dl-web{right:132px}
+#projSwitch .ps-dl-client{right:92px}
+#projPicker .ps-dl-web{right:94px}
+#projPicker .ps-dl-client{right:54px}
+.dl-help-mask{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,10,20,.62);backdrop-filter:blur(3px);padding:18px}
+.dl-help-box{width:min(380px,92vw);padding:18px 18px 14px;border-radius:16px;
+  background:linear-gradient(160deg,#1b2740,#141d2e);border:1px solid #2b3b55;color:#e6eefc;
+  box-shadow:0 24px 60px #0008}
+.dl-help-box h3{margin:0 0 8px;font-size:15px}
+.dl-help-box p{margin:0 0 10px;font-size:13px;line-height:1.65;color:#cbd5e1}
+.dl-help-box .dl-pwd-line{font-size:13px;color:#cbd5e1;margin:0 0 12px}
+.dl-help-box .dl-pwd{font-size:16px;color:#fde68a;font-weight:800;letter-spacing:1px}
+.dl-help-box .dl-tip{font-size:11.5px;color:#7f8fa9;line-height:1.6;margin:0 0 12px}
+.dl-help-box .dl-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dl-help-box .dl-btns button{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:10px;cursor:pointer;
+  border:1px solid #38496a;background:rgba(255,255,255,.06);color:#e6eefc}
+.dl-help-box .dl-btns .dl-main{border:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#1b1226;font-weight:800}
+
+/* 本机路径提示：只记 local:// 时提醒无法跨设备播放 */
+.vp-warn{display:none;margin:3px 0 0;padding:4px 8px;border-radius:8px;font-size:11px;line-height:1.5;
+  color:#fca5a5;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.26)}
+.vp-warn.on{display:block}
 </style>
 </head>
 <body>
@@ -1823,6 +1878,8 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   </div>
 </div>
 
+<input type="file" id="videoFilePick" accept="video/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<div id="vlocalMenu" class="vlocal-menu" hidden></div>
 <div id="toast"></div>
 <!-- 手机/平板竖屏提示 -->
 <div id="rotateHint">
@@ -2186,12 +2243,15 @@ function clearMatchSlotsBlank() {
 }
 function syncMatchSlotsToStore() {
   if (state.mode !== 'match') return false;
+  // 用户一旦手动点过卡，就不再自动把“最近一组”塞回展示框，避免把选择/清空顶回去
+  if (matchUserPicked) return false;
   const old = [matchSlotA, matchSlotB, matchSlotA_photoIdx, matchSlotB_photoIdx, matchSlotA_mode, matchSlotB_mode];
   const changed = () => old.some((v, i) => {
     const now = [matchSlotA, matchSlotB, matchSlotA_photoIdx, matchSlotB_photoIdx, matchSlotA_mode, matchSlotB_mode][i];
     return v !== now;
   });
-  if (state.role === 'author' && (state.locked || answersHidden())) {
+  // 答案隐藏时不给看；已加密只读但配对本身可以按组浏览（不可改）
+  if (answersHidden()) {
     matchSlotA = null; matchSlotB = null; return changed();
   }
   const store = pairStore();
@@ -2234,6 +2294,7 @@ function openGiftSetup(a, b) {
   const clr = $('#giftClear');
   if (clr) clr.style.display = existing.length ? '' : 'none';
   $('#giftSetup').classList.add('show');
+  if (typeof refreshLocalVideoButtons === 'function') refreshLocalVideoButtons();
   setTimeout(() => { const el = $('#giftUrl1'); if (el) el.focus(); }, 80);
 }
 function closeGiftSetup() {
@@ -2280,8 +2341,8 @@ function giftForSelection() {
   // 展示区为空 / 答案隐藏时不显示，避免把批改模式的选卡状态带进出题模式。
   if (state.role === 'author') {
     if (!state.named) return null;
+    // 答案隐藏（带锁未公开）时连组合都不露，礼包自然也不显示
     if (answersHidden()) return null;
-    if (!matchUserPicked) return null;
     if (a === null || b === null) return null;
     const ansPairs = (state.answers && state.answers.pairs) || [];
     if (!ansPairs.some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a))) return null;
@@ -2289,6 +2350,8 @@ function giftForSelection() {
     const starts = giftStartsFor(a, b);
     const stops = giftStopsFor(a, b);
     const editable = !state.locked && !answersHidden();
+    // 只读（加密未解锁）：没有配过大礼包就什么都不显示，灰色“去设置”只留给可编辑状态
+    if (!editable && !urls.length) return null;
     return { key: getPairKey(a, b), a, b, urls, starts, stops, editable };
   }
   // 批改模式：只要展示的这一对是玩家/阅卷人真正连上的正确 CP，就显示大礼包
@@ -2567,7 +2630,7 @@ function openGiftModal(gift) {
   // 打开大礼包前先停掉个人信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
   stopBackgroundVideoFrames('#giftStage');
   currentGift = gift;
-  $('#giftPairTag').textContent = '· ' + giftPairTitle(gift.a, gift.b);
+  $('#giftPairTag').textContent = giftPairTitle(gift.a, gift.b);
   const list = $('#giftList');
   list.innerHTML = '';
   gift.urls.forEach((url, i) => {
@@ -2918,6 +2981,575 @@ async function loadFromDB(key) {
     });
   } catch (err) { return null; }
 }
+/* =========================================================
+   本地视频缓存：把下载好的视频存进浏览器，同一链接以后直接播本地文件
+   —— 解决 B 站 iframe 跨域、平板卡顿、无法拖进度条的问题。
+   缓存只存在这台设备的浏览器里，不写进项目文件（项目里仍是原链接）。
+   ========================================================= */
+const LOCAL_VIDEOS = new Map();          // key -> { url, name, size, blob, objectUrl }
+const LOCAL_VIDEO_PREFIX = 'vid:';
+const LOCAL_VIDEO_MAX_MB = 300;
+function videoCacheKey(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  const bv = raw.match(/(BV[0-9A-Za-z]{10})/);
+  if (bv) return 'bv:' + bv[1];
+  const yt = raw.match(/youtu(?:\.be\/|be\.com\/watch\?v=)([\w-]{11})/);
+  if (yt) return 'yt:' + yt[1];
+  const ifm = raw.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
+  if (ifm) return 'url:' + ifm[1];
+  // local://文件名 = 只用本机文件（项目里只记这个标记，换机器需要重新选文件）
+  return 'url:' + raw;
+}
+function fmtVideoSize(n) {
+  n = Number(n) || 0;
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+  if (n >= 1024) return Math.round(n / 1024) + ' KB';
+  return n + ' B';
+}
+async function loadLocalVideos() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const keys = await new Promise(res => {
+      const r = store.getAllKeys();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => res([]);
+    });
+    const list = keys.filter(k => String(k).indexOf(LOCAL_VIDEO_PREFIX) === 0);
+    for (const k of list) {
+      const rec = await loadFromDB(k);
+      if (!rec || !rec.blob) continue;
+      const key = rec.key || videoCacheKey(rec.url);
+      if (!key) continue;
+      LOCAL_VIDEOS.set(key, {
+        url: rec.url || '', name: rec.name || '',
+        size: rec.size || (rec.blob.size || 0),
+        blob: rec.blob, objectUrl: URL.createObjectURL(rec.blob)
+      });
+    }
+  } catch (err) { console.warn('本地视频缓存读取失败', err); }
+}
+function cachedVideoFor(url) {
+  const k = videoCacheKey(url);
+  return k ? (LOCAL_VIDEOS.get(k) || null) : null;
+}
+async function saveLocalVideo(url, file) {
+  const key = videoCacheKey(url);
+  if (!key || !file) return null;
+  const rec = { key, url: String(url).trim(), name: file.name || '', size: file.size || 0,
+    type: file.type || '', at: new Date().toISOString(), blob: file };
+  const db = await openDB();
+  await new Promise((res, rej) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(rec, LOCAL_VIDEO_PREFIX + key);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+  const old = LOCAL_VIDEOS.get(key);
+  if (old && old.objectUrl) { try { URL.revokeObjectURL(old.objectUrl); } catch (e) {} }
+  const item = { url: rec.url, name: rec.name, size: rec.size, blob: file, objectUrl: URL.createObjectURL(file) };
+  LOCAL_VIDEOS.set(key, item);
+  return item;
+}
+async function removeLocalVideo(url) {
+  const key = videoCacheKey(url);
+  if (!key) return;
+  const old = LOCAL_VIDEOS.get(key);
+  if (old && old.objectUrl) { try { URL.revokeObjectURL(old.objectUrl); } catch (e) {} }
+  LOCAL_VIDEOS.delete(key);
+  if (old && old.source === 'dir') return;      // 文件夹里的真实文件不动，只是不再关联
+  await delFromDB(LOCAL_VIDEO_PREFIX + key);
+}
+
+/* =========================================================
+   桌面浏览器：关联一个本地视频文件夹（真文件，不复制）
+   —— 下载站把视频存到「下载」文件夹后，这里按文件名里的 BV 号识别，
+   播放时读磁盘上的那个文件，浏览器里不再存副本。
+   仅桌面 Chrome/Edge 支持；手机浏览器没有这个 API，仍走上面的小缓存。
+   ========================================================= */
+const FS_DIR_KEY = 'fsdir';
+let videoDirHandle = null;
+let videoDirName = '';
+let videoDirNeedsPermit = false;
+function canPickVideoDir() { return typeof window.showDirectoryPicker === 'function'; }
+function keyFromFileName(name) {
+  const bv = String(name || '').match(/(BV[0-9A-Za-z]{10})/);
+  return bv ? 'bv:' + bv[1] : '';
+}
+async function loadVideoDirHandle() {
+  if (!canPickVideoDir()) return null;
+  try {
+    const rec = await loadFromDB(FS_DIR_KEY);
+    if (!rec || !rec.handle) return null;
+    videoDirHandle = rec.handle;
+    videoDirName = rec.name || rec.handle.name || '';
+    let perm = 'prompt';
+    try { perm = await videoDirHandle.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
+    videoDirNeedsPermit = perm !== 'granted';
+    if (perm === 'granted') await scanVideoDir(false);
+    return videoDirHandle;
+  } catch (err) { console.warn('本地视频文件夹读取失败', err); return null; }
+}
+async function scanVideoDir(interactive) {
+  if (!videoDirHandle) return 0;
+  let perm = 'prompt';
+  try { perm = await videoDirHandle.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
+  if (perm !== 'granted' && interactive) {
+    try { perm = await videoDirHandle.requestPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
+  }
+  if (perm !== 'granted') { videoDirNeedsPermit = true; if (interactive) toast('需要授权才能读取这个文件夹'); return 0; }
+  videoDirNeedsPermit = false;
+  let added = 0, freed = 0;
+  try {
+    for await (const handle of videoDirHandle.values()) {
+      if (!handle || handle.kind !== 'file') continue;
+      const name = handle.name || '';
+      if (!/\.(mp4|webm|ogv|mov|m4v|mkv)$/i.test(name)) continue;
+      const key = keyFromFileName(name);
+      if (!key) continue;
+      try {
+        const f = await handle.getFile();
+        if (!f || !f.size) continue;
+        const prev = LOCAL_VIDEOS.get(key);
+        if (prev && prev.objectUrl) { try { URL.revokeObjectURL(prev.objectUrl); } catch (e) {} }
+        // 之前选文件时在浏览器里存过同一部片子：删掉副本，省一份空间
+        const rec = await loadFromDB(LOCAL_VIDEO_PREFIX + key);
+        if (rec && rec.blob) { freed += rec.blob.size || 0; await delFromDB(LOCAL_VIDEO_PREFIX + key); }
+        const objectUrl = URL.createObjectURL(f);
+        LOCAL_VIDEOS.set(key, {
+          url: '', name, size: f.size, source: 'dir',
+          fileHandle: handle, objectUrl, playUrl: objectUrl
+        });
+        added++;
+      } catch (e) { /* 单个文件读取失败跳过 */ }
+    }
+  } catch (err) { console.warn('扫描文件夹失败', err); }
+  refreshLocalVideoButtons();
+  if (added && interactive) {
+    toast('已关联「' + videoDirName + '」：识别到 ' + added + ' 个视频，直接读磁盘文件' +
+      (freed ? '，并清掉浏览器里重复缓存 ' + fmtVideoSize(freed) : ''));
+  }
+  return added;
+}
+// 一次性清掉浏览器里的视频缓存（只删副本，磁盘上的文件不动）
+async function clearBrowserVideoCache() {
+  const keys = [];
+  LOCAL_VIDEOS.forEach((v, k) => { if (v && v.source !== 'dir') keys.push(k); });
+  let freed = 0;
+  for (const k of keys) {
+    const v = LOCAL_VIDEOS.get(k);
+    if (v) {
+      freed += v.size || 0;
+      if (v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
+    }
+    LOCAL_VIDEOS.delete(k);
+    await delFromDB(LOCAL_VIDEO_PREFIX + k);
+  }
+  refreshLocalVideoButtons();
+  toast(keys.length
+    ? '已清掉浏览器里的 ' + keys.length + ' 个视频缓存（' + fmtVideoSize(freed) + '），磁盘文件没动'
+    : '浏览器里没有视频缓存');
+}
+
+/* ========== 下载入口：网页版 / 客户端（蓝奏云文件夹） ========== */
+const APP_VERSION = '0.1.0';
+const CLIENT_DL_URL = 'https://wwbpm.lanzoue.com/b00l3bjh4h';
+const CLIENT_DL_PWD = '2026';
+const WEB_DL_URL = 'https://satoko-ashe.github.io/CP_line/';
+const IS_DESKTOP_SHELL = !!(window.__TAURI_INTERNALS__ || window.__TAURI__);
+function openExternalUrl(u) {
+  const url = String(u || '').trim();
+  if (!url) return null;
+  if (window.__TAURI__ && window.__TAURI__.opener && window.__TAURI__.opener.openUrl) {
+    window.__TAURI__.opener.openUrl(url).catch(() => toast('打开链接失败'));
+    return null;
+  }
+  try { return window.open(url, '_blank', 'noopener'); } catch (e) { return null; }
+}
+function showDownloadHelp(copied) {
+  const old = document.getElementById('dlHelp');
+  if (old) old.remove();
+  const mask = document.createElement('div');
+  mask.id = 'dlHelp';
+  mask.className = 'dl-help-mask';
+  mask.innerHTML = '<div class="dl-help-box">' +
+    '<h3>💻 下载客户端</h3>' +
+    '<p>蓝奏云文件夹里有 Windows 客户端（exe），以后可能有安卓安装包（apk）；想装旧版本也可以在这里自己挑。</p>' +
+    '<p class="dl-pwd-line">提取密码：<span class="dl-pwd">' + CLIENT_DL_PWD + '</span>' +
+      '<span class="dl-pwd-note">' + (copied ? '（已自动复制，直接粘贴）' : '（正在复制…）') + '</span></p>' +
+    '<p class="dl-tip">点「复制密码并前往下载页」会自动复制密码再打开蓝奏云；网页版不用装，直接就能玩。当前版本 ' + APP_VERSION + '</p>' +
+    '<div class="dl-btns">' +
+      '<button type="button" class="dl-main" id="dlGo">复制密码并前往下载页</button>' +
+      '<button type="button" id="dlCopy">只复制密码</button>' +
+      '<button type="button" id="dlClose">关闭</button>' +
+    '</div></div>';
+  document.body.appendChild(mask);
+  mask.addEventListener('click', e => { if (e.target === mask) mask.remove(); });
+  const go = mask.querySelector('#dlGo');
+  if (go) go.addEventListener('click', () => {
+    copyText(CLIENT_DL_PWD).then(ok => {
+      if (!ok) toast('密码 ' + CLIENT_DL_PWD + ' 复制失败，请手动输入');
+      openExternalUrl(CLIENT_DL_URL);
+      mask.remove();
+    });
+  });
+  const cp = mask.querySelector('#dlCopy');
+  if (cp) cp.addEventListener('click', () => {
+    copyText(CLIENT_DL_PWD).then(ok => {
+      const n = mask.querySelector('.dl-pwd-note');
+      if (n) n.textContent = ok ? '（已自动复制，直接粘贴）' : '（复制失败，请手动输入）';
+      toast(ok ? '密码已复制：' + CLIENT_DL_PWD : '复制失败，请手动输入 ' + CLIENT_DL_PWD);
+    });
+  });
+  const cl = mask.querySelector('#dlClose');
+  if (cl) cl.addEventListener('click', () => mask.remove());
+  return mask;
+}
+// 点图标：先弹窗（不跳转），同时自动复制密码；用户在弹窗里点按钮才去下载页
+function openClientDownload() {
+  const mask = showDownloadHelp(false);
+  copyText(CLIENT_DL_PWD).then(ok => {
+    if (!mask || !mask.isConnected) return;
+    const n = mask.querySelector('.dl-pwd-note');
+    if (n) n.textContent = ok ? '（已自动复制，直接粘贴）' : '（自动复制失败，点下面按钮复制）';
+    if (ok) toast('密码 ' + CLIENT_DL_PWD + ' 已复制');
+  });
+}
+function setupDownloadEntries() {
+  [['psInbox', 'projSwitch'], ['pickerInbox', 'projPicker']].forEach(([inboxId, host]) => {
+    const inbox = document.getElementById(inboxId);
+    if (!inbox || !inbox.parentNode) return;
+    const parent = inbox.parentNode;
+    if (parent.querySelector('.ps-dl-client')) return;
+    const mk = (cls, label, title, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ps-dl ' + cls;
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+      return b;
+    };
+    const client = mk('ps-dl-client', '💻', '💻 下载客户端（蓝奏云，含 exe / 以后可能有 apk）', openClientDownload);
+    const web = mk('ps-dl-web', '🌐', '🌐 打开网页版（不用安装，在线玩）', () => {
+      const w = openExternalUrl(WEB_DL_URL);
+      if (!w) toast('已在新标签页打开网页版');
+    });
+    web.hidden = !IS_DESKTOP_SHELL;   // 网页版自己不显示“去网页版”
+    parent.insertBefore(client, inbox);
+    parent.insertBefore(web, client);
+  });
+}
+
+async function linkVideoDir() {
+  if (!canPickVideoDir()) {
+    toast('这个浏览器不支持选择文件夹（手机请用「选择本机视频」）');
+    return;
+  }
+  let h = null;
+  try {
+    h = await window.showDirectoryPicker({ id: 'cp-videos', mode: 'read', startIn: 'downloads' });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('选择文件夹失败：' + ((e && e.message) ? e.message : e));
+    return;
+  }
+  videoDirHandle = h;
+  videoDirName = h.name || '';
+  await saveToDB(FS_DIR_KEY, { handle: h, name: videoDirName, at: new Date().toISOString() });
+  const n = await scanVideoDir(true);
+  if (!n) toast('已关联「' + videoDirName + '」，但没找到视频：文件名里要含 BV 号（如 bv_BV1xxxx.mp4）');
+}
+async function unlinkVideoDir() {
+  const nm = videoDirName;
+  videoDirHandle = null;
+  videoDirName = '';
+  videoDirNeedsPermit = false;
+  await delFromDB(FS_DIR_KEY);
+  const keys = [];
+  LOCAL_VIDEOS.forEach((v, k) => { if (v && v.source === 'dir') keys.push(k); });
+  keys.forEach(k => {
+    const v = LOCAL_VIDEOS.get(k);
+    if (v && v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
+    LOCAL_VIDEOS.delete(k);
+  });
+  refreshLocalVideoButtons();
+  toast(nm ? '已解除与「' + nm + '」的关联（磁盘上的视频没动）' : '已解除文件夹关联');
+}
+let pendingLocalVideoUrl = null;
+let pendingLocalVideoSetter = null;
+const BILI_DOWNLOAD_SITE = 'https://snapany.com/zh/download-bilibili-video';
+// B 站下载站只能「复制链接 → 手动粘贴」：网页无法跨域操作别人的站点，
+// 但复制 + 打开 + 选文件这条链路已经只剩两次点击。
+function fallbackCopyText(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyText(text));
+    }
+  } catch (e) {}
+  return Promise.resolve(fallbackCopyText(text));
+}
+function biliWatchUrl(url) {
+  const raw = String(url || '').trim();
+  const bv = raw.match(/(BV[0-9A-Za-z]{10})/);
+  if (bv) return 'https://www.bilibili.com/video/' + bv[1] + '/';
+  return raw;
+}
+function goDownloadBili(getUrl) {
+  const url = biliWatchUrl(getUrl());
+  if (!url || !/bilibili\.com\/video|BV[0-9A-Za-z]{10}/i.test(url)) {
+    toast('这个链接不是 B 站视频：直接点「📥 选择本机视频」即可');
+    return;
+  }
+  copyText(url);
+  // 该站支持 ?url= 预填：打开就把链接填好，只剩「点一下下载」
+  const target = BILI_DOWNLOAD_SITE + '?url=' + encodeURIComponent(url);
+  window.open(target, '_blank', 'noopener');
+  toast('下载页已带好链接：点「下载」保存视频，回来点 📥 选这个文件即可');
+}
+let vlocalMenuCtx = null;
+function closeVlocalMenu() {
+  const m = document.getElementById('vlocalMenu');
+  if (m) m.hidden = true;
+  vlocalMenuCtx = null;
+}
+function openVlocalMenu(anchor, getUrl, setUrl) {
+  const m = document.getElementById('vlocalMenu');
+  if (!m || !anchor) return;
+  const url = String(getUrl() || '').trim();
+  const hit = url ? cachedVideoFor(url) : null;
+  const isBili = /BV[0-9A-Za-z]{10}|bilibili\.com/i.test(url);
+  vlocalMenuCtx = { getUrl, setUrl };
+  m.innerHTML = '';
+  const hint = document.createElement('div');
+  hint.className = 'vm-hint';
+  hint.textContent = url
+    ? (hit
+        ? (hit.source === 'dir'
+            ? '已关联磁盘文件「' + hit.name + '」（' + fmtVideoSize(hit.size) + '）'
+            : '这条链接已缓存本地视频（' + fmtVideoSize(hit.size) + '）')
+        : '还没缓存：去下载页点一下下载，回来选本机文件（或关联下载文件夹）')
+    : '还没有在线链接：也可以只用本机视频（换机器要重选）';
+  m.appendChild(hint);
+  const add = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.addEventListener('click', e => { e.stopPropagation(); closeVlocalMenu(); fn(); });
+    m.appendChild(b);
+  };
+  if (isBili) add('⬇ 去 B 站下载页（已自动带好链接）', '', () => goDownloadBili(getUrl));
+  add(url ? '📥 选择本机视频（缓存到这条链接）' : '📥 选择本机视频（只用本机）', '', () => pickLocalVideo(getUrl, setUrl));
+  if (hit) add('🗑 删除本地缓存', 'del', () => {
+    removeLocalVideo(url).then(() => {
+      refreshLocalVideoButtons();
+      toast(hit.source === 'dir' ? '已取消这条链接对本机文件的关联（磁盘文件没动）' : '已删除本地缓存，这条链接改回在线播放');
+    });
+  });
+  const idbCount = Array.from(LOCAL_VIDEOS.values()).filter(v => v && v.source !== 'dir').length;
+  if (idbCount) {
+    let total = 0;
+    LOCAL_VIDEOS.forEach(v => { if (v && v.source !== 'dir') total += v.size || 0; });
+    add('🧹 清空浏览器视频缓存（' + fmtVideoSize(total) + '）', 'del', () => { clearBrowserVideoCache(); });
+  }
+  if (canPickVideoDir()) {
+    if (videoDirHandle) {
+      add('📂 已关联「' + (videoDirName || '视频文件夹') + '」· 重新扫描', '', () => {
+        scanVideoDir(true).then(n => { if (!n) toast('这个文件夹里没找到带 BV 号的视频'); });
+      });
+      add('🔗 解除文件夹关联', 'del', () => { unlinkVideoDir(); });
+    } else {
+      add('📂 关联视频文件夹（直接读文件，不复制）', '', () => { linkVideoDir(); });
+    }
+  }
+  m.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  const mw = m.offsetWidth || 200;
+  const mh = m.offsetHeight || 100;
+  let left = Math.min(r.left, window.innerWidth - mw - 8);
+  let top = r.bottom + 6;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  m.style.left = Math.max(8, left) + 'px';
+  m.style.top = Math.max(8, top) + 'px';
+}
+
+// 只记了本机文件（local:// 标记）时，编辑面板里常驻一条提醒：换机器/发给别人看不到视频
+function syncLocalPathWarn() {
+  const isLocal = id => {
+    const el = document.getElementById(id);
+    return !!(el && /^local:\/\//i.test(String(el.value || '').trim()));
+  };
+  const ensure = (anchor, after) => {
+    if (!anchor || !anchor.parentNode) return null;
+    let w = anchor.__vpWarn;
+    if (!w) {
+      w = document.createElement('div');
+      w.className = 'vp-warn';
+      anchor.parentNode.insertBefore(w, after ? after : anchor.nextSibling);
+      anchor.__vpWarn = w;
+    }
+    return w;
+  };
+  // 个人视频：紧跟在视频那一行的后面
+  const ciRow = document.querySelector('.ci-foot .ci-video');
+  const w1 = ensure(ciRow, null);
+  if (w1) {
+    w1.textContent = '⚠️ 只记了本机文件：项目文件里只有这个文件名，换设备或发给别人将无法播放；想通用请同时留一个在线链接';
+    w1.classList.toggle('on', isLocal('info_videoUrl'));
+  }
+  // 大礼包：合并成一条，放在第三行下面，不挤乱三行排列
+  const g3 = document.getElementById('giftUrl3');
+  const g3row = g3 && g3.closest ? g3.closest('.gift-url-row') : null;
+  if (g3row) {
+    const w2 = ensure(g3row, null);
+    if (w2) {
+      const hit = [1, 2, 3].filter(i => isLocal('giftUrl' + i));
+      w2.textContent = '⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备或发给别人将无法播放；想通用请同时留在线链接';
+      w2.classList.toggle('on', hit.length > 0);
+    }
+  }
+}
+
+function refreshLocalVideoButtons() {
+  const paint = (btn, inputId) => {
+    if (!btn) return;
+    const el = document.getElementById(inputId);
+    const url = el ? String(el.value || '').trim() : '';
+    const hit = url ? cachedVideoFor(url) : null;
+    btn.classList.toggle('on', !!hit);
+    btn.textContent = hit ? '📦' : '📥';
+    btn.title = hit
+      ? ('已缓存本地视频（' + fmtVideoSize(hit.size) + '）：点一下可换文件或删除缓存')
+      : '本地视频：可去 B 站下载页下载 / 选本机文件；也可只记本机视频';
+  };
+  paint(document.getElementById('btnCiCache'), 'info_videoUrl');
+  try { syncLocalPathWarn(); } catch (e) {}
+  [1, 2, 3].forEach(i => paint(document.getElementById('giftCache' + i), 'giftUrl' + i));
+}
+function pickLocalVideo(getUrl, setUrl) {
+  pendingLocalVideoUrl = String(getUrl() || '').trim();
+  pendingLocalVideoSetter = setUrl || null;
+  const picker = document.getElementById('videoFilePick');
+  if (!picker) return;
+  picker.value = '';
+  picker.click();
+}
+function setupLocalVideoUI() {
+  const bind = (btn, inputId, getUrl, setUrl) => {
+    if (!btn) return;
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      openVlocalMenu(btn, getUrl, setUrl);
+    });
+  };
+  // 个人信息：视频输入框右侧
+  const row = document.querySelector('.ci-foot .ci-video');
+  const playBtn = document.getElementById('btnCiVideo');
+  const getCi = () => (document.getElementById('info_videoUrl') || {}).value || '';
+  const setCi = v => {
+    const el = document.getElementById('info_videoUrl');
+    if (!el) return;
+    el.value = v;
+    el.dispatchEvent(new Event('input'));
+  };
+  if (row && playBtn && !document.getElementById('btnCiCache')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'btnCiCache';
+    b.className = 'vlocal-btn';
+    b.textContent = '📥';
+    row.insertBefore(b, playBtn);
+    bind(b, 'info_videoUrl', getCi, setCi);
+  }
+  // 大礼包三行
+  [1, 2, 3].forEach(i => {
+    const inp = document.getElementById('giftUrl' + i);
+    if (!inp || document.getElementById('giftCache' + i)) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'giftCache' + i;
+    b.className = 'vlocal-btn';
+    b.textContent = '📥';
+    inp.parentNode.insertBefore(b, inp.nextSibling);
+    bind(b, 'giftUrl' + i,
+      () => (document.getElementById('giftUrl' + i) || {}).value || '',
+      v => {
+        const el = document.getElementById('giftUrl' + i);
+        if (!el) return;
+        el.value = v;
+        el.dispatchEvent(new Event('input'));
+      });
+  });
+  // 输入框变动时刷新按钮状态
+  ['info_videoUrl', 'giftUrl1', 'giftUrl2', 'giftUrl3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.vlocalBound) return;
+    el.dataset.vlocalBound = '1';
+    el.addEventListener('input', refreshLocalVideoButtons);
+    el.addEventListener('change', refreshLocalVideoButtons);
+  });
+  const picker = document.getElementById('videoFilePick');
+  if (picker && !picker.dataset.bound) {
+    picker.dataset.bound = '1';
+    picker.addEventListener('change', async () => {
+      const f = picker.files && picker.files[0];
+      let url = pendingLocalVideoUrl;
+      const setter = pendingLocalVideoSetter;
+      pendingLocalVideoUrl = null;
+      pendingLocalVideoSetter = null;
+      picker.value = '';
+      if (!f) return;
+      if (f.size > LOCAL_VIDEO_MAX_MB * 1024 * 1024) {
+        toast('这个文件 ' + fmtVideoSize(f.size) + ' 太大了，单个视频请控制在 ' + LOCAL_VIDEO_MAX_MB + 'MB 以内');
+        return;
+      }
+      // 没填在线链接：只记本机文件，字段里写一个 local:// 标记（换机器要重新选一次）
+      if (!url) {
+        url = 'local://' + (f.name || 'video');
+        if (setter) setter(url);
+      }
+      try {
+        await saveLocalVideo(url, f);
+      } catch (err) {
+        toast('缓存失败：浏览器空间不足或不允许保存，可换个更小的文件试试');
+        return;
+      }
+      refreshLocalVideoButtons();
+      toast(/^local:\/\//i.test(url)
+        ? '已存为本地视频（仅本机可播）：想换机器也能看，再补一个在线链接并选一次文件'
+        : '已缓存本地视频（' + fmtVideoSize(f.size) + '）：以后这条链接直接播本地文件，可拖动进度条');
+    });
+  }
+  document.addEventListener('click', e => {
+    const m = document.getElementById('vlocalMenu');
+    if (!m || m.hidden) return;
+    if (!e.target.closest('#vlocalMenu')) closeVlocalMenu();
+  });
+  window.addEventListener('resize', closeVlocalMenu);
+  refreshLocalVideoButtons();
+}
+
 function triggerAutoSaveQuiet() {
   suppressViewDirty = true;
   triggerAutoSave();
@@ -3790,6 +4422,8 @@ function playerOriginalPairs() {
     const key = getPairKey(pr[0], pr[1]);
     if (seen.has(key)) return;
     seen.add(key);
+    // pairs 里永远按「参照对象在前、预想 CP 在后」存，分组时保留这个顺序，
+    // 这样阅卷人看到的参照对象就是玩家当初点的那张，不会被改成小卡号。
     rows.push({ a: pr[0], b: pr[1], order: Math.min(pr[0], pr[1]), key });
   });
   rows.sort((x, y) => x.order - y.order || x.a - y.a || x.b - y.b);
@@ -3841,6 +4475,68 @@ function applyGradePersistentBorders(el, id, sets) {
   el.classList.toggle('grade-graded-yellow', sets.yellow.has(Number(id)));
   el.classList.toggle('grade-graded-red', sets.red.has(Number(id)) && !sets.yellow.has(Number(id)));
 }
+// 批改框统一口径：谁选的用谁的颜色
+//   阅卷人选的 / 已批改的组 → 黄框
+//   玩家选错的那个对象       → 玩家自己的颜色框
+//   系统标准答案（关阅卷人时的更正 CP）→ 红框
+function gradePlayerColor() {
+  const p = currentPlayer();
+  return (p && p.color) || (PALETTE && PALETTE[0]) || '#22c55e';
+}
+function gradeFrameMap() {
+  const map = new Map();
+  if (state.role !== 'grade') return map;
+  const isMatch = state.mode === 'match';
+  const selA = isMatch ? matchSlotA : gradeSelA;
+  const selB = isMatch ? matchSlotB : gradeSelB;
+  const put = (id, kind) => {
+    if (id === null || id === undefined) return;
+    const k = Number(id);
+    if (!Number.isFinite(k) || map.has(k)) return; // 先放的优先：黄 > 玩家色 > 红
+    map.set(k, kind);
+  };
+  if (examinerOn) {
+    if (!isMatch && selA !== null) {
+      // 全局视角选中一张参照卡时只画这一组的框，避免框和线对不上
+      if (examinerIsGraded(currentPlayer(), selA)) {
+        const saved = gradeCorrectedPartnerOf(selA);
+        if (saved !== null) { put(selA, 'yellow'); put(saved, 'yellow'); }
+      }
+      const wrong = gradeWrongForPair(selA, selB);
+      if (wrong !== null) put(wrong, 'player');
+    } else {
+      const sets = gradeDisplaySets();
+      sets.yellow.forEach(id => put(id, 'yellow'));
+      sets.red.forEach(id => put(id, 'player'));
+    }
+    if (selA !== null) {
+      put(selA, 'yellow');
+      if (selB !== null && isCorrectPair(selA, selB)) put(selB, 'yellow');
+    }
+    if (gradeWrongId !== null) put(gradeWrongId, 'player');
+  } else {
+    if (selA === null) return map;
+    if (selB !== null && isCorrectPair(selA, selB)) {
+      put(selA, 'player');
+      put(selB, 'player');
+      return map;
+    }
+    // 玩家答错：标准答案那对（参照卡 + 它的正确对象）红框，玩家错选的那个对象用玩家颜色
+    const ans = pairPartnerOf(state.answers.pairs || [], selA);
+    if (ans !== null) { put(selA, 'answer'); put(ans, 'answer'); }
+    if (selB !== null) put(selB, 'player');
+  }
+  return map;
+}
+function applyGradeFrames(el, id, map) {
+  if (!el) return;
+  el.classList.remove('grade-frame-yellow', 'grade-frame-player', 'grade-frame-answer');
+  if (!map) return;
+  const kind = map.get(Number(id));
+  if (!kind) return;
+  el.style.setProperty('--grade-pc', gradePlayerColor());
+  el.classList.add('grade-frame-' + kind);
+}
 function openGradeGroup(idx) {
   if (state.role !== 'grade') return false;
   const p = currentPlayer();
@@ -3853,11 +4549,11 @@ function openGradeGroup(idx) {
   gradeGroupIndex = ((Number(idx) || 0) % len + len) % len;
   gradeFreePick = false;
   const g = groups[gradeGroupIndex];
-  // 按卡片顺序打开玩家原 CP；A 用组内较小卡号，方便“第一组→下一组”顺序稳定。
-  // 若该参照对象已有阅卷修正，则显示修正后的正确 CP，同时保留玩家原错选为红框。
-  const a = Math.min(g.a, g.b);
+  // 参照对象固定用玩家当初点的那张卡；「第一组→下一组」的顺序仍按组内较小卡号排。
+  // 若该参照对象已有阅卷修正，则显示修正后的正确 CP，同时保留玩家原错选框。
+  const a = g.a;
   const b = examinerOn ? gradeEffectivePartnerOf(a) : gradePlayerPartnerOf(a);
-  const shownB = b === null ? Math.max(g.a, g.b) : b;
+  const shownB = b === null ? g.b : b;
   gradeWrongId = gradeWrongForPair(a, shownB);
   gradePairLocked = shownB !== null && isCorrectPair(a, shownB);
   const store = examinerOn ? ensureExaminer(p) : p;
@@ -3876,27 +4572,43 @@ function openGradeGlobalGroup(idx) {
   gradeGroupIndex = ((Number(idx) || 0) % len + len) % len;
   gradeFreePick = false;
   const g = groups[gradeGroupIndex];
-  const a = Math.min(g.a, g.b);
+  const a = g.a;
   const b = examinerOn ? gradeEffectivePartnerOf(a) : gradePlayerPartnerOf(a);
-  const shownB = b === null ? Math.max(g.a, g.b) : b;
+  const shownB = b === null ? g.b : b;
   gradeSelA = a;
   gradeSelB = shownB;
   gradeWrongId = gradeWrongForPair(a, shownB);
   gradePairLocked = (shownB !== null && isCorrectPair(a, shownB));
   return true;
 }
-// 按「参照卡」定位到它所在的那一组（切换阅卷人时用，保证看到的是同一张卡的答案）
+// 按「参照卡」定位（切换阅卷人时用）：参照对象必须固定成用户点过的那张卡，
+// 不能按组内较小卡号重排，否则开关阅卷人后参照卡会从 12 号跳到 1 号，对比就串了。
 function openGradeGroupByRef(refId) {
+  if (state.role !== 'grade') return false;
+  const p = currentPlayer();
   const groups = playerOriginalPairs();
   const i = groups.findIndex(g => g.a === refId || g.b === refId);
-  if (i < 0) return false;
-  return openGradeGroup(i);
+  gradeGroupIndex = i >= 0 ? i : gradeGroupIndex;
+  gradeFreePick = false;
+  const partner = gradeEffectivePartnerOf(refId);
+  gradeWrongId = gradeWrongForPair(refId, partner);
+  gradePairLocked = partner !== null && isCorrectPair(refId, partner);
+  const store = examinerOn ? ensureExaminer(p) : p;
+  setGradeMatchSlots(refId, partner, store);
+  return true;
 }
 function openGradeGlobalGroupByRef(refId) {
+  if (state.role !== 'grade') return false;
   const groups = playerOriginalPairs();
   const i = groups.findIndex(g => g.a === refId || g.b === refId);
-  if (i < 0) return false;
-  return openGradeGlobalGroup(i);
+  gradeGroupIndex = i >= 0 ? i : gradeGroupIndex;
+  gradeFreePick = false;
+  const partner = gradeEffectivePartnerOf(refId);
+  gradeSelA = refId;
+  gradeSelB = partner;
+  gradeWrongId = gradeWrongForPair(refId, partner);
+  gradePairLocked = partner !== null && isCorrectPair(refId, partner);
+  return true;
 }
 // 批改数据一变就让两个视角的 DOM 缓存失效，避免切视角时先看到旧画面（点延迟）
 function invalidateGradeViewCache() {
@@ -3928,8 +4640,8 @@ function nextGradeGroup() {
     triggerAutoSaveQuiet();
     const g = groups[gradeGroupIndex];
     toast(gradeWrongId !== null
-      ? '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：参照第 ' + (gradeSelA + 1) + ' 号，玩家原 CP 第 ' + (gradeWrongId + 1) + ' 号标红框'
-      : '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：这对已经正确，双黄框，无需批改');
+      ? '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：参照第 ' + (gradeSelA + 1) + ' 号，玩家原 CP 第 ' + (gradeWrongId + 1) + ' 号用玩家色框'
+      : '第 ' + (gradeGroupIndex + 1) + '/' + groups.length + ' 组：这对已经正确（黄框），点「✅ 批改」确认即可');
     return;
   }
   if (state.mode !== 'match') { toast('「下一组」在全局 / 匹配视角使用'); return; }
@@ -3951,10 +4663,7 @@ function freePickGrade() {
   if (state.role !== 'grade') return;
   if (!examinerOn) { toast('请先开启「✓ 阅卷人」再自由点选'); return; }
   if (state.mode !== 'global' && state.mode !== 'match') return;
-  // 匹配视角已凑成正确 CP 时，先把当前这组存入阅卷副本，再清空展示。
-  if (state.mode === 'match' && matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB)) {
-    commitExaminerSelection(matchSlotA, matchSlotB);
-  }
+  // 只有点过「✅ 批改」的组才写入数据；自由点选只是清空展示，重新挑参照
   gradeFreePick = true;
   gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
   matchSlotA = null; matchSlotB = null;
@@ -3966,7 +4675,7 @@ function freePickGrade() {
   viewDirty.global = true; viewDirty.match = true;
   renderAll();
   triggerAutoSave(true);
-  toast('已保存并清空展示：点任意卡片自由选择参照对象和 CP');
+  toast('已清空展示：点任意卡片自由选择参照对象和 CP（记得点「✅ 批改」保存）');
 }
 
 function gradePlayerPartnerOf(id) {
@@ -4026,7 +4735,20 @@ function handleGradeGlobalCardClick(cardId) {
   if (state.role !== 'grade' || state.mode !== 'global' || !examinerOn) return;
   const p = currentPlayer();
   if (!p) return;
-  // 再点一次当前参照卡 = 取消选中/清空展示，等同「自由点选」，方便直接换下一张参照
+  // 选中/切换参照：只改展示，不写任何批改数据（数据只在点「✅ 批改」时落库）
+  const selectRef = id => {
+    gradeFreePick = false;
+    gradeSelA = id;
+    gradeSelB = gradeEffectivePartnerOf(id);
+    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
+    gradePairLocked = gradeSelB !== null && isCorrectPair(gradeSelA, gradeSelB);
+    const groups = playerOriginalPairs();
+    const gi = groups.findIndex(g => g.a === gradeSelA || g.b === gradeSelA);
+    if (gi >= 0) gradeGroupIndex = gi;
+    invalidateGradeViewCache();
+    renderAll();
+  };
+  // 再点一次当前参照卡 = 取消选中
   if (gradeSelA === cardId) {
     gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
     gradeFreePick = false;
@@ -4035,67 +4757,48 @@ function handleGradeGlobalCardClick(cardId) {
     toast('已取消参照：画布恢复全局显示，可重新点选卡片');
     return;
   }
-  gradeFreePick = false;
-  gradePairLocked = false;
-  if (gradeSelA === null) {
-    gradeSelA = cardId;
-    gradeSelB = gradeEffectivePartnerOf(cardId);
-    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
-    if (gradeSelB !== null && isCorrectPair(gradeSelA, gradeSelB)) gradePairLocked = true;
-    renderAll();
-    toast('已选中第 ' + (gradeSelA + 1) + ' 号' + (gradeSelB !== null ? ' × 第 ' + (gradeSelB + 1) + ' 号（黄框=正确 CP，红框=玩家原错选）' : '；再点正确对象'));
+  // 这一组已「已批改」：点其它卡 = 直接换参照，不用先取消选中
+  if (gradeSelA === null || examinerIsGraded(p, gradeSelA)) {
+    const hadRef = gradeSelA;
+    selectRef(cardId);
+    const doneNew = examinerIsGraded(p, cardId);
+    toast('已切换参照：第 ' + (cardId + 1) + ' 号' +
+      (gradeSelB !== null ? ' × 第 ' + (gradeSelB + 1) + ' 号' : '（玩家未作答）') +
+      (doneNew ? '（这组已批改，再点「✅ 已批改」可取消）'
+        : (hadRef !== null ? '；改完点「✅ 批改」记入数据' : '；点正确对象后点「✅ 批改」确认')));
     return;
   }
-  if (cardId === gradeSelA) {
-    if (gradeSelB === null) gradeSelB = gradeEffectivePartnerOf(cardId);
+  // 正在批改（还没点「✅ 批改」）：点它的正确对象 = 预选，不写数据
+  if (cardId !== gradeSelB && isCorrectPair(gradeSelA, cardId)) {
+    gradeSelB = cardId;
     gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
-    if (gradeSelB !== null && isCorrectPair(gradeSelA, gradeSelB)) gradePairLocked = true;
+    gradePairLocked = true;
+    invalidateGradeViewCache();
     renderAll();
+    toast('已选好正确对象：点底部「✅ 批改」确认，才会记入批改数据');
     return;
   }
   if (cardId === gradeSelB) return;
-  const a = gradeSelA, b = cardId;
-  if (!isCorrectPair(a, b)) {
-    gradeSelB = b;
-    gradeWrongId = gradeWrongForPair(a, b);
-    renderAll();
-    triggerAutoSaveQuiet();
-    toast('第 ' + (a + 1) + ' 号 × 第 ' + (b + 1) + ' 号不是正确 CP：点黄色框上的 ✕ 换正确对象');
-    return;
-  }
-  gradeSelB = b;
-  if (commitGradeGlobalPair(a, b)) {
-    gradePairLocked = true;
-    gradeWrongId = gradeWrongForPair(a, b);
-    renderAll();
-    triggerAutoSave(true);
-    toast('已锁定第 ' + (a + 1) + ' 号 × 第 ' + (b + 1) + ' 号（阅卷黄色线，数据已同步匹配视角）');
-  }
+  // 点其它卡 = 把这张卡当成新的参照对象
+  selectRef(cardId);
+  toast('已改为参照第 ' + (cardId + 1) + ' 号' +
+    (gradeSelB !== null ? ' × 第 ' + (gradeSelB + 1) + ' 号' : '；再点它的正确对象'));
 }
 function handleGradeGlobalX(cardId) {
-  if (state.role !== 'grade' || state.mode !== 'global') return;
-  const p = currentPlayer();
-  const e = ensureExaminer(p);
-  if (!e) return;
-  gradePairLocked = false;
-  if (cardId === gradeSelB && gradeSelA !== null) {
-    // 叉掉错误对象：从阅卷副本移除这组，保留参照卡，接着点正确对象即可自动锁。
-    const beforePairs = (e.pairs || []).length;
-    removeExaminerPairsFor(e, gradeSelA);
-    if ((e.pairs || []).length !== beforePairs) markExaminerEdited(p, true, gradeSelA);
+  if (state.role !== 'grade' || state.mode !== 'global' || !examinerOn) return;
+  // ✕ 只清展示槽：不写数据，避免“点一下就把批改写进去”
+  if (gradeSelA !== null && cardId === gradeSelB) {
     gradeSelB = null;
-    gradeWrongId = gradeWrongForPair(gradeSelA, gradeSelB);
-    matchSlotA = gradeSelA;
-    matchSlotB = null;
+    gradeWrongId = null;
+    gradePairLocked = false;
     invalidateGradeViewCache();
-    viewDirty.global = true; viewDirty.match = true;
     renderAll();
-    triggerAutoSave();
-    toast('已移除错误对象；再点正确对象自动锁定');
+    toast('已清掉这个对象：点正确对象后再点「✅ 批改」确认');
     return;
   }
-  if (cardId === gradeSelA && gradeSelB === null) {
-    gradeSelA = null; gradeWrongId = null;
+  if (cardId === gradeSelA) {
+    gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false;
+    invalidateGradeViewCache();
     renderAll();
     toast('已取消选中');
   }
@@ -4122,8 +4825,30 @@ function finishGradeEditing() {
   const e = ensureExaminer(p);
   if (!e) return;
   const refId = gradeCurrentRefId();
-  if (refId !== null && examinerIsGraded(p, refId)) {
-    toast('这一组已批改并保存；如需继续修改，直接点卡片改，按钮会自动回到「批改」');
+  if (refId === null) {
+    toast('请先点参照卡（和它的正确 CP），再点「✅ 批改」');
+    return;
+  }
+  // 「已批改」再点一次 = 取消这一组的批改，恢复玩家原答案；保留选中便于重新批改
+  if (examinerIsGraded(p, refId)) {
+    unmarkExaminerGraded(p, refId);
+    removeExaminerPairsFor(e, refId);
+    e.done = Object.keys(examinerGradedRefs(e)).length > 0;
+    const playerPartner = gradePlayerPartnerOf(refId);
+    if (state.mode === 'match') {
+      setGradeMatchSlots(refId, playerPartner, pairStore());
+      gradeWrongId = gradeWrongForPair(refId, matchSlotB);
+    } else {
+      gradeSelB = playerPartner;
+      gradeWrongId = gradeWrongForPair(refId, gradeSelB);
+    }
+    gradePairLocked = false;
+    gradeFreePick = false;
+    invalidateGradeViewCache();
+    viewDirty.global = true; viewDirty.match = true;
+    renderAll();
+    triggerAutoSave(true);
+    toast('已取消这一组的批改：恢复玩家原答案，可重新选正确对象再点「✅ 批改」');
     return;
   }
   let changed = false;
@@ -4485,9 +5210,9 @@ function makeCard(card, opts) {
 
   const p = state.role === 'grade' ? gradeDataPlayer() : currentPlayer();
   // 玩家模式：点击卡片空白选中的参照对象，用当前玩家颜色描边
-  if (state.role === 'player' && !opts.slot && state.mode === 'global' && globalPairingRef === card.id) {
+  if ((state.role === 'player' || state.role === 'author') && !opts.slot && state.mode === 'global' && globalPairingRef === card.id) {
     el.classList.add('player-pick');
-    el.style.setProperty('--pick-color', (p && p.color) || PALETTE[0]);
+    el.style.setProperty('--pick-color', state.role === 'author' ? '#fbbf24' : ((p && p.color) || PALETTE[0]));
   }
   const studentP = state.role === 'grade' ? currentPlayer() : null;
   const hideAns = answersHidden();
@@ -4592,31 +5317,23 @@ function makeCard(card, opts) {
   }
   el.appendChild(info);
 
-  // 批改黄/红框：正确 CP = 双黄框；玩家连错的那个对象 = 红框。
-  // 全局视角与匹配视角的展示槽共用这一套口径；✕ 只在全局视角生成，匹配槽用自身的 ×。
+  // 批改框：谁选的用谁的颜色（阅卷人黄 / 玩家本色 / 标准答案红），见 gradeFrameMap()
   if (state.role === 'grade' && (state.mode === 'global' || state.mode === 'match')) {
     const isMatch = state.mode === 'match';
-    const selA = isMatch ? matchSlotA === card.id : gradeSelA === card.id;
-    const selB = isMatch ? matchSlotB === card.id : gradeSelB === card.id;
-    const isWrong = gradeWrongId === card.id;
-    // 只有当前选中的这一组画框：已批改组=黄框，还没批改=蓝色编辑框，玩家错选对象=红框
-    const curRef = isMatch ? matchSlotA : gradeSelA;
-    // 阅卷人模式：选中即为黄框（未批改也是黄框，等待批改），不再先显示蓝色编辑框
-    const gradedCur = examinerOn && curRef !== null;
-    if (isWrong) el.classList.add('grade-wrong');
-    if (selA || (selB && !isWrong)) {
-      el.classList.add(gradedCur ? 'grade-selected' : 'grade-picking');
-      if (selA) el.classList.add('grade-ref');
-      else if (selB) el.classList.add('grade-partner');
-    }
+    const refId = isMatch ? matchSlotA : gradeSelA;
+    const pid = isMatch ? matchSlotB : gradeSelB;
+    applyGradeFrames(el, card.id, gradeFrameMap());
     if (state.mode === 'global' && !opts.slot) {
-      const showX = examinerOn && !gradePairLocked && ((selB && gradeSelB !== gradeSelA) || (gradeSelB === null && selA && gradeWrongId === null));
+      const pairOk = refId !== null && pid !== null && isCorrectPair(refId, pid);
+      const isRefCard = refId === card.id;
+      const isPartnerCard = pid !== null && pid === card.id && !isRefCard;
+      const showX = examinerOn && !pairOk && (isRefCard || isPartnerCard);
       if (showX) {
         const gx = document.createElement('button');
         gx.type = 'button';
         gx.className = 'grade-x';
         gx.textContent = '✕';
-        gx.title = selB ? '叉掉这个错误对象，换正确对象' : '取消选中';
+        gx.title = isPartnerCard ? '叉掉这个错误对象，换正确对象' : '取消选中';
         gx.addEventListener('click', e => {
           e.stopPropagation();
           handleGradeGlobalX(card.id);
@@ -4633,11 +5350,12 @@ function makeCard(card, opts) {
     }
   }
 
-  // 玩家模式全局视角：点卡片空白也能选参照 / 自动连线；再次点已连 CP 的卡空白则解绑
-  if (state.role === 'player' && state.mode === 'global' && !opts.slot) {
+  // 玩家模式全局视角：点卡片空白只做「选中参照 / 自动连线」；
+  // 已连的卡再点空白不会解绑（解绑只走右上角锁链，防止空白区太大误触）
+  if ((state.role === 'player' || state.role === 'author') && state.mode === 'global' && !opts.slot) {
     el.addEventListener('click', e => {
       if (e.target.closest('button,.attr-row,.photo-box,.photo-nav,.photo-tools,a,input,select,textarea')) return;
-      toggleGlobalPair(card.id, { keepRefAfterUnpair: true });
+      toggleGlobalPair(card.id, { noUnpair: true });
     });
   }
 
@@ -4908,6 +5626,54 @@ function renderGlobal() {
 }
 
 // 全局视角只更新 CP 状态，不重建卡片和图片
+
+// 点空白处 / 再点同一张卡 = 取消选中（全局、匹配两大视角，三种模式统一）
+function deselectCards(kind) {
+  let act = false;
+  if (kind === 'global') {
+    if (globalPairingRef !== null) { globalPairingRef = null; act = true; }
+    if (state.role === 'grade' && (gradeSelA !== null || gradeSelB !== null)) {
+      gradeSelA = null; gradeSelB = null; gradeWrongId = null; gradePairLocked = false; gradeFreePick = false;
+      act = true;
+    }
+  } else if (state.role === 'grade') {
+    if (matchSlotA !== null || matchSlotB !== null) {
+      setGradeMatchSlots(null, null, pairStore());
+      gradeWrongId = null; gradePairLocked = false; gradeFreePick = false;
+      invalidateGradeViewCache();
+      act = true;
+    }
+  } else if (matchSlotA !== null || matchSlotB !== null) {
+    matchUserPicked = true;
+    lockTip = null;
+    matchSlotA = null; matchSlotB = null;
+    matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+    matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+    act = true;
+  }
+  if (!act) return false;
+  if (kind === 'global') {
+    if (state.role === 'grade') { invalidateGradeViewCache(); renderAll(); }
+    else refreshGlobalPairUI();
+  } else {
+    refreshMatchSelection();
+  }
+  return true;
+}
+function setupBlankDeselect() {
+  const bind = (sel, kind) => {
+    const el = document.querySelector(sel);
+    if (!el || el.dataset.blankBound) return;
+    el.dataset.blankBound = '1';
+    el.addEventListener('click', e => {
+      if (e.target.closest('.card,.match-mini,.slot-wrapper,button,input,select,textarea,a,label,.lock-action-bar,.cp-gift-wrap,.grade-chip,.lock-hint,.annot-layer,#annotBar,.vlocal-menu,.ps-list,.m-head,.match-guide')) return;
+      if (deselectCards(kind)) toast('已取消选中', 1200);
+    });
+  };
+  bind('#globalView', 'global');
+  bind('#matchView', 'match');
+}
+
 function refreshGlobalPairUI() {
   const cards = state.cards;
   const p = currentPlayer();
@@ -4915,9 +5681,9 @@ function refreshGlobalPairUI() {
     const id = Number(el.dataset.id);
     const card = cards.find(c => c.id === id);
     if (!card) return;
-    const picked = state.role === 'player' && globalPairingRef === id;
+    const picked = (state.role === 'player' || state.role === 'author') && globalPairingRef === id;
     el.classList.toggle('player-pick', picked);
-    if (picked) el.style.setProperty('--pick-color', (p && p.color) || PALETTE[0]);
+    if (picked) el.style.setProperty('--pick-color', state.role === 'author' ? '#fbbf24' : ((p && p.color) || PALETTE[0]));
     else el.style.removeProperty('--pick-color');
     const oldBtn = el.querySelector('.lock-btn');
     if (oldBtn) oldBtn.replaceWith(makeLockBtn(card));
@@ -5351,11 +6117,28 @@ function toggleGlobalPair(cardId, opts) {
   const existIdx = pairs.findIndex(pr => pr[0] === cardId || pr[1] === cardId);
 
   if (existIdx >= 0) {
+    // 点卡片空白只负责「选中当参照」，不再顺手解绑：解绑统一走右上角的锁链按钮，
+    // 避免空白区太大、手一抖就把连好的 CP 拆了。
+    if (opts.noUnpair) {
+      // 再点同一张已连的卡 = 取消选中（不解除配对，解绑仍走锁链）
+      if (globalPairingRef === cardId) {
+        globalPairingRef = null;
+        refreshGlobalPairUI();
+        toast('已取消选中', 1200);
+        return;
+      }
+      const pr0 = pairs[existIdx];
+      const other = pr0[0] === cardId ? pr0[1] : pr0[0];
+      globalPairingRef = cardId;
+      refreshGlobalPairUI();
+      toast('已选中第 ' + (cardId + 1) + ' 号（现连第 ' + (other + 1) + ' 号）：再点另一张卡即可改连；解绑请点右上角锁链');
+      return;
+    }
     const pr = pairs[existIdx];
     pairs.splice(existIdx, 1);
     delete store.offsets[getPairKey(pr[0], pr[1])];
       if (store.photos) delete store.photos[getPairKey(pr[0], pr[1])];
-    // 点卡片空白解绑后，把这张卡留作新的参照对象；下一次点其它卡即可直接重连
+    // 锁链按钮解绑后，把这张卡留作新的参照对象（其它调用不受影响）
     globalPairingRef = opts.keepRefAfterUnpair ? cardId : null;
     refreshGlobalPairUI();
     triggerAutoSave();
@@ -6155,6 +6938,13 @@ function openOriginalGallery(card, startIdx) {
 function videoEmbed(url) {
   if (!url) return null;
   const raw = String(url).trim();
+  // 这条链接已经缓存过本地文件：优先用本地文件播（原生 video，可拖动、计时准、不卡）
+  const local = (typeof cachedVideoFor === 'function') ? cachedVideoFor(raw) : null;
+  if (local && local.objectUrl) {
+    return { type: 'video', url: local.objectUrl, watchUrl: raw, local: true, localName: local.name || '' };
+  }
+  // 只记了本机文件、但这台设备没有缓存：不要当外链去打开
+  if (/^local:\/\//i.test(raw)) return null;
   const ifm = raw.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
   if (ifm) {
     let u = ifm[1];
@@ -6280,6 +7070,12 @@ function embedAtStart(emb, start) {
     u = setQueryParam(u, 't', s);
     // 系统省流 / 2G 网络时自动降一档清晰度，先保证不卡；普通 WiFi 仍保留高清
     if (biliWantLowQuality()) u = setQueryParam(u, 'high_quality', '0');
+    // 平板/手机：关掉弹幕，少一层高频绘制和弹幕接口请求，能明显减轻卡顿
+    try {
+      if ((navigator.maxTouchPoints || 0) > 0 || (matchMedia && matchMedia('(pointer:coarse)').matches)) {
+        u = setQueryParam(u, 'danmaku', '0');
+      }
+    } catch (e) {}
     if (preferBiliMobilePlayer()) u = biliMobilePlayerUrl(u);
   } else if (s > 0 && /youtube\.com\/embed\//i.test(u)) {
     u = setQueryParam(u, 'start', s);
@@ -6470,7 +7266,6 @@ function showVideoStopOverlay(container, opts) {
   if (!container) return;
   opts = opts || {};
   clearVideoStopTimer(container);
-  delete container.__cpRetime;
   syncRetimeUi();
   if (opts.clear) container.innerHTML = '';
   const old = container.querySelector('.video-stop-overlay');
@@ -6518,6 +7313,8 @@ function finishVideoAtStop(container, emb, opts) {
     return;
   }
   const clear = emb && emb.type === 'iframe';
+  // iframe 到点后连播放器一起卸了，没有“重新计时”的意义；直链保留（可继续从当前画面计时）
+  if (clear) { try { delete container.__cpRetime; } catch (e) {} }
   showVideoStopOverlay(container, {
     clear: clear,
     title: opts.title || '播放完毕',
@@ -6543,33 +7340,49 @@ function applyVideoStop(container, emb, seconds, opts) {
     let dynamic = false;
     let pendingRetime = false;
     let seekArmed = false;
+    let timerGen = 0;
+    let selfSeek = false;      // 程序自己拉回终点造成的 seek，不要当成用户拖动
+    // 任何一次“重新计时/重新播放”都要把上一轮的“播放完毕”遮罩拆掉，
+    // 否则旧遮罩会盖在新画面上（看起来像弹窗把播放器挡住了）。
+    const clearOverlay = () => {
+      const list = container.querySelectorAll('.video-stop-overlay');
+      for (let i = 0; i < list.length; i++) list[i].remove();
+    };
     const cancelManual = () => { if (done) return; manual = true; pendingRetime = false; clearVideoStopTimer(container); };
-    // 拖动进度条：从当前画面重新计原设定的总时长，不再盯原始终点
-    const resetFromNow = () => {
-      if (done || !stop) return;
+    const startSpanTimer = () => {
+      const myGen = ++timerGen;
+      clearVideoStopTimer(container);
+      armVideoStop(container, span, () => { if (myGen !== timerGen) return; finish(false); });
+    };
+    // 拖动进度条 / 点“重新计时”：从当前画面重新计满原设定的总时长
+    const resetFromNow = forcePlay => {
+      if (!stop) return;
       dynamic = true;
       manual = false;
+      done = false;              // 结束过也要允许重新计时
+      pendingRetime = false;
+      clearOverlay();
       clearVideoStopTimer(container);
-      if (!v.paused) {
-        pendingRetime = false;
-        armVideoStop(container, span, () => finish(false));
-      } else {
-        pendingRetime = true;
-      }
+      const playing = !v.paused;
+      if (playing) { startSpanTimer(); return; }
+      pendingRetime = true;
+      if (forcePlay) { try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     };
     let manualArmed = false;
     const markSeeking = () => {
-      if (done || !stop) return;
+      if (!stop || selfSeek) return;
       dynamic = true;
       manual = false;
+      done = false;              // 结束后再拖动，同样允许重新计时
       pendingRetime = true;
+      clearOverlay();
       clearVideoStopTimer(container);
     };
     const armSeek = () => {
       if (seekArmed) return;
       seekArmed = true;
       v.addEventListener('seeking', markSeeking);
-      v.addEventListener('seeked', resetFromNow);
+      v.addEventListener('seeked', () => { if (!selfSeek) resetFromNow(false); });
     };
     const armManual = () => {
       if (manualArmed) return;
@@ -6582,18 +7395,29 @@ function applyVideoStop(container, emb, seconds, opts) {
     if (!v.paused && v.readyState >= 2) armManualSoon();
     else v.addEventListener('playing', armManualSoon, { once: true });
     v.addEventListener('play', () => {
-      if (!done && pendingRetime && !manual) {
+      // 已经到点结束：只可能是别处又调了 play()（例如挂起的 playPromise 刚 resolve），
+      // 立刻按停，别让视频在“播放完毕”遮罩后面继续跑。
+      if (done) { try { v.pause(); } catch (e) {} return; }
+      if (pendingRetime && !manual) {
         pendingRetime = false;
-        armVideoStop(container, span, () => finish(false));
+        startSpanTimer();
       }
     });
     const finish = quiet => {
       if (done) return;
       done = true;
+      pendingRetime = false;
+      timerGen++;
+      clearVideoStopTimer(container);
       try { v.pause(); } catch (e) {}
+      // pause() 可能被一个还没结束的 play() 抢回去：稍后再兜一次
+      setTimeout(() => { try { if (done && !v.paused) v.pause(); } catch (e) {} }, 150);
       // 只有正常到点才拉回原始终点；用户拖动进度条后动态计时，停在当前画面
       if (!manual && !dynamic && stop && isFinite(v.duration) && v.duration > 0) {
+        // 拉回终点本身会触发 seeking，别让它把刚弹出的“播放完毕”遮罩又清掉
+        selfSeek = true;
         try { v.currentTime = Math.min(stop, Math.max(0, v.duration - 0.05)); } catch (e) {}
+        setTimeout(() => { selfSeek = false; }, 500);
       }
       finishVideoAtStop(container, emb, {
         onStop: opts.onStop && opts.auto ? opts.onStop : null,
@@ -6608,7 +7432,8 @@ function applyVideoStop(container, emb, seconds, opts) {
       v.addEventListener('ended', () => finish(false));
       // 视频本身比停止时间短：正常结束也走同一套“完毕/自动下一条”
       if (opts.onStop && opts.auto) v.addEventListener('ended', () => { if (!done) { done = true; opts.onStop(); } });
-      container.__cpRetime = resetFromNow;
+      // 到点停下后仍然保留“重新计时”：点它就从当前画面继续计满原时长
+      container.__cpRetime = () => resetFromNow(true);
     } else {
       if (opts.onStop && opts.auto) {
         v.addEventListener('ended', () => { if (!done) { done = true; opts.onStop(); } });
@@ -7222,6 +8047,7 @@ function openCardInfoModal(card, readonly) {
   $('#info_school').value = card.school || '';
   $('#info_company').value = card.company || '';
   $('#info_videoUrl').value = card.videoUrl || '';
+  try { syncLocalPathWarn(); } catch (e) {}
   setTimeParts('info_videoStart', card.videoStart);
   setTimeParts('info_videoStop', card.videoStop);
   $('#info_zodiac').value = card.zodiac || '';
@@ -7444,41 +8270,75 @@ function renderMatchSlot(which) {
           toast('已取消参照：展示区清空，可重新点选其它卡片');
         });
       }
-      const clr = document.createElement('button');
+      // 加密项目只读：叉掉也是编辑动作，直接不给这个按钮
+      const roLocked = state.role === 'author' && state.locked;
+      const clr = roLocked ? null : document.createElement('button');
+      if (clr) {
       clr.className = 'clear-slot';
       clr.textContent = '×';
-      clr.title = '清空该槽';
+      clr.title = '换掉这个位置的对象（另一边保留）';
       clr.addEventListener('click', e => {
         e.stopPropagation();
         const wasA = which === 'A';
         const oldA = matchSlotA, oldB = matchSlotB;
+        // 玩家 / 出题：当前展示的是一对已锁死 CP 时，点 × 就是解绑这对（不用再点「解绑 CP」）
+        const lockedNow = oldA !== null && oldB !== null && pairStore().pairs.some(pr =>
+          (pr[0] === oldA && pr[1] === oldB) || (pr[0] === oldB && pr[1] === oldA));
+        if (lockedNow && (state.role === 'player' || (state.role === 'author' && !state.locked))) {
+          const st = pairStore();
+          for (let i = st.pairs.length - 1; i >= 0; i--) {
+            const pr = st.pairs[i];
+            if ((pr[0] === oldA && pr[1] === oldB) || (pr[0] === oldB && pr[1] === oldA)) {
+              delete st.offsets[getPairKey(pr[0], pr[1])];
+              if (st.photos) delete st.photos[getPairKey(pr[0], pr[1])];
+              st.pairs.splice(i, 1);
+            }
+          }
+          // 只叉掉被点的那个位置，另一边留在展示框里（叉参照→预想顶上来当参照）
+          if (wasA) {
+            matchSlotA = oldB;
+            matchSlotA_photoIdx = matchSlotB_photoIdx;
+            matchSlotB = null; matchSlotB_photoIdx = 0;
+          } else {
+            matchSlotB = null; matchSlotB_photoIdx = 0;
+          }
+          matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+          lockTip = null;
+          globalPairingRef = null;
+          refreshMatchSelection();
+          renderScores();
+          triggerAutoSave();
+          toast('已解绑这对 CP，保留第 ' + ((wasA ? oldB : oldA) + 1) + ' 号' + (wasA ? '（已作为参照）' : '') + '，给它换人就行');
+          return;
+        }
         if (state.role === 'grade' && examinerOn) {
-          const p = currentPlayer();
-          const ex = p ? ensureExaminer(p) : null;
-          const beforePairs = ex ? (ex.pairs || []).length : 0;
-          if (ex && oldA !== null) removeExaminerPairsFor(ex, oldA);
-          if (ex && (ex.pairs || []).length !== beforePairs) markExaminerEdited(p, true, oldA);
+          // ✕ 只清展示槽：点一下不写数据，改好后再点「✅ 批改」才记入
           if (wasA) matchSlotA = null; else matchSlotB = null;
           if (wasA) matchSlotA_photoIdx = 0; else matchSlotB_photoIdx = 0;
           if (wasA) matchSlotA_mode = 'single'; else matchSlotB_mode = 'single';
           gradeFreePick = false;
-          gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
-          gradePairLocked = matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB);
+          gradeWrongId = wasA ? null : gradeWrongForPair(matchSlotA, matchSlotB);
+          gradePairLocked = false;
           invalidateGradeViewCache();
           viewDirty.global = true; viewDirty.match = true;
-          // 叉掉后立即保存移除结果；再点正确对象会自动锁定
           refreshMatchSelection();
-          triggerAutoSave();
-          toast('已叉掉第 ' + ((wasA ? oldA : oldB) + 1) + ' 号，再点正确对象自动锁定');
+          toast('已叉掉第 ' + ((wasA ? oldA : oldB) + 1) + ' 号，点正确对象后按「✅ 批改」确认');
           return;
         }
-        if (wasA) matchSlotA = null; else matchSlotB = null;
-        if (wasA) matchSlotA_photoIdx = 0; else matchSlotB_photoIdx = 0;
-        if (wasA) matchSlotA_mode = 'single'; else matchSlotB_mode = 'single';
+        // 只清被点的那个位置；另一边保留（叉参照时把预想对象顶上来当参照）
+        if (wasA) {
+          matchSlotA = oldB;
+          matchSlotA_photoIdx = matchSlotB_photoIdx;
+          matchSlotB = null; matchSlotB_photoIdx = 0;
+        } else {
+          matchSlotB = null; matchSlotB_photoIdx = 0;
+        }
+        matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
         lockTip = null;
         refreshMatchSelection();
       });
       cardEl.appendChild(clr);
+      }
     }
   }
   wrap.appendChild(box);
@@ -7487,22 +8347,17 @@ function renderMatchSlot(which) {
 
 function updateMatchListSelection(list, pairs) {
   if (!list) return;
-  // 阅卷人模式选中即黄框；关闭阅卷人时仍用蓝色只读对比框
-  const gradedCur = examinerOn && matchSlotA !== null;
+  // 批改框统一口径：阅卷人黄 / 玩家本色 / 标准答案红（与卡片、全局视角一致）
+  const frames = state.role === 'grade' ? gradeFrameMap() : null;
   list.querySelectorAll('.match-mini').forEach(el => {
     const id = Number(el.dataset.cardId);
     const isRef = id === matchSlotA;
     const isCand = id === matchSlotB && !isRef;
-    const isWrong = state.role === 'grade' && gradeWrongId === id; // 关阅卷人也显示玩家错选红框（只读查看）
-    const isGradeSel = state.role === 'grade' && examinerOn && (isRef || isCand) && !isWrong && gradedCur;
-    const isPicking = state.role === 'grade' && examinerOn && (isRef || isCand) && !isWrong && !gradedCur;
     el.classList.toggle('selected', isRef || isCand);
     el.classList.toggle('ref', state.role === 'player' && isRef);
     el.classList.toggle('cand', state.role === 'player' && isCand);
-    el.classList.toggle('grade-selected', isGradeSel);
-    el.classList.toggle('grade-picking', isPicking);
-    el.classList.toggle('grade-wrong', isWrong);
-    el.classList.remove('grade-graded-yellow', 'grade-graded-red');
+    el.classList.remove('grade-selected', 'grade-picking', 'grade-wrong', 'grade-graded-yellow', 'grade-graded-red');
+    applyGradeFrames(el, id, frames);
     if (pairs) el.classList.toggle('paired', pairs.some(pr => pr[0] === id || pr[1] === id));
   });
 }
@@ -7616,44 +8471,52 @@ function handleGradeMatchInspect(card, pairs, store) {
 function handleGradeMatchSelect(card, pairs, store) {
   if (!examinerOn) { toast('批改模式为只读：点「✎ 阅卷人」进入批改'); return; }
   gradeFreePick = false;
-  // 优先用阅卷副本里已修正的 CP；还没修正过时，回落到玩家原答案，先看玩家选了什么。
-  let partner = pairPartnerOf(pairs, card.id);
-  if (partner === null) partner = gradePlayerPartnerOf(card.id);
-  if (matchSlotA === null) {
-    setGradeMatchSlots(card.id, partner, store);
-  } else if (card.id === matchSlotA && matchSlotB === null) {
-    setGradeMatchSlots(null, null, store);
-  } else if (card.id === matchSlotA) {
-    // 再点一次当前参照卡 = 取消选中、清空展示（等同「自由点选」），方便直接换下一张参照
+  const p = currentPlayer();
+  // 选中/切换参照：只改展示槽，不写数据（数据只在点「✅ 批改」时落库）
+  const putRef = id => {
+    const partner = gradeEffectivePartnerOf(id);
+    setGradeMatchSlots(id, partner, store);
+    gradeWrongId = gradeWrongForPair(id, partner);
+    gradePairLocked = partner !== null && isCorrectPair(id, partner);
+    const groups = playerOriginalPairs();
+    const gi = groups.findIndex(g => g.a === id || g.b === id);
+    if (gi >= 0) gradeGroupIndex = gi;
+    invalidateGradeViewCache();
+  };
+  // 再点一次当前参照卡 = 取消选中、清空展示，方便直接换下一张参照
+  if (matchSlotA === card.id) {
     setGradeMatchSlots(null, null, store);
     gradeWrongId = null;
     gradePairLocked = false;
     refreshMatchSelection();
     toast('已取消参照：展示区清空，可重新点选其它卡片');
     return;
-  } else if (matchSlotB === null) {
+  }
+  // 第一张、或这一组已「已批改」：点任意卡直接换参照（不用先取消选中）
+  if (matchSlotA === null || examinerIsGraded(p, matchSlotA)) {
+    const hadRef = matchSlotA;
+    putRef(card.id);
+    refreshMatchSelection();
+    const doneNew = examinerIsGraded(p, card.id);
+    toast((hadRef === null ? '已选参照第 ' : '已切换参照第 ') + (card.id + 1) + ' 号' +
+      (matchSlotB !== null ? ' × 第 ' + (matchSlotB + 1) + ' 号' : '（玩家未作答）') +
+      (doneNew ? '（这组已批改，再点「✅ 已批改」可取消）' : '；改完点「✅ 批改」记入数据'));
+    return;
+  }
+  // 正在批改未确认：点它的正确对象 = 预选，不写数据
+  if (card.id !== matchSlotB && isCorrectPair(matchSlotA, card.id)) {
     setGradeMatchSlots(matchSlotA, card.id, store);
-  } else if (card.id === matchSlotB) {
-    setGradeMatchSlots(matchSlotA, null, store);
-  } else {
-    setGradeMatchSlots(card.id, partner, store);
+    gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
+    gradePairLocked = true;
+    refreshMatchSelection();
+    toast('已选好正确对象：点底部「✅ 批改」确认，才会记入批改数据');
+    return;
   }
-  gradeWrongId = gradeWrongForPair(matchSlotA, matchSlotB);
-  gradePairLocked = matchSlotA !== null && matchSlotB !== null && isCorrectPair(matchSlotA, matchSlotB);
-  // 批改匹配：两槽凑成正确 CP 就自动写入阅卷副本并保存；错误则提示按 ✕ 换人
-  if (matchSlotA !== null && matchSlotB !== null) {
-    if (gradePairLocked) {
-      if (commitExaminerSelection(matchSlotA, matchSlotB)) {
-        viewDirty.global = true;
-        triggerAutoSave();
-        toast('已自动锁定第 ' + (Math.min(matchSlotA, matchSlotB) + 1) + ' 号 × 第 ' +
-          (Math.max(matchSlotA, matchSlotB) + 1) + ' 号（黄色阅卷线，已同步全局）');
-      }
-    } else {
-      toast('这对还是错误 CP：点右侧 ✕ 叉掉，再点正确对象即可自动锁定');
-    }
-  }
+  if (card.id === matchSlotB) return;
+  // 点其它卡 = 换参照
+  putRef(card.id);
   refreshMatchSelection();
+  toast('已改为参照第 ' + (card.id + 1) + ' 号' + (matchSlotB !== null ? ' × 第 ' + (matchSlotB + 1) + ' 号' : '；再点它的正确对象'));
 }
 
 function handleMatchCardSelect(card, pairedId, pairs, store) {
@@ -7662,88 +8525,126 @@ function handleMatchCardSelect(card, pairedId, pairs, store) {
     else handleGradeMatchInspect(card, pairs, store);
     return;
   }
+  // 出题模式 + 答案隐藏：匹配视角也不给看组合，先公开答案
+  if (state.role === 'author' && answersHidden()) {
+    toast('答案已隐藏：点顶栏「公开」图标后才能查看 / 编辑组合与大礼包', 1600, true);
+    return;
+  }
   matchUserPicked = true;
   lockTip = null;
   clearLockHintTimer();
   const oldHint = $('#matchView .lock-hint.float');
   if (oldHint) oldHint.remove();
 
-  // 非玩家模式：恢复原有逻辑（点已锁死卡带出原 CP；两槽都有卡时再点会改左侧）
-  if (state.role !== 'player') {
-    if (pairedId !== null) {
-      const info = (store.photos && store.photos[getPairKey(card.id, pairedId)]) || {};
-      matchSlotA = card.id;
-      matchSlotB = pairedId;
-      matchSlotA_photoIdx = typeof info[card.id] === 'number' ? info[card.id] : firstPhotoIdx(card);
-      const pairedCard = state.cards.find(c => c.id === pairedId);
-      matchSlotB_photoIdx = typeof info[pairedId] === 'number' ? info[pairedId] : firstPhotoIdx(pairedCard);
-      matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
-    } else {
-      const busyWith = (id) => {
-        if (id === null) return null;
-        const pr = pairs.find(x => x[0] === id || x[1] === id);
-        if (!pr) return null;
-        const other = pr[0] === id ? pr[1] : pr[0];
-        return other === card.id ? null : other;
-      };
-      const busyA = busyWith(matchSlotA);
-      if (busyA !== null) { toast('第 ' + (matchSlotA + 1) + ' 号已与第 ' + (busyA + 1) + ' 号锁死，请先点「🔓 解绑 CP」再换人'); return; }
-      const busyB = busyWith(matchSlotB);
-      if (busyB !== null) { toast('第 ' + (matchSlotB + 1) + ' 号已与第 ' + (busyB + 1) + ' 号锁死，请先点「🔓 解绑 CP」再换人'); return; }
-      if (matchSlotA === null) {
-        matchSlotA = card.id; matchSlotA_photoIdx = firstPhotoIdx(card); matchSlotA_mode = 'single';
-      } else if (matchSlotA === card.id) {
-        matchSlotA = null;
-      } else {
-        if (matchSlotB === null) { matchSlotB = card.id; matchSlotB_photoIdx = firstPhotoIdx(card); matchSlotB_mode = 'single'; }
-        else { matchSlotA = card.id; matchSlotA_photoIdx = firstPhotoIdx(card); matchSlotA_mode = 'single'; }
-      }
-    }
-    refreshMatchSelection();
-    return;
-  }
-
-  // 玩家模式：左边参照一旦选定就固定；之后点其它卡只切换右边预想 CP
-  if (matchSlotA === null) {
-    matchSlotA = card.id;
-    matchSlotA_photoIdx = firstPhotoIdx(card);
+  // 出题 / 玩家统一成最简逻辑：
+  // ① 没有任何选择 → 点卡 = 选参照（若这张卡已连，顺手带出原对象）
+  // ② 已有参照 → 点其它卡 = 只换右边预想对象（不拦“抢人”，锁死时自动覆盖旧配对）
+  // ③ 当前展示的是一对已锁死 CP → 点这对之外的卡 = 自动换组（旧组已保存，无需再点按钮）
+  const showingLocked = matchSlotA !== null && matchSlotB !== null &&
+    pairs.some(pr => (pr[0] === matchSlotA && pr[1] === matchSlotB) || (pr[0] === matchSlotB && pr[1] === matchSlotA));
+  const roAuthor = state.role === 'author' && state.locked;
+  const idxOf = id => {
+    const c = state.cards.find(x => x.id === id);
+    return firstPhotoIdx(c);
+  };
+  const setRef = id => {
+    matchSlotA = id;
+    matchSlotA_photoIdx = idxOf(id);
     matchSlotA_mode = 'single';
-    matchSlotB = null;
-    matchSlotB_photoIdx = 0;
+  };
+  const putPartner = (id, fromPair) => {
+    matchSlotB = id;
     matchSlotB_mode = 'single';
-    if (pairedId !== null) {
-      const info = (store.photos && store.photos[getPairKey(card.id, pairedId)]) || {};
-      const pairedCard = state.cards.find(c => c.id === pairedId);
-      matchSlotB = pairedId;
-      matchSlotB_photoIdx = typeof info[pairedId] === 'number' ? info[pairedId] : firstPhotoIdx(pairedCard);
-      toast('第 ' + (card.id + 1) + ' 号已与第 ' + (pairedId + 1) + ' 号锁死，已带出原 CP；要换人请先解绑', 1600, true);
+    if (fromPair && store.photos && store.photos[getPairKey(matchSlotA, id)]) {
+      const info = store.photos[getPairKey(matchSlotA, id)];
+      matchSlotB_photoIdx = typeof info[id] === 'number' ? info[id] : idxOf(id);
     } else {
-      toast('已锁定参照第 ' + (card.id + 1) + ' 号；现在点其它卡片切换预想 CP', 1500, true);
+      matchSlotB_photoIdx = idxOf(id);
+    }
+  };
+  const clearSlots = () => {
+    matchSlotA = null; matchSlotB = null;
+    matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+    matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+  };
+
+  // 已锁死的整组：点组内任何一张都不拆开，只按组展示（要拆请点 × 或「解绑 CP」）
+  if (showingLocked && (card.id === matchSlotA || card.id === matchSlotB)) {
+    refreshMatchSelection();
+    toast('这对已锁死，按组展示；要拆开请点 × 或「解绑 CP」', 1400, true);
+    return;
+  }
+
+  // 再点同一张卡 = 取消选中（只清展示，数据不动）
+  if (card.id === matchSlotA) {
+    matchUserPicked = true;
+    lockTip = null;
+    matchSlotA = null; matchSlotB = null;
+    matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
+    matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+    refreshMatchSelection();
+    toast(showingLocked ? '已取消选中（这对已保存，点卡可再选出）' : '已取消选中', 1400, true);
+    return;
+  }
+  if (card.id === matchSlotB) {
+    matchUserPicked = true;
+    matchSlotB = null; matchSlotB_photoIdx = 0; matchSlotB_mode = 'single';
+    refreshMatchSelection();
+    toast('已取消预想 CP，参照对象保留', 1300, true);
+    return;
+  }
+
+  // 点到的是一张已锁死的卡：直接按整组展示（不再拆成“单个参照”）
+  if (pairedId !== null) {
+    const info = (store.photos && store.photos[getPairKey(card.id, pairedId)]) || {};
+    const pc = state.cards.find(c => c.id === pairedId);
+    matchSlotA = card.id;
+    matchSlotA_photoIdx = typeof info[card.id] === 'number' ? info[card.id] : idxOf(card.id);
+    matchSlotB = pairedId;
+    matchSlotB_photoIdx = typeof info[pairedId] === 'number' ? info[pairedId] : firstPhotoIdx(pc);
+    matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+    lockTip = null;
+    refreshMatchSelection();
+    toast('第 ' + (card.id + 1) + ' 号 × 第 ' + (pairedId + 1) + ' 号 已锁死，按组查看' +
+      (roAuthor ? '（项目已加密，只读）' : '；点 × 换人或点解绑可改'), 1600, true);
+    return;
+  }
+
+  // 只读（加密项目）且这张卡没配对：只提示，不把展示框改成单个参照
+  if (roAuthor) {
+    toast('第 ' + (card.id + 1) + ' 号还没配对；加密项目只读，解锁后才能改');
+    return;
+  }
+
+  // 已锁死一对：点这对之外、且没配对的卡 = 自动换组（上一组已写进数据）
+  if (showingLocked && card.id !== matchSlotA && card.id !== matchSlotB) {
+    const prevA = matchSlotA, prevB = matchSlotB;
+    clearSlots();
+    setRef(card.id);
+    if (pairedId !== null && !roAuthor) putPartner(pairedId, true);
+    refreshMatchSelection();
+    toast('上一组（' + (prevA + 1) + '号 × ' + (prevB + 1) + '号）已保存；已改为参照第 ' + (card.id + 1) + ' 号' +
+      (matchSlotB !== null ? ' × 第 ' + (matchSlotB + 1) + ' 号（已锁死，可更新合照或点 × 解绑）' : '，再点其它卡片选预想 CP'), 1800, true);
+    return;
+  }
+
+  if (matchSlotA === null) {
+    setRef(card.id);
+    if (pairedId !== null) {
+      putPartner(pairedId, true);
+      toast('第 ' + (card.id + 1) + ' 号已与第 ' + (pairedId + 1) + ' 号锁死，已带出原 CP；要换人可点 × 解绑，或直接点新对象', 1700, true);
+    } else {
+      toast('已选参照第 ' + (card.id + 1) + ' 号；再点其它卡片选预想 CP', 1500, true);
     }
     refreshMatchSelection();
     return;
   }
 
-  if (card.id === matchSlotA) {
-    toast('参照对象已固定；要换参照，请先点「🔄 换组展示」', 1500, true);
-    return;
-  }
 
-  const aPartner = pairPartnerOf(pairs, matchSlotA);
-  if (aPartner !== null && card.id !== aPartner) {
-    toast('第 ' + (matchSlotA + 1) + ' 号已与第 ' + (aPartner + 1) + ' 号锁死，请先点「🔓 解绑 CP」再换人', 1600, true);
-    return;
-  }
-  if (pairedId !== null && pairedId !== matchSlotA) {
-    toast('第 ' + (card.id + 1) + ' 号已与第 ' + (pairedId + 1) + ' 号锁死，请先点「🔓 解绑 CP」再换人', 1600, true);
-    return;
-  }
-
-  if (matchSlotB === card.id) return;
-  matchSlotB = card.id;
-  matchSlotB_photoIdx = firstPhotoIdx(card);
-  matchSlotB_mode = 'single';
+  // 只换右边预想对象；原先的配对会在点「锁死 CP」时被覆盖
+  putPartner(card.id, false);
   refreshMatchSelection();
+  if (roAuthor) toast('项目已加密：解锁后才能修改配对');
 }
 
 function renderMatch(opts) {
@@ -7783,7 +8684,7 @@ function renderMatch(opts) {
   } else {
     const gp = gradeDataPlayer();
     const sc = computeScore(gp);
-    head.innerHTML = '<span>🧑‍🏫 批改 · ' + esc(p ? p.name : '') + '</span>' +
+    head.innerHTML = '<span>🖋 批改 · ' + esc(p ? p.name : '') + '</span>' +
       '<span class="ref">CP 正确 ' + sc.pairCorrect + '/' + sc.pairTotal + '</span>';
   }
   mv.appendChild(head);
@@ -7800,7 +8701,7 @@ function renderMatch(opts) {
   if (state.role === 'player') {
     const guide = document.createElement('div');
     guide.className = 'match-guide';
-    guide.innerHTML = '<b>① 点一张卡定为参照（锁定）</b> → ② 再点其它卡切换预想 CP → ③ 锁死 CP → ④ 换组展示换参照';
+    guide.innerHTML = '<b>① 点卡定参照</b> → ② 再点其它卡选预想 CP → ③ 锁死 CP（可更新合照）→ ④ 点其它卡自动换组；点 × 换该位置的人；再点同一张卡或点空白皆取消选中';
     mv.appendChild(guide);
   }
 
@@ -7816,21 +8717,17 @@ function renderMatch(opts) {
   listWrap.className = 'match-list-wrap';
   const grid = document.createElement('div');
   grid.className = 'card-grid';
+  const gradeFrames = state.role === 'grade' ? gradeFrameMap() : null;
   state.cards.forEach(card => {
     const partner = pairs.find(pr => pr[0] === card.id || pr[1] === card.id);
     const pairedId = partner ? (partner[0] === card.id ? partner[1] : partner[0]) : null;
     const item = document.createElement('div');
     const isRef = matchSlotA === card.id, isCand = matchSlotB === card.id && !isRef;
     const markOrder = state.role === 'player';
-    const isGradeWrong = state.role === 'grade' && examinerOn && gradeWrongId === card.id;
-    const gradedCur = examinerOn && matchSlotA !== null;
-    const isGradeSel = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && gradedCur;
-    const isGradePicking = state.role === 'grade' && examinerOn && (isRef || isCand) && !isGradeWrong && !gradedCur;
     item.className = 'match-mini' + (pairedId !== null ? ' paired' : '') +
-      ((isRef || isCand) ? ' selected' : '') + (markOrder && isRef ? ' ref' : markOrder && isCand ? ' cand' : '') +
-      (isGradeSel ? ' grade-selected' : '') + (isGradePicking ? ' grade-picking' : '') +
-      (isGradeWrong ? ' grade-wrong' : '');
+      ((isRef || isCand) ? ' selected' : '') + (markOrder && isRef ? ' ref' : markOrder && isCand ? ' cand' : '');
     item.dataset.cardId = String(card.id);
+    if (state.role === 'grade') applyGradeFrames(item, card.id, gradeFrames);
 
     const num = document.createElement('div');
     num.className = 'num';
@@ -7910,7 +8807,7 @@ function renderMatch(opts) {
   if (state.role === 'grade') {
     const lg = document.createElement('div');
     lg.className = 'grade-chip ro-chip';
-    lg.textContent = '黄=正确 CP · 红框=玩家原错选 · 绿/蓝/粉/紫=玩家原作答（虚线=玩家错误连线）';
+    lg.textContent = '黄框=阅卷人/已批改 · 玩家色框=玩家所选 · 红=标准答案（虚线=玩家连错）';
     lg.style.marginLeft = 'auto';
     head.appendChild(lg);
     if (matchSlotA !== null && matchSlotB !== null) {
@@ -7942,12 +8839,6 @@ function renderMatch(opts) {
         const isThis = (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a);
         return has && !isThis;
       });
-      if (steal) {
-        const busyId = (steal[0] === a || steal[0] === b) ? steal[0] : steal[1];
-        const busyOther = busyId === steal[0] ? steal[1] : steal[0];
-        toast('第 ' + (busyId + 1) + ' 号已与第 ' + (busyOther + 1) + ' 号锁死，请先解绑该 CP');
-        return;
-      }
       if (!stillPaired) {
         [a, b].forEach(id => {
           for (let i = pairs.length - 1; i >= 0; i--) {
@@ -7977,8 +8868,8 @@ function renderMatch(opts) {
       lockTip = {
         t: stillPaired ? '✅ 已更新该组 CP 合照' : '✅ 已锁死保存该组新人 CP',
         full: '（第 ' + (a + 1) + ' 号 · ' + nA + ' × 第 ' + (b + 1) + ' 号 · ' + nB + '）' +
-              '<br>请继续下一步：可「🔒 更新 CP 合照」换合照，或点「🔄 换组展示」再组合新的 CP',
-        short: '（' + (a + 1) + '号' + nA + ' × ' + (b + 1) + '号' + nB + '）· 可更新合照或换组展示'
+              '<br>请继续：可「🔒 更新 CP 合照」换合照；要组合新 CP 直接点其它卡片即可自动换组，点 × 则解绑',
+        short: '（' + (a + 1) + '号' + nA + ' × ' + (b + 1) + '号' + nB + '）· 点其它卡自动换组'
       };
       refreshMatchSelection();
       showLockHint();
@@ -8002,33 +8893,19 @@ function renderMatch(opts) {
         }
       }
       lockTip = null;
-      matchSlotA = null; matchSlotB = null;
-      matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
-      matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
+      // 解绑后保留参照对象，只清掉预想 CP，方便直接给它换人
+      matchSlotB = null;
+      matchSlotB_photoIdx = 0;
+      matchSlotB_mode = 'single';
       refreshMatchSelection();
       renderScores();
       triggerAutoSave();
-      toast('已解绑该 CP，可重新选卡配对');
+      toast(matchSlotA !== null
+        ? '已解绑该 CP，保留参照第 ' + (matchSlotA + 1) + ' 号，再点其它卡片换人就行'
+        : '已解绑该 CP，可重新选卡配对');
     });
     bar.appendChild(lockBtn);
     bar.appendChild(unlockBtn);
-    const clearSlotBtn = document.createElement('button');
-    clearSlotBtn.className = 'btn-clear-slot';
-    clearSlotBtn.textContent = '🔄 换组展示';
-    clearSlotBtn.title = '清空当前两个展示框，换下一组 CP（不删除已保存的 CP）';
-    clearSlotBtn.disabled = roAuthor || (matchSlotA === null && matchSlotB === null);
-    clearSlotBtn.title = roAuthor ? '项目已加密：解锁后才能编辑' : '清空当前两个展示框，换下一组 CP（不删除已保存的 CP）';
-    clearSlotBtn.addEventListener('click', () => {
-      if (state.role === 'author' && !requireEdit()) return;
-      matchSlotA = null; matchSlotB = null;
-      matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
-      matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
-      matchUserPicked = false;
-      lockTip = null;
-      refreshMatchSelection();
-      toast('已清空当前展示框，可换下一组 CP（已保存的 CP 不受影响）');
-    });
-    bar.appendChild(clearSlotBtn);
   }
   if (state.role !== 'grade') {
     if (lockTip) {
@@ -8151,7 +9028,7 @@ function renderAll(opts) {
   if (restored) viewDirty[target] = false;
   if (!switching) viewDirty[target === 'global' ? 'match' : 'global'] = true;
   // 进入匹配视角：只有玩家模式自动带出最近 CP；出题 / 批改模式留空，等点选对象再显示
-  if (target === 'match' && state.role === 'player') {
+  if (target === 'match' && (state.role === 'player' || state.role === 'author')) {
     if (syncMatchSlotsToStore()) viewDirty.match = true;
   }
   const gv = $('#globalView');
@@ -8384,6 +9261,7 @@ function renderPlayerList() {
     cur.textContent = p.id === state.currentPlayerId ? '✓ 当前' : '设为当前';
     cur.addEventListener('click', () => {
       state.currentPlayerId = p.id;
+      matchUserPicked = false;
       syncMatchSlotsToStore();
       renderAll();
       renderPlayerList();
@@ -8435,6 +9313,7 @@ function renderPlayerList() {
         resetGradeUiForPlayerClear();
         if (state.role === 'grade' && examinerOn) ensureExaminer(p);
         state.currentPlayerId = p.id;
+        matchUserPicked = false;
         syncMatchSlotsToStore();
         renderPlayerList();
         renderScores();
@@ -10414,8 +11293,8 @@ function updateAnnotUI() {
         : (done ? '✅<span class="lb"> 已批改</span>' : '✅<span class="lb"> 批改</span>');
       gradeBtn.title = !examinerOn
         ? '进入阅卷批改'
-        : (done ? '这一组已批改并保存；继续修改卡片后按钮会自动回到「批改」'
-               : '确定批改完成：保存这一组的阅卷结果，按钮变为「已批改」');
+        : (done ? '这一组已批改；再点一次 = 取消这一组的批改，恢复玩家原答案'
+               : '确定批改完成：保存这一组的阅卷结果并记为「已批改」');
       gradeBtn.classList.toggle('on', examinerOn && !done);
       gradeBtn.classList.toggle('done', examinerOn && done);
     }
@@ -10425,7 +11304,7 @@ function updateAnnotUI() {
     if (freeBtn) {
       freeBtn.style.display = gradeToolsOn ? '' : 'none';
       freeBtn.classList.toggle('on', !!gradeFreePick);
-      freeBtn.title = '自由点选：保存当前批改并清空展示，随后可点任意卡片选参照（不受下一组顺序限制）';
+      freeBtn.title = '自由点选：清空当前展示，随后可点任意卡片选参照（不受下一组顺序限制；数据只由「✅ 批改」保存）';
     }
   }
   if (state.role !== 'grade') {
@@ -10453,9 +11332,9 @@ function setupAnnot() {
     '<button data-tool="off" title="关闭标注">⏹<span class="lb"> 关闭</span></button>' +
     '<button data-act="clear" title="清空本模式批注">🗑<span class="lb"> 清空</span></button>' +
     '<span class="sep"></span><input type="color" class="palette" id="annotColor" value="#ef4444" title="调色盘：自选画笔颜色">' +
-    '<button data-act="grade" id="annotGrade" class="grade-finish" title="确定批改完成：保存阅卷修改">✅<span class="lb"> 批改</span></button>' +
+    '<button data-act="grade" id="annotGrade" class="grade-finish" title="确定批改完成：保存这一组，按钮变为「已批改」；再点一次取消">✅<span class="lb"> 批改</span></button>' +
     '<button data-act="next" id="annotNext" class="grade-next" title="下一组：换下一组 CP 并按卡片顺序批阅">⏭<span class="lb"> 下一组</span></button>' +
-    '<button data-act="free" id="annotFree" class="grade-free" title="自由点选：保存当前批改并清空展示，随后点任意卡片选参照">🎯<span class="lb"> 自由点选</span></button>';
+    '<button data-act="free" id="annotFree" class="grade-free" title="自由点选：清空展示，随后点任意卡片选参照（数据由「✅ 批改」保存）">🎯<span class="lb"> 自由点选</span></button>';
   document.body.appendChild(bar);
 
   bar.querySelectorAll('[data-tool]').forEach(b => {
@@ -10894,7 +11773,7 @@ function bindEvents() {
         gradeWrongId = null; gradePairLocked = false;
       }
       else if (state.mode === 'match') {
-        if (role === 'player') syncMatchSlotsToStore();
+        if (role === 'player' || role === 'author') { matchUserPicked = false; syncMatchSlotsToStore(); }
         else clearMatchSlotsBlank();
       }
       document.body.dataset.role = role;
@@ -11171,6 +12050,7 @@ function bindEvents() {
     const p = newPlayer('玩家' + (state.players.length + 1), state.players.length);
     state.players.push(p);
     state.currentPlayerId = p.id;
+    matchUserPicked = false;
     syncMatchSlotsToStore();
     renderPlayerList();
     refreshFilterSelects();
@@ -11688,6 +12568,11 @@ async function initApp() {
   // 先读取一次当前自动存档：远程/清单载入题库时要用它判断本地有没有玩家答题进度
   const saved = await loadFromDB('autosave');
   BOOT_LOCAL_SNAPSHOT = saved || null;
+  await loadLocalVideos();
+  await loadVideoDirHandle();
+  setupLocalVideoUI();
+  setupDownloadEntries();
+  setupBlankDeselect();
 
   // 1. 通过 ?project= 拉取远程题库（单项目文件或多个项目的清单）
   const params = new URLSearchParams(location.search);
