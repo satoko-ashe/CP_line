@@ -288,6 +288,9 @@ main{
   padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;
 }
 #globalView{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+/* 窗口宽度不够时：卡片保底 132px，宁可横向滑动也不压扁照片 */
+#globalView.scroll-x .g-row{justify-content:flex-start}
+#globalView.scroll-x .card{flex:0 0 132px;min-width:132px;width:132px}
 .g-row{display:flex;justify-content:center;gap:10px;min-height:0;flex:1 1 0;align-items:flex-start}
 
 /* 出题人署名条（出题模式 · 全局视角） */
@@ -746,6 +749,25 @@ main{
   font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 24px #0008;cursor:pointer}
 #videoRetime:hover{background:#78350f;border-color:#fcd34d;color:#fff}
 #videoRetime[hidden]{display:none}
+/* 一键下载全部视频 */
+.bd-tip{font-size:12.5px;line-height:1.75;color:#94a3b8;margin:0 0 10px}
+.bd-tip b{color:#e2e8f0}
+.bd-ops{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.bd-ops .btn-primary,.bd-ops .btn-ghost{height:34px;padding:0 13px;font-size:12.5px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;box-sizing:border-box;white-space:nowrap}
+.bd-ops.bd-ops2{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px;justify-items:start}
+.bd-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:4px}
+.bd-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #24344e;border-radius:10px;background:#0f1a2b}
+.bd-row .bd-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#dbeafe}
+.bd-row .bd-st{flex:none;font-size:11.5px;color:#64748b}
+.bd-row .bd-st.ok{color:#34d399}
+.bd-row .bd-st.warn{color:#fbbf24}
+.bd-row .bd-act{flex:none;display:flex;gap:6px}
+.bd-row button{font:inherit;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;
+  border:1px solid #2c3d58;background:#16233a;color:#c7d2fe}
+.bd-row button:hover{border-color:#7c3aed;color:#fff}
+.bd-row button.primary{background:linear-gradient(135deg,#b18cff,#ff9ec4);border:none;color:#241a33;font-weight:700}
+.bd-empty{padding:18px;text-align:center;color:#64748b;font-size:12.5px}
+.bd-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 /* 查看原图 */
 #origView{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;
   background:rgba(2,6,23,.94);backdrop-filter:blur(4px);padding:18px}
@@ -1517,11 +1539,12 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <section>
       <h3>原图加载</h3>
       <label class="chk"><input type="checkbox" id="autoOrigChk"> 一键预加载原图（WiFi / 电脑默认开启，写入缓存，不覆盖本地照片）</label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="storeHdChk" checked> 本地照片另存高清版（查看原图 / 编辑面板用，项目文件会变大）</label>
       <div class="row" style="margin-top:8px">
         <button class="btn-ghost" id="btnPullOrig">⬇ 立即拉取原图</button>
         <button class="btn-ghost" id="btnClearOrig">🗑 清除原图缓存</button>
       </div>
-      <div class="ps-note">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。</div>
+      <div class="ps-note">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。<br>🖼 卡片 / 浏览用 420px 小图防闪、省流量；「查看原图」优先用本地高清版（≤1600px），没有高清版则退回小图。关掉上面的高清选项后新传的图只存小图，项目文件更小。</div>
     </section>
     <section>
       <h3>文件 & 导出</h3>
@@ -1837,6 +1860,19 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 </div>
 
 
+<!-- ================= 一键下载全部视频 ================= -->
+<div class="modal-mask" id="batchDlMask">
+  <div class="modal" style="width:min(600px,94vw)">
+    <h2>🎦 一键下载全部视频</h2>
+    <div class="bd-tip" id="batchDlTip"></div>
+    <div class="bd-ops" id="batchDlOps"></div>
+    <div class="bd-list" id="batchDlList"></div>
+    <div class="bd-actions">
+      <button class="btn-ghost" id="batchDlClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 年度最佳CP视频大礼包 ================= -->
 <div class="modal-mask" id="giftModal">
   <div class="ci-modal gift-modal">
@@ -1985,6 +2021,8 @@ function makeAuthorBar() {
     '<circle cx="6.2" cy="18" r="2.7" fill="#ff4d6d"/>' +
     '<circle cx="15.2" cy="16.2" r="2.7" fill="#ff4d6d"/>' +
     '</svg></a>';
+  // 一键下载全部视频（个人视频 + 大礼包）：不受加密 / 隐藏答案影响，始终可点
+  html += '<button class="ab-lock tool" data-ab="batchdl" title="一键下载全部视频（个人视频 + 大礼包）" aria-label="一键下载全部视频">🎦</button>';
   if (state.lockDirty) html += '<span class="ab-dirty" title="密码只保存在本机，需重新导出项目文件才会写入">⚠ 密码待导出</span>';
   bar.innerHTML = html;
 
@@ -2003,6 +2041,7 @@ function makeAuthorBar() {
   }
   bar.querySelectorAll('[data-ab="lock"]').forEach(b => b.addEventListener('click', () => promptProjectPassword()));
   bar.querySelectorAll('[data-ab="reveal"]').forEach(b => b.addEventListener('click', () => toggleAnswerReveal()));
+  bar.querySelectorAll('[data-ab="batchdl"]').forEach(b => b.addEventListener('click', () => openBatchDownload()));
   bar.querySelectorAll('[data-ab="name"]').forEach(b => b.addEventListener('click', () => ensureNamed()));
   bar.querySelectorAll('[data-ab="edit"]').forEach(b => b.addEventListener('click', () => {
     openInput('修改出题人署名', state.author.name, v => { state.author.name = String(v || '').trim().slice(0, 24); renderAll(); triggerAutoSave(); });
@@ -3177,13 +3216,12 @@ function showDownloadHelp(copied) {
   mask.className = 'dl-help-mask';
   mask.innerHTML = '<div class="dl-help-box">' +
     '<h3>💻 下载客户端</h3>' +
-    '<p>蓝奏云文件夹里有 Windows 客户端（exe），以后可能有安卓安装包（apk）；想装旧版本也可以在这里自己挑。</p>' +
+    '<p>蓝奏云文件夹里有 Windows 客户端（exe）和安卓安装包（apk），都在同一个文件夹里，请下载最新版本即可。</p>' +
     '<p class="dl-pwd-line">提取密码：<span class="dl-pwd">' + CLIENT_DL_PWD + '</span>' +
       '<span class="dl-pwd-note">' + (copied ? '（已自动复制，直接粘贴）' : '（正在复制…）') + '</span></p>' +
     '<p class="dl-tip">点「复制密码并前往下载页」会自动复制密码再打开蓝奏云；网页版不用装，直接就能玩。当前版本 ' + APP_VERSION + '</p>' +
     '<div class="dl-btns">' +
       '<button type="button" class="dl-main" id="dlGo">复制密码并前往下载页</button>' +
-      '<button type="button" id="dlCopy">只复制密码</button>' +
       '<button type="button" id="dlClose">关闭</button>' +
     '</div></div>';
   document.body.appendChild(mask);
@@ -3196,14 +3234,6 @@ function showDownloadHelp(copied) {
       mask.remove();
     });
   });
-  const cp = mask.querySelector('#dlCopy');
-  if (cp) cp.addEventListener('click', () => {
-    copyText(CLIENT_DL_PWD).then(ok => {
-      const n = mask.querySelector('.dl-pwd-note');
-      if (n) n.textContent = ok ? '（已自动复制，直接粘贴）' : '（复制失败，请手动输入）';
-      toast(ok ? '密码已复制：' + CLIENT_DL_PWD : '复制失败，请手动输入 ' + CLIENT_DL_PWD);
-    });
-  });
   const cl = mask.querySelector('#dlClose');
   if (cl) cl.addEventListener('click', () => mask.remove());
   return mask;
@@ -3214,7 +3244,7 @@ function openClientDownload() {
   copyText(CLIENT_DL_PWD).then(ok => {
     if (!mask || !mask.isConnected) return;
     const n = mask.querySelector('.dl-pwd-note');
-    if (n) n.textContent = ok ? '（已自动复制，直接粘贴）' : '（自动复制失败，点下面按钮复制）';
+    if (n) n.textContent = ok ? '（已自动复制，直接粘贴）' : '（自动复制失败，请手动记一下：' + CLIENT_DL_PWD + '）';
     if (ok) toast('密码 ' + CLIENT_DL_PWD + ' 已复制');
   });
 }
@@ -3282,7 +3312,8 @@ async function unlinkVideoDir() {
 }
 let pendingLocalVideoUrl = null;
 let pendingLocalVideoSetter = null;
-const BILI_DOWNLOAD_SITE = 'https://snapany.com/zh/download-bilibili-video';
+const BILI_DOWNLOAD_SITE = 'https://snapany.com/zh/download-bilibili-video';   // 支持 ?url= 预填，但免费额度有限
+const OFA_DOWNLOAD_SITE = 'https://oneforalldownloader.com/';                    // 备用：免登录、无广告、1080P，需手动粘贴
 // B 站下载站只能「复制链接 → 手动粘贴」：网页无法跨域操作别人的站点，
 // 但复制 + 打开 + 选文件这条链路已经只剩两次点击。
 function fallbackCopyText(text) {
@@ -3326,6 +3357,14 @@ function goDownloadBili(getUrl) {
   window.open(target, '_blank', 'noopener');
   toast('下载页已带好链接：点「下载」保存视频，回来点 📥 选这个文件即可');
 }
+// 备用下载站：不支持 URL 预填，靠剪贴板带过去
+function goDownloadOFA(getUrl) {
+  const url = biliWatchUrl(getUrl());
+  if (!url) { toast('这条还没填视频链接'); return; }
+  copyText(url);
+  openExternalUrl(OFA_DOWNLOAD_SITE);
+  toast('已复制链接：粘贴到 OFA 输入框点「预览」，就能选 1080P 下载');
+}
 let vlocalMenuCtx = null;
 function closeVlocalMenu() {
   const m = document.getElementById('vlocalMenu');
@@ -3358,7 +3397,11 @@ function openVlocalMenu(anchor, getUrl, setUrl) {
     b.addEventListener('click', e => { e.stopPropagation(); closeVlocalMenu(); fn(); });
     m.appendChild(b);
   };
-  if (isBili) add('⬇ 去 B 站下载页（已自动带好链接）', '', () => goDownloadBili(getUrl));
+  if (isBili) {
+    add('⬇ 下载 A · snapany（已带好链接）', '', () => goDownloadBili(getUrl));
+    add('⬇ 下载 B · OFA（免登录 / 无广告）', '', () => goDownloadOFA(getUrl));
+    add('▶ 打开 B 站原视频（自己另存也行）', '', () => openExternalUrl(biliWatchUrl(getUrl)));
+  }
   add(url ? '📥 选择本机视频（缓存到这条链接）' : '📥 选择本机视频（只用本机）', '', () => pickLocalVideo(getUrl, setUrl));
   if (hit) add('🗑 删除本地缓存', 'del', () => {
     removeLocalVideo(url).then(() => {
@@ -3391,6 +3434,194 @@ function openVlocalMenu(anchor, getUrl, setUrl) {
   if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
   m.style.left = Math.max(8, left) + 'px';
   m.style.top = Math.max(8, top) + 'px';
+}
+
+/* =========================================================
+   一键下载全部视频（个人视频 + 大礼包）
+   —— exe：自动排队下载，本机已有跳过；网页：逐条去下载 / 选本机
+   —— 入口不受项目加密、隐藏答案影响，始终可点
+   ========================================================= */
+let batchPollTimer = null;
+let batchRunning = false;
+let batchCtx = null;
+
+function collectVideoJobs() {
+  const jobs = [];
+  (state.cards || []).forEach(c => {
+    const u = String(c.videoUrl || '').trim();
+    if (u) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的个人视频', url: u });
+  });
+  const gifts = (state.answers && state.answers.gifts) || {};
+  const keys = Object.keys(gifts).sort((a, b) => {
+    const pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return (pa[0] - pb[0]) || (pa[1] - pb[1]);
+  });
+  let gi = 0;
+  keys.forEach(k => {
+    const list = (gifts[k] || []).map(u => String(u || '').trim()).filter(Boolean);
+    if (!list.length) return;
+    gi++;
+    list.forEach((u, j) => {
+      jobs.push({ type: 'gift', label: '大礼包 ' + gi + (list.length > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u });
+    });
+  });
+  return jobs;
+}
+
+function openBatchDownload() {
+  const mask = document.getElementById('batchDlMask');
+  if (!mask) return;
+  mask.classList.add('show');
+  renderBatchDownload();
+}
+function closeBatchDownload() {
+  const mask = document.getElementById('batchDlMask');
+  if (mask) mask.classList.remove('show');
+  if (batchPollTimer) { clearInterval(batchPollTimer); batchPollTimer = null; }
+}
+
+function renderBatchDownload() {
+  const mask = document.getElementById('batchDlMask');
+  if (!mask || !mask.classList.contains('show')) return;
+  const jobs = collectVideoJobs();
+  const tip = document.getElementById('batchDlTip');
+  const ops = document.getElementById('batchDlOps');
+  const list = document.getElementById('batchDlList');
+  const cardsN = jobs.filter(j => j.type === 'card').length;
+  const giftN = jobs.length - cardsN;
+  const cachedN = jobs.filter(j => cachedVideoFor(j.url)).length;
+
+  if (ops) {
+    ops.innerHTML = '';
+    ops.className = 'bd-ops' + (IS_DESKTOP_SHELL ? '' : ' bd-ops2');
+    if (!jobs.length) {
+      // 没填视频
+    } else if (IS_DESKTOP_SHELL) {
+      const b = document.createElement('button');
+      b.className = 'btn-primary';
+      b.id = 'batchDlAll';
+      b.type = 'button';
+      b.textContent = '⬇ 一键下载全部（自动排队）';
+      b.disabled = batchRunning;
+      b.addEventListener('click', () => { if (typeof runBatchDownloadAll === 'function') runBatchDownloadAll(); });
+      ops.appendChild(b);
+    } else {
+      if (canPickVideoDir()) {
+        const b = document.createElement('button');
+        b.className = 'btn-primary';
+        b.type = 'button';
+        b.textContent = videoDirHandle ? ('📂 重新扫描「' + (videoDirName || '视频文件夹') + '」') : '📂 关联视频文件夹（一次识别全部）';
+        b.addEventListener('click', () => {
+          if (videoDirHandle) scanVideoDir(true).then(n => { renderBatchDownload(); toast(n ? ('文件夹里识别到 ' + n + ' 个视频') : '这个文件夹里没找到带 BV 号的视频'); });
+          else linkVideoDir().then(() => { setTimeout(() => { scanVideoDir(true).catch(() => {}); renderBatchDownload(); }, 300); }).catch(() => {});
+        });
+        ops.appendChild(b);
+      }
+      const bBackup = document.createElement('button');
+      bBackup.className = 'btn-ghost';
+      bBackup.type = 'button';
+      bBackup.textContent = '🌐 备用站 OFA';
+      bBackup.addEventListener('click', () => {
+        const first = jobs.find(j => !cachedVideoFor(j.url));
+        if (!first) { toast('都已经就绪了，不用再下'); return; }
+        goDownloadOFA(() => first.url);
+      });
+      ops.appendChild(bBackup);
+      const bClient = document.createElement('button');
+      bClient.className = 'btn-ghost';
+      bClient.type = 'button';
+      bClient.textContent = '💻 下载客户端（一键下载更省事）';
+      bClient.addEventListener('click', () => { if (typeof openClientDownload === 'function') openClientDownload(); else showDownloadHelp(true); });
+      ops.appendChild(bClient);
+      const b2 = document.createElement('button');
+      b2.className = 'btn-ghost';
+      b2.type = 'button';
+      b2.textContent = '🗑 清空视频缓存';
+      b2.addEventListener('click', () => { clearBrowserVideoCache(); setTimeout(renderBatchDownload, 400); });
+      ops.appendChild(b2);
+    }
+  }
+
+  if (tip) {
+    const head = jobs.length
+      ? ('共 <b>' + jobs.length + '</b> 条视频（个人 ' + cardsN + ' · 大礼包 ' + giftN + '），本机已有 <b>' + cachedN + '</b> 条。')
+      : '当前项目还没填任何视频链接。';
+    tip.innerHTML = head + '<br>' + (IS_DESKTOP_SHELL
+      ? 'exe 会自动排队下到同一个文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
+      : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
+  }
+
+  if (!list) return;
+  list.innerHTML = '';
+  if (!jobs.length) {
+    list.innerHTML = '<div class="bd-empty">先去「个人信息」或「大礼包」里填视频链接，再回来一键下载</div>';
+    return;
+  }
+  jobs.forEach(job => {
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    const name = document.createElement('div');
+    name.className = 'bd-name';
+    name.textContent = job.label;
+    name.title = job.url;
+    const hit = cachedVideoFor(job.url);
+    const st = document.createElement('span');
+    st.className = 'bd-st' + (hit ? ' ok' : ' warn');
+    st.textContent = hit ? ('✅ 已就绪 · ' + fmtVideoSize(hit.size)) : '未下载';
+    const act = document.createElement('div');
+    act.className = 'bd-act';
+    if (IS_DESKTOP_SHELL) {
+      if (!hit) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'primary'; b.textContent = '⬇ 下载';
+        b.disabled = batchRunning;
+        b.addEventListener('click', async () => {
+          b.disabled = true; b.textContent = '下载中…';
+          try {
+            if (typeof autoDownloadOne === 'function') await autoDownloadOne(job.url);
+            else await startAutoDownload(() => job.url, null);
+            renderBatchDownload();
+          } catch (e) {
+            toast('下载失败：' + ((e && e.message) ? e.message : e));
+            b.disabled = false; b.textContent = '⬇ 下载';
+          }
+        });
+        act.appendChild(b);
+      }
+    } else {
+      const bGo = document.createElement('button');
+      bGo.type = 'button';
+      bGo.textContent = '⬇ 去下载';
+      bGo.addEventListener('click', () => {
+        if (/BV[0-9A-Za-z]{10}|bilibili\.com/i.test(job.url)) goDownloadBili(() => job.url);
+        else { openExternalUrl(job.url); toast('已打开视频地址，保存到本地后再点「选本机」'); }
+      });
+      act.appendChild(bGo);
+      const bPick = document.createElement('button');
+      bPick.type = 'button';
+      bPick.textContent = '📥 选本机';
+      bPick.addEventListener('click', () => {
+        pickLocalVideo(() => job.url, null);
+        startBatchPoll();
+      });
+      act.appendChild(bPick);
+    }
+    row.appendChild(name); row.appendChild(st); row.appendChild(act);
+    list.appendChild(row);
+  });
+}
+
+function startBatchPoll() {
+  if (batchPollTimer) return;
+  let n = 0;
+  batchPollTimer = setInterval(() => {
+    n++;
+    const mask = document.getElementById('batchDlMask');
+    if (!mask || !mask.classList.contains('show') || n > 40) {
+      clearInterval(batchPollTimer); batchPollTimer = null; return;
+    }
+    renderBatchDownload();
+  }, 700);
 }
 
 // 只记了本机文件（local:// 标记）时，编辑面板里常驻一条提醒：换机器/发给别人看不到视频
@@ -3822,7 +4053,7 @@ function photoSrcAt(card, idx, preferOriginal) {
   if (preferOriginal) {
     if (orig && IMG_OBJ_URLS[orig]) return IMG_OBJ_URLS[orig];
     if (orig) return orig;
-    return local || '';
+    return hdPhotoAt(card, idx) || '';
   }
   // 卡片 / 缩略图：优先本地 base64，避免切视角、读档后整页重新拉图
   if (local) return local;
@@ -3836,6 +4067,18 @@ function photoSlots(card, preferOriginal) {
     if (src) slots.push({ src: src, idx: i });
   }
   return slots;
+}
+// 本地照片高清版：查看原图 / 编辑面板用；旧项目没存高清时自动退回 420px 小图
+function ensurePhotoFull(card) {
+  if (!card) return [];
+  if (!Array.isArray(card.photoFull)) card.photoFull = [];
+  return card.photoFull;
+}
+function hdPhotoAt(card, idx) {
+  if (!card) return '';
+  const full = Array.isArray(card.photoFull) ? card.photoFull[idx] : '';
+  if (typeof full === 'string' && full) return full;
+  return (card.photos && card.photos[idx]) || '';
 }
 // 未设置 CP 合照时，默认取该卡第一张实际存在的照片（不是盲取第 0 个空槽）
 function firstPhotoIdx(card) {
@@ -3879,11 +4122,13 @@ function normalizeCard(c, i) {
   // photos 只存本地 base64；originals 只存在线 URL。旧数据里混进 photos 的 URL 自动挪回 originals
   const photos = Array.isArray(c.photos) ? c.photos.slice(0, 4) : [];
   const originals = Array.isArray(c.originals) ? c.originals.slice(0, 4) : [];
+  const photoFull = Array.isArray(c.photoFull) ? c.photoFull.map(v => typeof v === 'string' ? v : '').slice(0, 4) : [];
   for (let k = 0; k < 4; k++) {
     if (isHttpUrl(photos[k])) {
       if (!originals[k]) originals[k] = photos[k].trim();
       photos[k] = '';
     }
+    if (!photos[k]) photoFull[k] = '';     // 小图被清掉的槽位，高清版也一起清
   }
   const card = {
     id: i,
@@ -3898,6 +4143,7 @@ function normalizeCard(c, i) {
     school: c.school || '',
     company: c.company || '',
     photos: photos,
+    photoFull: photoFull,
     originals: originals,
     photoMode: c.photoMode === 'grid' ? 'grid' : 'single',
     photoIdx: typeof c.photoIdx === 'number' ? c.photoIdx : 0,
@@ -5099,17 +5345,20 @@ function makePhotoBox(card, override) {
 function compactCardPhotos(card) {
   const photos = Array.isArray(card.photos) ? card.photos : [];
   const originals = Array.isArray(card.originals) ? card.originals : [];
+  const photoFull = Array.isArray(card.photoFull) ? card.photoFull : [];
   let last = -1;
   for (let i = 0; i < Math.max(photos.length, originals.length, 4); i++) {
     if (photos[i] || originals[i]) last = i;
   }
-  const np = [], no = [];
+  const np = [], no = [], nf = [];
   for (let i = 0; i <= last; i++) {
     np.push(photos[i] || '');    // 本地 base64 原样保留，空槽最多留空字符串
     no.push(originals[i] || '');
+    nf.push(photos[i] ? (photoFull[i] || '') : '');
   }
   card.photos = np.some(Boolean) ? np.slice(0, 4) : [];
   card.originals = no.some(Boolean) ? no.slice(0, 4) : [];
+  card.photoFull = nf.some(Boolean) ? nf.slice(0, 4) : [];
   const slots = [];
   for (let i = 0; i < Math.max(card.photos.length, card.originals.length, 4); i++) {
     if ((card.photos[i]) || (card.originals[i])) slots.push(i);
@@ -5128,6 +5377,7 @@ function removePhotoAt(cardId, idx) {
   saveOrigCache();
   card.photos.splice(idx, 1);
   if (card.originals.length) card.originals.splice(idx, 1);
+  if (Array.isArray(card.photoFull) && card.photoFull.length) card.photoFull.splice(idx, 1);
   compactCardPhotos(card);
   card.photoIdx = 0;
   rerenderCard(card.id);
@@ -5565,7 +5815,8 @@ function applyHeaderCompact() {
   set('.mode-btn[data-mode="match"]', compact ? '💞 匹配' : '💞 匹配视角');
   // 小窗口（平板/手机）品牌只留图标；电脑宽屏保留完整名称
   const brand = document.querySelector('.brand');
-  if (brand) brand.textContent = compact ? '💞' : '💞 趣味CP连线游戏';
+  // exe 版窗口标题栏已经有名称，导航栏固定只留 💞
+  if (brand) brand.textContent = (compact || IS_DESKTOP_SHELL) ? '💞' : '💞 趣味CP连线游戏';
   // 项目面板的“时间/市场信息”在小窗口隐藏，文件名单起一行
   document.body.classList.toggle('compact-ui', compact);
   // 手机：右上工具只留图标，避免导航折成三行
@@ -5604,6 +5855,13 @@ function syncCardMax() {
   const cardH = Math.min(rowH - 56, 340);
   const maxW = Math.max(150, Math.min(300, Math.floor(cardH)));
   gv.style.setProperty('--card-max', maxW + 'px');
+  // 一行放不下就保底宽度 + 横向滚动（和手机/平板同一套小屏逻辑）
+  let maxCount = 0;
+  gv.querySelectorAll('.g-row').forEach(r => {
+    maxCount = Math.max(maxCount, r.querySelectorAll('.card').length);
+  });
+  const needW = maxCount > 1 ? (maxCount * 132 + (maxCount - 1) * 10 + 16) : 0;
+  gv.classList.toggle('scroll-x', !!needW && gv.clientWidth < needW);
 }
 function renderGlobal() {
   const gv = $('#globalView');
@@ -6525,6 +6783,14 @@ let AUTO_ORIG = (function () {
     return v === null ? true : v === '1';
   } catch (e) { return true; }
 })();
+// 本地照片是否额外存一份高清（查看原图用）；默认开，关掉后项目文件更小
+const STORE_HD_KEY = 'cp.storeHd';
+let STORE_HD = (function () {
+  try {
+    const v = localStorage.getItem(STORE_HD_KEY);
+    return v === null ? true : v === '1';
+  } catch (e) { return true; }
+})();
 
 /* =========================================================
    网络策略 + 原图缓存
@@ -6873,7 +7139,7 @@ async function viewOriginalCore(card, idx) {
   v.classList.add('show');
   const url = originalOf(card, idx);
   if (!url) {
-    const local = card.photos && card.photos[idx];
+    const local = hdPhotoAt(card, idx);
     if (local) {
       img.src = local; img.style.display = 'block'; msg.style.display = 'none';
       return;
@@ -6901,7 +7167,7 @@ async function viewOriginalCore(card, idx) {
   };
   probe.onerror = () => {
     if (token !== origLoadToken) return;
-    const local = card.photos && card.photos[idx];
+    const local = hdPhotoAt(card, idx);
     if (local) {
       img.src = local; img.style.display = 'block'; msg.style.display = 'none';
       toast('原图加载失败，已显示本地图');
@@ -9084,9 +9350,11 @@ function ensurePhotoInput() {
     const card = state.cards.find(c => c.id === photoTarget.cardId);
     if (!card) return;
     if (photoTarget.idx !== null && photoTarget.idx !== undefined) {
-      const url = await readImage(files[0]);
-      if (url) {
-        card.photos[photoTarget.idx] = url;
+      const shot = await readImage(files[0]);
+      if (shot && shot.thumb) {
+        card.photos[photoTarget.idx] = shot.thumb;
+        card.photoFull = ensurePhotoFull(card);
+        card.photoFull[photoTarget.idx] = shot.full || '';
         delete ORIG_CACHE[origCacheKey(card, photoTarget.idx)];
         saveOrigCache();
         if (card.originals) card.originals[photoTarget.idx] = '';
@@ -9096,9 +9364,11 @@ function ensurePhotoInput() {
         let free = -1;
         for (let i = 0; i < 4; i++) { if (!card.photos[i]) { free = i; break; } }
         if (free < 0) break;
-        const url = await readImage(f);
-        if (url) {
-          card.photos[free] = url;
+        const shot = await readImage(f);
+        if (shot && shot.thumb) {
+          card.photos[free] = shot.thumb;
+          card.photoFull = ensurePhotoFull(card);
+          card.photoFull[free] = shot.full || '';
           card.originals[free] = '';            // 本地照片顶替该位，原图地址不再混进 photos
           delete ORIG_CACHE[origCacheKey(card, free)];
           saveOrigCache();
@@ -9121,6 +9391,22 @@ function replacePhoto(cardId, idx) {
   photoTarget = { cardId, idx };
   ensurePhotoInput().click();
 }
+function scaleImgToDataURL(img, max, q) {
+  let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) return '';
+  if (max > 0) {
+    if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+    else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+  }
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.fillStyle = '#0b1220';           // PNG 透明区铺深色底，避免变纯黑
+  cx.fillRect(0, 0, w, h);
+  cx.drawImage(img, 0, 0, w, h);
+  return cv.toDataURL('image/jpeg', q);
+}
+// 上传本地图片：thumb 用来当卡片缩略图（420px 防闪防卡），full 是给「查看原图」的高清版
 function readImage(file) {
   return new Promise(resolve => {
     if (!file || !file.type.startsWith('image/')) return resolve(null);
@@ -9128,14 +9414,19 @@ function readImage(file) {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const max = 420;
-        let w = img.width, h = img.height;
-        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
-        else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
-        const cv = document.createElement('canvas');
-        cv.width = w; cv.height = h;
-        cv.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(cv.toDataURL('image/jpeg', 0.82));
+        const thumb = scaleImgToDataURL(img, 420, 0.82);
+        let full = '';
+        if (STORE_HD) {
+          const longSide = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          // 本身就是 420px 以内的小图：高清版没有意义，直接复用缩略图，避免存两份
+          if (longSide <= 420) full = '';
+          else {
+            // 原图不超过 1600px 就按原分辨率编码，不重采样；超过才缩到 1600
+            full = scaleImgToDataURL(img, longSide <= 1600 ? 0 : 1600, 0.9);
+            if (full && thumb && full.length <= thumb.length * 1.15) full = '';
+          }
+        }
+        resolve({ thumb: thumb, full: full || '' });
       };
       img.onerror = () => resolve(null);
       img.src = reader.result;
@@ -9438,21 +9729,24 @@ function projectData(opts) {
       // 导出前再兜底一次：photos 只放本地 base64，originals 只放在线 URL
       const photos = (c.photos || []).slice(0, 4);
       const originals = (c.originals || []).map(v => typeof v === 'string' ? v : '').slice(0, 4);
+      const photoFull = (c.photoFull || []).map(v => typeof v === 'string' ? v : '').slice(0, 4);
       for (let i = 0; i < 4; i++) {
         if (isHttpUrl(photos[i])) {
           if (!originals[i]) originals[i] = photos[i].trim();
           photos[i] = '';
         }
+        if (!photos[i] || isHttpUrl(photoFull[i])) photoFull[i] = '';   // 高清版只跟本地小图配对
       }
       if (!photos.some(Boolean)) photos.length = 0;
       if (!originals.some(Boolean)) originals.length = 0;
+      if (!photoFull.some(Boolean)) photoFull.length = 0;
       return {
       id: c.id, name: c.name,
       height: c.height, weight: c.weight,
       lineage: c.lineage, nationality: c.nationality, birthday: c.birthday,
       zodiac: c.zodiac, zodiacThai: c.zodiacThai,
       school: c.school, company: c.company,
-      photos: photos, photoMode: c.photoMode, photoIdx: c.photoIdx, originals: originals,
+      photos: photos, photoFull: photoFull, photoMode: c.photoMode, photoIdx: c.photoIdx, originals: originals,
       videoUrl: c.videoUrl,
       videoStart: normalizeVideoStop(c.videoStart),
       videoStop: normalizeVideoStop(c.videoStop),
@@ -10540,6 +10834,7 @@ function questionFingerprint(data) {
       lineage: c.lineage, nationality: c.nationality, birthday: c.birthday,
       zodiac: c.zodiac, zodiacThai: c.zodiacThai, school: c.school, company: c.company,
       photos: Array.isArray(c.photos) ? c.photos.map(photoSig) : [],
+      photoFull: Array.isArray(c.photoFull) ? c.photoFull.map(photoSig) : [],
       originals: Array.isArray(c.originals) ? c.originals.map(v => String(v || '')) : [],
       photoMode: c.photoMode, photoIdx: c.photoIdx,
       videoUrl: c.videoUrl, videoStart: c.videoStart, videoStop: c.videoStop,
@@ -10937,11 +11232,20 @@ async function openRemoteProject(remote, preloaded, quiet, opts) {
 }
 
 // 自动发现同目录下的项目清单（配合 GitHub Pages 仓库使用）
+const REMOTE_MANIFEST_URL = 'https://satoko-ashe.github.io/CP_line/projects.json';
+const REMOTE_MANIFEST_FALLBACK = 'https://raw.githubusercontent.com/satoko-ashe/CP_line/main/projects.json';
 async function autoLoadManifest(opts) {
-  if (!/^https?:/i.test(location.protocol)) return false;   // file:// 无法 fetch
-  for (const name of ['projects.json', 'manifest.json']) {
-    let url;
-    try { url = new URL(name, location.href).href; } catch (e) { continue; }
+  // 先试同目录清单（网页版 / Pages），再回落到固定仓库地址（exe 只能走这里）
+  const urls = [];
+  if (/^https?:/i.test(location.protocol)) {
+    for (const name of ['projects.json', 'manifest.json']) {
+      try { urls.push(new URL(name, location.href).href); } catch (e) {}
+    }
+  }
+  if (IS_DESKTOP_SHELL || /^https?:/i.test(location.protocol)) {
+    [REMOTE_MANIFEST_URL, REMOTE_MANIFEST_FALLBACK].forEach(u => { if (urls.indexOf(u) < 0) urls.push(u); });
+  }
+  for (const url of urls) {
     try {
       const res = await fetch(url, { cache: 'no-store', referrerPolicy: 'no-referrer' });
       if (!res.ok) continue;                                  // 没有清单就继续本地存档
@@ -10962,7 +11266,7 @@ async function openRemotePicker() {
     await openRemoteProject(remote, null, false, { keepCurrent: true, alwaysPicker: true });
     return;
   }
-  if (!/^https?:/i.test(location.protocol)) {
+  if (!/^https?:/i.test(location.protocol) && !IS_DESKTOP_SHELL) {
     toast('本地文件模式无法读取 projects.json；请用 http(s) 地址打开，或改用「导入项目」');
     return;
   }
@@ -12321,6 +12625,15 @@ function bindEvents() {
       else toast('当前不是 WiFi，已勾选但不会自动拉取；可点「一键拉取」手动加载');
     }
   });
+  const chkHd = $('#storeHdChk');
+  if (chkHd) {
+    chkHd.checked = STORE_HD;
+    chkHd.addEventListener('change', () => {
+      STORE_HD = chkHd.checked;
+      try { localStorage.setItem(STORE_HD_KEY, STORE_HD ? '1' : '0'); } catch (e) {}
+      toast(STORE_HD ? '已开启：之后上传的本地照片会另存高清版（查看原图更清晰）' : '已关闭：之后上传的本地照片只存小图，项目文件更小');
+    });
+  }
   const btnPullProject = $('#btnPullProject');
   if (btnPullProject) btnPullProject.addEventListener('click', () => {
     if (remoteBusy) { toast('正在检查远程更新，请稍候…'); return; }
@@ -12558,6 +12871,17 @@ function bindEvents() {
    启动
    ========================================================= */
 async function initApp() {
+  // exe：窗口标题栏已经有「趣味CP连线游戏」，导航栏只留 💞，避免重复
+  if (IS_DESKTOP_SHELL) {
+    const brand = document.querySelector('.brand');
+    if (brand) { brand.textContent = '💞'; brand.title = '趣味CP连线游戏'; }
+  }
+  const bdMask = $('#batchDlMask');
+  if (bdMask) {
+    const bdClose = $('#batchDlClose');
+    if (bdClose) bdClose.addEventListener('click', () => closeBatchDownload());
+    bdMask.addEventListener('click', e => { if (e.target === bdMask) closeBatchDownload(); });
+  }
   setProjNameDisplay(state.projectName);
   bindEvents();
   bindInfoHideUI();
