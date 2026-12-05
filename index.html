@@ -1560,7 +1560,8 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <button class="btn-ghost" id="btnExportR">📊 导出答题记录(含评分)</button>
         <button class="btn-ghost" id="btnPrint">🖨 导出 PDF</button>
       </div>
-      <div class="ps-note" style="margin-top:8px">📌 导入以「文件名」为项目名，改文件名再导入即可。</div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="exportHdChk" checked> 导出项目文件时包含本地高清图（有原图直链的自动跳过，只用小图 + 原图）</label>
+      <div class="ps-note">📌 导入以「文件名」为项目名，改文件名再导入即可。</div>
       <div class="ps-note">📌 答题记录不含卡片：先开题库再导入，按玩家名合并；🔐 带密码题库导出需验证原密码。</div>
     </section>
     <section>
@@ -3093,6 +3094,33 @@ async function saveLocalVideo(url, file) {
   LOCAL_VIDEOS.set(key, item);
   return item;
 }
+// 文件夹关联的真实文件被系统删掉后：清掉关联，按钮回到「未下载」
+async function pruneMissingDirVideos() {
+  const gone = [];
+  LOCAL_VIDEOS.forEach((v, k) => {
+    if (!v || v.source !== 'dir' || !v.fileHandle) return;
+    gone.push(k);
+  });
+  if (!gone.length) return 0;
+  let dead = 0;
+  for (const k of gone) {
+    const v = LOCAL_VIDEOS.get(k);
+    try { await v.fileHandle.getFile(); }
+    catch (e) {
+      const nm = (e && e.name) || '';
+      if (nm === 'NotFoundError' || /not found|does not exist/i.test((e && e.message) || '')) {
+        LOCAL_VIDEOS.delete(k);
+        dead++;
+      }
+    }
+  }
+  if (dead) {
+    refreshLocalVideoButtons();
+    try { renderBatchDownload(); } catch (e) {}
+    toast('检测到 ' + dead + ' 个关联的视频文件已被删除，状态已更新为「未下载」');
+  }
+  return dead;
+}
 async function removeLocalVideo(url) {
   const key = videoCacheKey(url);
   if (!key) return;
@@ -3264,7 +3292,7 @@ function setupDownloadEntries() {
       b.addEventListener('click', e => { e.stopPropagation(); fn(); });
       return b;
     };
-    const client = mk('ps-dl-client', '💻', '💻 下载客户端（蓝奏云，含 exe / 以后可能有 apk）', openClientDownload);
+    const client = mk('ps-dl-client', '💻', '💻 下载客户端（蓝奏云：Windows exe / 安卓 apk）', openClientDownload);
     const web = mk('ps-dl-web', '🌐', '🌐 打开网页版（不用安装，在线玩）', () => {
       const w = openExternalUrl(WEB_DL_URL);
       if (!w) toast('已在新标签页打开网页版');
@@ -3849,6 +3877,8 @@ function restoreSnapshot(saved) {
   if (!saved || !saved.project) return false;
   loadProject(saved.project);
   if (saved.projectId) state.projectId = saved.projectId;
+  // projectId 恢复后再对齐一次：原图缓存键依赖 projectId，先后顺序不同会错位
+  alignOrigCache();
   if (Array.isArray(saved.players) && saved.players.length) {
     state.players = saved.players.slice(0, MAX_PLAYERS).map((p, i) => ({
       id: p.id || ('p' + i), name: p.name || ('玩家' + (i + 1)),
@@ -6784,6 +6814,13 @@ let AUTO_ORIG = (function () {
   } catch (e) { return true; }
 })();
 // 本地照片是否额外存一份高清（查看原图用）；默认开，关掉后项目文件更小
+const EXPORT_HD_KEY = 'cp.exportHd';
+let EXPORT_HD = (function () {
+  try {
+    const v = localStorage.getItem(EXPORT_HD_KEY);
+    return v === null ? true : v === '1';   // 默认带高清；有原图直链时仍会自动跳过
+  } catch (e) { return true; }
+})();
 const STORE_HD_KEY = 'cp.storeHd';
 let STORE_HD = (function () {
   try {
@@ -7044,6 +7081,22 @@ function pullAllOriginals(quiet) {
     return done;
   }).finally(() => { ORIG_PULLING = null; });
   return ORIG_PULLING;
+}
+// 项目载入后对齐原图缓存：缓存里的 URL 必须和项目文件里的 originals 完全一致，
+// 否则（旧版本的旧链接 / 换了原图地址）一律丢掉，避免「查看原图」跳到不知哪来的图。
+function alignOrigCache() {
+  if (!state || !Array.isArray(state.cards)) return;
+  let dropped = 0;
+  state.cards.forEach(card => {
+    if (!card) return;
+    for (let i = 0; i < 4; i++) {
+      const key = origCacheKey(card, i);
+      if (!ORIG_CACHE[key]) continue;
+      const explicit = (card.originals && card.originals[i]) ? String(card.originals[i]).trim() : '';
+      if (!explicit || ORIG_CACHE[key] !== explicit) { delete ORIG_CACHE[key]; dropped++; }
+    }
+  });
+  if (dropped) saveOrigCache();
 }
 function applyOrigCache() {
   // 原图缓存只用于「查看原图」加速；显示降级走 photoSrcAt，绝不把 URL 写回 photos
@@ -9735,7 +9788,8 @@ function projectData(opts) {
           if (!originals[i]) originals[i] = photos[i].trim();
           photos[i] = '';
         }
-        if (!photos[i] || isHttpUrl(photoFull[i])) photoFull[i] = '';   // 高清版只跟本地小图配对
+        // 高清版只跟本地小图配对；有原图直链（URL 优先）或作者关掉「导出含高清」时不写
+        if (!photos[i] || isHttpUrl(photoFull[i]) || originals[i] || !EXPORT_HD) photoFull[i] = '';
       }
       if (!photos.some(Boolean)) photos.length = 0;
       if (!originals.some(Boolean)) originals.length = 0;
@@ -10137,6 +10191,7 @@ function loadProject(data) {
   matchSlotA = null; matchSlotB = null; matchSlotA_photoIdx = 0; matchSlotB_photoIdx = 0;
   matchSlotA_mode = 'single'; matchSlotB_mode = 'single';
   globalPairingRef = null;
+  alignOrigCache();
   applyOrigCache();
   hydrateOriginalCache();
   // 设置面板勾选「一键预加载原图」且当前是 WiFi / 电脑网络时，打开项目后自动补齐原图
@@ -10834,7 +10889,6 @@ function questionFingerprint(data) {
       lineage: c.lineage, nationality: c.nationality, birthday: c.birthday,
       zodiac: c.zodiac, zodiacThai: c.zodiacThai, school: c.school, company: c.company,
       photos: Array.isArray(c.photos) ? c.photos.map(photoSig) : [],
-      photoFull: Array.isArray(c.photoFull) ? c.photoFull.map(photoSig) : [],
       originals: Array.isArray(c.originals) ? c.originals.map(v => String(v || '')) : [],
       photoMode: c.photoMode, photoIdx: c.photoIdx,
       videoUrl: c.videoUrl, videoStart: c.videoStart, videoStop: c.videoStop,
@@ -10848,10 +10902,10 @@ function questionFingerprint(data) {
     cards: cards,
     pairCount: data.pairCount,
     globalPhotoMode: data.globalPhotoMode,
-    hideAttrs: data.hideAttrs === true,
-    lock: data.lock ? { v: data.lock.v || 1, salt: data.lock.salt || '', hash: data.lock.hash || '' } : null
+    hideAttrs: data.hideAttrs === true
   };
-  return 'q' + shortHash32(JSON.stringify(payload));
+  // qv2：不再把本地高清图 / 密码锁算进题面指纹（它们不是题目内容，改了就误报「题面改动」）
+  return 'qv2' + shortHash32(JSON.stringify(payload));
 }
 function remoteMetaChanged(oldMeta, newMeta) {
   if (!oldMeta || !newMeta) return false;
@@ -10883,11 +10937,18 @@ function checkRemoteFreshness(e, cache) {
       if (!remoteQ) remoteQ = String(await fetchRemoteQuestionHash(e.url) || '').trim().toLowerCase();
       if (!remoteQ) return;
       const cachedQ = cache.questionHash || questionFingerprint(cache.data);
-      if (remoteQ === cachedQ) return;
+      const localQ = questionFingerprint(cache.data);
+      // 本地重算一遍再比：导出的指纹可能来自旧算法（含高清图/密码锁），不该误报
+      if (remoteQ === cachedQ || remoteQ === localQ) return;
+      // 旧版指纹（q 开头）没法可靠比较，宁可静默，交给用户手动「拉取在线项目」
+      if (!/^qv2/.test(remoteQ)) return;
+      const skipKey = 'cp.rqSkip:' + String(state.projectId || '') + ':' + remoteQ;
+      try { if (localStorage.getItem(skipKey) === '1') return; } catch (err) {}
       askConfirm('远程题库有更新',
         '检测到「' + (e.sub || e.name || '远程文件') + '」的题面内容有改动，是否重新下载最新版本？' +
         '重新下载会覆盖当前打开的项目，未导出的改动请先导出。',
-        '重新拉取', async () => { await loadRemoteEntry(e, { force: true }); });
+        '重新拉取', async () => { await loadRemoteEntry(e, { force: true }); },
+        () => { try { localStorage.setItem(skipKey, '1'); } catch (err) {} }, '暂不');
     } catch (err) {}
   }, 450);
 }
@@ -12634,6 +12695,15 @@ function bindEvents() {
       toast(STORE_HD ? '已开启：之后上传的本地照片会另存高清版（查看原图更清晰）' : '已关闭：之后上传的本地照片只存小图，项目文件更小');
     });
   }
+  const chkExpHd = $('#exportHdChk');
+  if (chkExpHd) {
+    chkExpHd.checked = EXPORT_HD;
+    chkExpHd.addEventListener('change', () => {
+      EXPORT_HD = chkExpHd.checked;
+      try { localStorage.setItem(EXPORT_HD_KEY, EXPORT_HD ? '1' : '0'); } catch (e) {}
+      toast(EXPORT_HD ? '导出时将带上本地高清图（有原图直链的图仍只导小图）' : '导出时只导小图：项目文件更小，浏览也不卡');
+    });
+  }
   const btnPullProject = $('#btnPullProject');
   if (btnPullProject) btnPullProject.addEventListener('click', () => {
     if (remoteBusy) { toast('正在检查远程更新，请稍候…'); return; }
@@ -12918,6 +12988,10 @@ async function initApp() {
   document.body.dataset.role = state.role;
 }
 
+window.addEventListener('focus', () => { pruneMissingDirVideos(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pruneMissingDirVideos(); });
+// 浏览器没有文件系统监听，只能轻量轮询：页面可见时每 30 秒复查一次关联文件是否还在
+setInterval(() => { if (!document.hidden) pruneMissingDirVideos(); }, 30000);
 window.addEventListener('orientationchange', () => {
   rotateDismissed = false;
   setTimeout(checkOrientation, 400);
