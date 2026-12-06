@@ -3201,24 +3201,37 @@ async function scanVideoDir(interactive) {
   }
   return added;
 }
-// 一次性清掉浏览器里的视频缓存（只删副本，磁盘上的文件不动）
-async function clearBrowserVideoCache() {
-  const keys = [];
-  LOCAL_VIDEOS.forEach((v, k) => { if (v && v.source !== 'dir') keys.push(k); });
-  let freed = 0;
-  for (const k of keys) {
-    const v = LOCAL_VIDEOS.get(k);
-    if (v) {
-      freed += v.size || 0;
-      if (v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
-    }
-    LOCAL_VIDEOS.delete(k);
-    await delFromDB(LOCAL_VIDEO_PREFIX + k);
-  }
-  refreshLocalVideoButtons();
-  toast(keys.length
-    ? '已清掉浏览器里的 ' + keys.length + ' 个视频缓存（' + fmtVideoSize(freed) + '），磁盘文件没动'
-    : '浏览器里没有视频缓存');
+// 网页版：清空本项目所有视频（链接 + 浏览器缓存），磁盘下载的文件不动
+async function clearProjectVideoRecords() {
+  const jobs = collectVideoJobs();
+  if (!jobs.length) { toast('当前项目没有视频'); return; }
+  const keys = Array.from(new Set(jobs.map(j => videoCacheKey(j.url)).filter(Boolean)));
+  askConfirm('清空本项目所有视频',
+    '会清空当前项目里的所有视频链接和浏览器缓存（已下载状态回到“未下载”），但不会删除你下载到磁盘的文件；文件仍在你自己的下载文件夹里，方便手动整理。',
+    '清空本项目视频', async () => {
+      // 1) 清掉当前项目里的视频链接（个人视频 + 大礼包）
+      (state.cards || []).forEach(c => { if (c) c.videoUrl = ''; });
+      const gifts = (state.answers && state.answers.gifts) || null;
+      if (gifts) Object.keys(gifts).forEach(k => { gifts[k] = (gifts[k] || []).map(() => ''); });
+      if (typeof editingCard !== 'undefined' && editingCard) editingCard.videoUrl = '';
+      const info = $('#info_videoUrl'); if (info) info.value = '';
+      [1, 2, 3].forEach(i => { const el = $('#giftUrl' + i); if (el) el.value = ''; });
+      // 2) 清掉这些视频的浏览器缓存（只删副本，不动磁盘）
+      let cleared = 0, freed = 0;
+      for (const k of keys) {
+        const v = LOCAL_VIDEOS.get(k);
+        if (!v) continue;
+        freed += v.size || 0;
+        if (v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
+        LOCAL_VIDEOS.delete(k);
+        if (v.source !== 'dir') await delFromDB(LOCAL_VIDEO_PREFIX + k);
+        cleared++;
+      }
+      try { if (typeof renderAll === 'function') renderAll({}); } catch (e) {}
+      refreshLocalVideoButtons();
+      try { renderBatchDownload(); } catch (e) {}
+      toast('已清空本项目 ' + jobs.length + ' 条视频（链接 + 缓存' + (cleared ? '，释放 ' + fmtVideoSize(freed) : '') + '），磁盘文件未动');
+    }, null, '取消');
 }
 
 /* ========== 下载入口：网页版 / 客户端（蓝奏云文件夹） ========== */
@@ -3564,8 +3577,8 @@ function renderBatchDownload() {
       const b2 = document.createElement('button');
       b2.className = 'btn-ghost';
       b2.type = 'button';
-      b2.textContent = '🗑 清空视频缓存';
-      b2.addEventListener('click', () => { clearBrowserVideoCache(); setTimeout(renderBatchDownload, 400); });
+      b2.textContent = '🧹 清空本项目视频';
+      b2.addEventListener('click', () => { clearProjectVideoRecords(); setTimeout(renderBatchDownload, 400); });
       ops.appendChild(b2);
     }
   }
@@ -3575,7 +3588,7 @@ function renderBatchDownload() {
       ? ('共 <b>' + jobs.length + '</b> 条视频（个人 ' + cardsN + ' · 大礼包 ' + giftN + '），本机已有 <b>' + cachedN + '</b> 条。')
       : '当前项目还没填任何视频链接。';
     tip.innerHTML = head + '<br>' + (IS_DESKTOP_SHELL
-      ? 'exe 会自动排队下到同一个文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
+      ? 'exe 会自动排队下到当前项目同名文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
       : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
   }
 
