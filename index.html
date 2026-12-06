@@ -6172,6 +6172,12 @@ function drawLines() {
   const svg = document.getElementById('lineLayer');
   if (!svg) return;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
+  // 先归零再量宽：全屏时 SVG 会被拉到整屏宽，恢复窗口后 scrollWidth 仍被旧 SVG 撑大，
+  // Math.max(clientWidth, scrollWidth) 会自锁在旧宽度，留下横向滚动条和右侧空白。
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.style.width = '0px';
+  svg.style.height = '0px';
   const W = Math.max(gv.clientWidth, gv.scrollWidth), H = gv.clientHeight;
   if (!W || !H) return;
   svg.setAttribute('width', W);
