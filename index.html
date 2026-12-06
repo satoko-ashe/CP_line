@@ -1544,7 +1544,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <button class="btn-ghost" id="btnPullOrig">⬇ 立即拉取原图</button>
         <button class="btn-ghost" id="btnClearOrig">🗑 清除原图缓存</button>
       </div>
-      <div class="ps-note">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。<br>🖼 卡片 / 浏览用 420px 小图防闪、省流量；「查看原图」优先用本地高清版（≤1600px），没有高清版则退回小图。关掉上面的高清选项后新传的图只存小图，项目文件更小。</div>
+      <div class="ps-note">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。<br>🖼 卡片 / 浏览用 420px 小图防闪、省流量；「查看原图」优先直连 URL 原图，没有 URL 才用本地高清（≤1600px），再退回小图；点卡槽图片看的是「查看大图」，优先缓存副本 / 本地高清，不拉 URL。关掉上面的高清选项后新传的图只存小图；不过只要一选本地图，会自动把「另存高清版」重新打开，防止忘记。有 URL 原图时导出自动跳过本地高清。</div>
     </section>
     <section>
       <h3>文件 & 导出</h3>
@@ -5348,8 +5348,8 @@ function makePhotoBox(card, override) {
       tools.appendChild(mBtn);
       const oBtn = document.createElement('button');
       oBtn.textContent = '⤢';
-      oBtn.title = '左右切换查看四宫格原图（点击才拉取）';
-      oBtn.addEventListener('click', e => { e.stopPropagation(); openOriginalGallery(card, currentPhotoIdx()); });
+      oBtn.title = '左右切换查看原图（直连原图链接 / 本地高清）';
+      oBtn.addEventListener('click', e => { e.stopPropagation(); openOriginalGallery(card, currentPhotoIdx(), true); });
       tools.appendChild(oBtn);
     }
     if (canEdit() && !readonly && !override.slot) {
@@ -7118,11 +7118,24 @@ function originalOf(card, idx) {
   const bySrc = ORIGINALS[local] || '';
   return typeof bySrc === 'string' ? bySrc : '';
 }
+// 点卡槽图片 = 查看大图：优先用已缓存的大图 blob，其次本地高清，最后本地小图；
+// 不主动去拉 URL 原图（那是个人信息面板「查看原图」的事）
 function openPhotoFull(card, idx, fallbackSrc) {
-  // 点大图优先走原图；有 Cache API 缓存时 viewOriginal 直接复用，不再重复拉取
-  if (originalOf(card, idx)) { viewOriginal(card, idx); return; }
-  const fallback = fallbackSrc || photoSrcAt(card, idx);
-  if (fallback) showFullImage(fallback);
+  const url = originalOf(card, idx);
+  const local = hdPhotoAt(card, idx) || fallbackSrc || photoSrcAt(card, idx);
+  if (url) {
+    cachedOriginalObjectUrl(url).then(obj => {
+      if (obj) { showFullImage(obj); return; }
+      if (local) {
+        const pureUrl = isHttpUrl(local);
+        showFullImage(local);
+        // 纯 URL 项目：没有本地图可降级，大图本来就等于原图，不用提示
+        if (!pureUrl) toast('这张还没缓存大图，先显示本地图；要看原图请到个人信息面板点「查看原图」');
+      }
+    }).catch(() => { if (local) showFullImage(local); });
+    return;
+  }
+  if (local) showFullImage(local);
 }
 let origViewerState = null;   // { card, slots, index, gallery }
 let origLoadToken = 0;
@@ -7174,7 +7187,7 @@ function origShowSlot() {
   showOrigNav();
   const slot = st.slots[st.index];
   if (!slot) return;
-  viewOriginalCore(st.card, slot.idx);
+  viewOriginalCore(st.card, slot.idx, st.net);
 }
 function stepOrigViewer(d) {
   const st = origViewerState;
@@ -7182,7 +7195,7 @@ function stepOrigViewer(d) {
   st.index = (st.index + d + st.slots.length) % st.slots.length;
   origShowSlot();
 }
-async function viewOriginalCore(card, idx) {
+async function viewOriginalCore(card, idx, forceNet) {
   const v = $('#origView'), img = $('#origImg'), msg = $('#origMsg');
   if (!v || !img || !msg) return;
   const token = ++origLoadToken;
@@ -7201,7 +7214,8 @@ async function viewOriginalCore(card, idx) {
       '<span style="font-size:11px;color:#64748b">在 originals.json 里加一条：{"' + (card.id + 1) + '":["原图直链1","原图直链2"]}</span>';
     return;
   }
-  const cachedObj = await cachedOriginalObjectUrl(url);
+  // 查看原图：直接读 URL 原图，跳过本地缓存副本（缓存可能是旧的/降级的）
+  const cachedObj = forceNet ? '' : await cachedOriginalObjectUrl(url);
   if (token !== origLoadToken) return;
   if (cachedObj) {
     img.src = cachedObj; img.style.display = 'block'; msg.style.display = 'none';
@@ -7235,21 +7249,21 @@ async function viewOriginalCore(card, idx) {
 function viewOriginal(card, idx) {
   const slots = photoSlots(card, true);
   if (!slots.length) {
-    origViewerState = { card: card, slots: [{ idx: idx }], index: 0, gallery: false };
+    origViewerState = { card: card, slots: [{ idx: idx }], index: 0, gallery: false, net: false };
   } else {
     let pos = slots.findIndex(s => s.idx === idx);
     if (pos < 0) pos = 0;
-    origViewerState = { card: card, slots: slots, index: pos, gallery: false };
+    origViewerState = { card: card, slots: slots, index: pos, gallery: false, net: false };
   }
   origShowSlot();
 }
 // 按钮小图标：进入四宫格原图浏览，左右循环切换
-function openOriginalGallery(card, startIdx) {
+function openOriginalGallery(card, startIdx, forceNet) {
   const slots = photoSlots(card, true);
   if (!slots.length) { viewOriginal(card, startIdx); return; }
   let pos = slots.findIndex(s => s.idx === startIdx);
   if (pos < 0) pos = 0;
-  origViewerState = { card: card, slots: slots, index: pos, gallery: true };
+  origViewerState = { card: card, slots: slots, index: pos, gallery: true, net: !!forceNet };
   origShowSlot();
 }
 
@@ -8123,7 +8137,8 @@ function renderCiPhoto(card) {
     const previewIdx = emptyOrigIdx >= 0 ? emptyOrigIdx : (grid ? slots[0].idx : slots[idx].idx);
     // 先把右侧正在输入的直链提交，否则刚填的地址点「查看原图」会读不到
     commitOrigDraft(card, false);
-    openOriginalGallery(card, previewIdx);
+    // 个人信息面板的「查看原图」= 直连 URL 原图 / 本地高清 base64，不用缓存副本
+    openOriginalGallery(card, previewIdx, true);
   });
   box.appendChild(oBtn);
 
@@ -9403,6 +9418,7 @@ function ensurePhotoInput() {
     const card = state.cards.find(c => c.id === photoTarget.cardId);
     if (!card) return;
     if (photoTarget.idx !== null && photoTarget.idx !== undefined) {
+      ensureStoreHdForLocal();
       const shot = await readImage(files[0]);
       if (shot && shot.thumb) {
         card.photos[photoTarget.idx] = shot.thumb;
@@ -9417,6 +9433,7 @@ function ensurePhotoInput() {
         let free = -1;
         for (let i = 0; i < 4; i++) { if (!card.photos[i]) { free = i; break; } }
         if (free < 0) break;
+        ensureStoreHdForLocal();
         const shot = await readImage(f);
         if (shot && shot.thumb) {
           card.photos[free] = shot.thumb;
@@ -9458,6 +9475,15 @@ function scaleImgToDataURL(img, max, q) {
   cx.fillRect(0, 0, w, h);
   cx.drawImage(img, 0, 0, w, h);
   return cv.toDataURL('image/jpeg', q);
+}
+// 选本地图时自动打开「另存高清版」：避免上个项目用 URL 关掉后，这个项目忘了开
+function ensureStoreHdForLocal() {
+  if (STORE_HD) return;
+  STORE_HD = true;
+  try { localStorage.setItem(STORE_HD_KEY, '1'); } catch (e) {}
+  const chk = document.getElementById('storeHdChk');
+  if (chk) chk.checked = true;
+  toast('已自动开启「另存高清版」：本地原图会多存一份高清，查看原图才是大图');
 }
 // 上传本地图片：thumb 用来当卡片缩略图（420px 防闪防卡），full 是给「查看原图」的高清版
 function readImage(file) {
