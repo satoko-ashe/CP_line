@@ -7146,24 +7146,60 @@ function originalOf(card, idx) {
   const bySrc = ORIGINALS[local] || '';
   return typeof bySrc === 'string' ? bySrc : '';
 }
-// 点卡槽图片 = 查看大图：优先用已缓存的大图 blob，其次本地高清，最后本地小图；
-// 不主动去拉 URL 原图（那是个人信息面板「查看原图」的事）
-function openPhotoFull(card, idx, fallbackSrc) {
+// 本地高清 dataURL 转 blob URL：查看大图统一用 blob:null，避免把整段 base64
+// 塞进 img.src 造成卡顿；iPhone / exe / Android file 环境下会显示为 blob:null。
+let PHOTO_BLOB_URLS = Object.create(null);
+function dataUrlToBlob(dataUrl) {
+  const m = String(dataUrl || '').match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+  if (!m) return null;
+  try {
+    const mime = m[1] || 'image/jpeg';
+    const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+    let n = raw.length;
+    const u8 = new Uint8Array(n);
+    for (let i = 0; i < n; i++) u8[i] = raw.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  } catch (e) { return null; }
+}
+function localPhotoBlobUrl(src, card, idx) {
+  const s = String(src || '');
+  if (!s || isHttpUrl(s) || /^blob:/i.test(s)) return s;
+  if (!/^data:image\//i.test(s)) return s;
+  const key = String(state.projectId || '') + ':' + (card ? card.id : '') + ':' + idx + ':' + s.length + ':' + s.slice(-24);
+  if (PHOTO_BLOB_URLS[key]) return PHOTO_BLOB_URLS[key];
+  const blob = dataUrlToBlob(s);
+  if (!blob) return s;
+  try { PHOTO_BLOB_URLS[key] = URL.createObjectURL(blob); return PHOTO_BLOB_URLS[key]; }
+  catch (e) { return s; }
+}
+let fullOpenToken = 0;
+// 点卡槽图片 = 查看大图：优先 URL 原图的缓存 blob；其次本地高清转 blob；最后缩略图。
+// 纯 URL 项目没有本地图时，大图直接等于原图。查看原图仍走 URL 直连 / 本地高清 base64。
+async function openPhotoFull(card, idx, fallbackSrc) {
+  const token = ++fullOpenToken;
   const url = originalOf(card, idx);
-  const local = hdPhotoAt(card, idx) || fallbackSrc || photoSrcAt(card, idx);
+  const hd = hdPhotoAt(card, idx);
+  const thumb = fallbackSrc || photoSrcAt(card, idx);
   if (url) {
-    cachedOriginalObjectUrl(url).then(obj => {
-      if (obj) { showFullImage(obj); return; }
-      if (local) {
-        const pureUrl = isHttpUrl(local);
-        showFullImage(local);
-        // 纯 URL 项目：没有本地图可降级，大图本来就等于原图，不用提示
-        if (!pureUrl) toast('这张还没缓存大图，先显示本地图；要看原图请到个人信息面板点「查看原图」');
-      }
-    }).catch(() => { if (local) showFullImage(local); });
+    const cached = await cachedOriginalObjectUrl(url);
+    if (token !== fullOpenToken) return;
+    if (cached) { showFullImage(cached); return; }
+    // 有本地高清先垫上，避免等网络时空白；随后再换成 URL 原图的 blob。
+    if (hd) {
+      showFullImage(localPhotoBlobUrl(hd, card, idx));
+      try {
+        const obj = await fetchOriginalToCache(url);
+        if (token === fullOpenToken && obj) showFullImage(obj);
+      } catch (e) {}
+      return;
+    }
+    // 纯 URL 项目：查看大图就是查看原图，直接显示 URL。
+    if (thumb) { showFullImage(/^data:image\//i.test(thumb) ? localPhotoBlobUrl(thumb, card, idx) : httpsSafeUrl(thumb)); return; }
+    showFullImage(httpsSafeUrl(url));
     return;
   }
-  if (local) showFullImage(local);
+  if (hd) { showFullImage(localPhotoBlobUrl(hd, card, idx)); return; }
+  if (thumb) { showFullImage(/^data:image\//i.test(thumb) ? localPhotoBlobUrl(thumb, card, idx) : httpsSafeUrl(thumb)); }
 }
 let origViewerState = null;   // { card, slots, index, gallery }
 let origLoadToken = 0;
@@ -7193,6 +7229,7 @@ function showFullImage(src) {
   hideOrigNav();
   msg.style.display = 'none';
   img.style.display = 'block';
+  img.referrerPolicy = 'no-referrer';
   if (img.getAttribute('src') !== src) img.src = src;
   v.classList.add('show');
 }
@@ -7200,6 +7237,7 @@ function closeOriginal() {
   const v = $('#origView');
   if (!v) return;
   origLoadToken++;
+  fullOpenToken++;
   origViewerState = null;
   hideOrigNav();
   v.classList.remove('show');
@@ -7242,13 +7280,8 @@ async function viewOriginalCore(card, idx, forceNet) {
       '<span style="font-size:11px;color:#64748b">在 originals.json 里加一条：{"' + (card.id + 1) + '":["原图直链1","原图直链2"]}</span>';
     return;
   }
-  // 查看原图：直接读 URL 原图，跳过本地缓存副本（缓存可能是旧的/降级的）
-  const cachedObj = forceNet ? '' : await cachedOriginalObjectUrl(url);
-  if (token !== origLoadToken) return;
-  if (cachedObj) {
-    img.src = cachedObj; img.style.display = 'block'; msg.style.display = 'none';
-    return;
-  }
+  // 查看原图：只用 URL 原图直连或本地高清 base64，绝不使用 blob 缓存副本
+  // （缓存可能是旧图 / 降级图；原图按钮必须看到真正的原图）。
   msg.innerHTML = '<span>正在拉取原图…</span>';
   const probe = new Image();
   // 关键：拉 QQ / 相册图不能带 Referer，否则会被防盗链挡掉；网页挂 https 也一样
@@ -12070,7 +12103,14 @@ function toggleRecording() {
     mediaRecorder.stop();
     return;
   }
-  startRecording();
+  // 先把“是否录麦克风”问清楚，再进入系统/浏览器的共享画面与共享音频选择。
+  askConfirm('录屏声音设置',
+    '是否同时录制麦克风？\n\n「开启麦克风」会录入你的解说或环境声；「仅画面」不会请求麦克风权限。\n接下来系统还会弹出共享画面和「共享音频」的选择。',
+    '开启麦克风',
+    () => startRecording(true),
+    () => startRecording(false),
+    '仅画面');
+  setTimeout(() => { const t = $('#cfText'); if (t) t.style.whiteSpace = 'pre-wrap'; }, 0);
 }
 // 把系统 / 标签页声音和麦克风混合成一条录音轨道；只有一路时直接使用。
 function mixRecordingAudio(streams) {
@@ -12091,16 +12131,18 @@ function mixRecordingAudio(streams) {
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return { tracks: dest.stream.getAudioTracks(), ctx, nodes };
 }
-async function startRecording() {
+async function startRecording(useMic) {
   const btn = $('#btnRec');
   let displayStream = null, micStream = null, recStream = null, audioCtx = null;
   try {
     // 浏览器共享窗口：系统 / 标签页声音由“共享音频”勾选决定。
     displayStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
-    // 同时请求麦克风；不授权或没有麦克风时，自动退回只录系统声音。
-    try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
-    } catch (e) { micStream = null; }
+    // 只有用户选了「开启麦克风」才请求麦克风；不授权时自动退回只录系统声音。
+    if (useMic) {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+      } catch (e) { micStream = null; }
+    }
     const systemAudio = displayStream.getAudioTracks().length > 0;
     const micAudio = !!(micStream && micStream.getAudioTracks().length);
     const mix = mixRecordingAudio([displayStream, micStream]);
