@@ -4071,6 +4071,13 @@ async function promptPendingPlayerRestore() {
 /* =========================================================
    数据模型
    ========================================================= */
+// https 页面里 http 图片会被当混合内容拦截；QQ 相册同一路径一般支持 https，先升级再试
+function httpsSafeUrl(u) {
+  try {
+    if (location.protocol === 'https:' && /^http:\/\//i.test(u)) return u.replace(/^http:/i, 'https:');
+  } catch (e) {}
+  return u;
+}
 function isHttpUrl(v) {
   return typeof v === 'string' && /^(https?:)?\/\//i.test(v.trim());
 }
@@ -6808,8 +6815,9 @@ function saveOrigCache() {
 const AUTO_ORIG_KEY = 'cp.autoOrig';
 let AUTO_ORIG = (function () {
   try {
+    // 电脑 / 平板：始终默认预加载（不担心流量）；手机才按 WiFi / 流量判断
+    if (!isPhoneLike()) return true;
     const v = localStorage.getItem(AUTO_ORIG_KEY);
-    // 默认开启：WiFi / 电脑才会真正预加载；手机流量仍由 netAllowsAutoOrig() 拦住
     return v === null ? true : v === '1';
   } catch (e) { return true; }
 })();
@@ -6952,7 +6960,8 @@ function detectNetworkKind() {
   return isPhoneLike() ? 'metered' : 'wifi';
 }
 function detectMeteredNetwork() { return detectNetworkKind() === 'metered'; }
-function netAllowsAutoOrig() { return NET_KIND === 'wifi' || NET_KIND === 'wired'; }
+// 电脑 / 平板（非手机）一律允许预加载；手机仍只在 WiFi / 有线时自动拉
+function netAllowsAutoOrig() { return !isPhoneLike() || NET_KIND === 'wifi' || NET_KIND === 'wired'; }
 let NET_KIND = detectNetworkKind();
 let NET_METERED = NET_KIND === 'metered';
 function syncAutoOrigChk() {
@@ -7223,11 +7232,19 @@ async function viewOriginalCore(card, idx, forceNet) {
   }
   msg.innerHTML = '<span>正在拉取原图…</span>';
   const probe = new Image();
+  // 关键：拉 QQ / 相册图不能带 Referer，否则会被防盗链挡掉；网页挂 https 也一样
+  probe.referrerPolicy = 'no-referrer';
   probe.onload = () => {
     if (token !== origLoadToken) return;
-    img.src = url; img.style.display = 'block'; msg.style.display = 'none';
+    img.referrerPolicy = 'no-referrer';
+    img.src = httpsSafeUrl(url); img.style.display = 'block'; msg.style.display = 'none';
     ORIG_CACHE[origCacheKey(card, idx)] = url;
     saveOrigCache();
+    if (forceNet) {
+      // 查看原图：就停在 URL 本身，不换成 blob 副本；同时用尺寸证明拉到的确实是原图
+      toast('已直连原图：' + (probe.naturalWidth || '?') + '×' + (probe.naturalHeight || '?'));
+      return;
+    }
     fetchOriginalToCache(url).then(obj => {
       if (obj && token === origLoadToken && v.classList.contains('show')) img.src = obj;
     });
@@ -7243,7 +7260,7 @@ async function viewOriginalCore(card, idx, forceNet) {
     msg.innerHTML = '<span>原图加载失败，链接可能已失效</span>' +
       '<a href="' + url + '" target="_blank" rel="noopener">直接打开链接</a>';
   };
-  probe.src = url;
+  probe.src = httpsSafeUrl(url);
 }
 // 单张：点某一张图片时，只看这一张
 function viewOriginal(card, idx) {
