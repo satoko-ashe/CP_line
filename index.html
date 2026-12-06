@@ -770,11 +770,20 @@ main{
 .bd-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 /* 查看原图 */
 #origView{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;
-  background:rgba(2,6,23,.94);backdrop-filter:blur(4px);padding:18px}
+  background:rgba(2,6,23,.94);backdrop-filter:blur(4px);padding:0}
 #origView.show{display:flex}
-#origWrap{position:relative;display:flex;align-items:center;justify-content:center;max-width:96vw;max-height:92vh}
-#origImg{max-width:94vw;max-height:86vh;border-radius:14px;box-shadow:0 24px 70px #000;display:none}
-#origMsg{display:flex;flex-direction:column;align-items:center;gap:10px;color:#94a3b8;font-size:13px;text-align:center}
+#origWrap{position:relative;display:block;width:100vw;height:100vh;max-width:none;max-height:none;overflow:auto;scrollbar-width:thin}
+#origImg{max-width:100vw;max-height:100vh;border-radius:0;box-shadow:none;display:none;margin:0 auto;transition:width .12s ease,height .12s ease,margin-top .12s ease;touch-action:pan-x pan-y}
+#origZoom{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;font:600 12px/1 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35);opacity:.55;transition:opacity .2s ease;backdrop-filter:blur(6px)}
+#origView.show #origZoom{display:flex}
+#origZoom:hover,#origZoom:focus-within{opacity:1}
+#origView .orig-view-counter{opacity:.5;transition:opacity .2s ease}
+#origView .orig-view-counter:hover{opacity:1}
+#origView .hint{opacity:.38;transition:opacity .2s ease}
+#origView .hint:hover{opacity:.85}
+#origZoom input[type=range]{width:min(42vw,190px);accent-color:#22d3ee;cursor:pointer}
+#origZoom b{min-width:40px;text-align:right;color:#67e8f9}
+#origMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#94a3b8;font-size:13px;text-align:center;padding:20px}
 #origMsg a{color:#67e8f9;font-size:12px;text-decoration:underline}
 #origView .orig-view-step{position:fixed;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
   background:rgba(15,23,42,.88);border:1px solid #475569;color:#e2e8f0;font-size:24px;line-height:1;
@@ -782,13 +791,13 @@ main{
 #origView .orig-view-step:hover{background:#0e7490;border-color:#22d3ee;color:#fff}
 #origView .orig-view-step.prev{left:18px}
 #origView .orig-view-step.next{right:18px}
-#origView .orig-view-counter{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);
-  padding:4px 12px;border-radius:999px;background:rgba(15,23,42,.82);border:1px solid #334155;
-  color:#94a3b8;font-size:12px;display:none;z-index:3}
+#origView .orig-view-counter{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);
+  padding:4px 12px;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);
+  color:#cbd5e1;font-size:12px;display:none;z-index:3;backdrop-filter:blur(6px)}
 #origClose{position:fixed;top:18px;right:20px;width:38px;height:38px;border-radius:50%;
   background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:16px;z-index:8}
 #origClose:hover{background:#ef4444;color:#fff;border-color:#f87171}
-#origView .hint{position:fixed;left:0;right:0;bottom:16px;text-align:center;color:#64748b;font-size:11px}
+#origView .hint{position:fixed;left:0;right:0;bottom:62px;text-align:center;color:#64748b;font-size:11px}
 @media (max-width:980px){
   .ci-modal{width:96vw;height:94vh;max-height:94vh;border-radius:18px}
   .ci-main{grid-template-columns:minmax(0,1fr) 238px;gap:10px;padding:10px 12px}
@@ -1856,6 +1865,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <button id="origViewNext" class="orig-view-step next" title="下一张">›</button>
     <span id="origViewCounter" class="orig-view-counter"></span>
     <button id="origClose" title="关闭">✕</button>
+    <div id="origZoom"><span>🔍</span><input id="origZoomRange" type="range" min="50" max="300" step="10" value="100" aria-label="缩放图片"><b id="origZoomLabel">100%</b></div>
     <div class="hint">点击空白处关闭</div>
   </div>
 </div>
@@ -7046,9 +7056,12 @@ function hydrateOriginalCache() {
   if (!('caches' in window) || !state || !Array.isArray(state.cards)) return Promise.resolve();
   if (ORIG_HYDRATING) return ORIG_HYDRATING;
   const urls = [];
-  state.cards.forEach(c => (c.originals || []).forEach(u => {
-    if (isHttpUrl(u) && urls.indexOf(u) < 0) urls.push(u);
-  }));
+  state.cards.forEach(c => {
+    for (let i = 0; i < 4; i++) {
+      const u = originalUrlOf(c, i);
+      if (isHttpUrl(u) && urls.indexOf(u) < 0) urls.push(u);
+    }
+  });
   if (!urls.length) return Promise.resolve();
   ORIG_HYDRATING = Promise.all(urls.map(u => cachedOriginalObjectUrl(u))).then(list => {
     if (list.some(Boolean)) renderAll();
@@ -7066,12 +7079,13 @@ function pullAllOriginals(quiet) {
   if (ORIG_PULLING) return ORIG_PULLING;
   const jobs = [];
   state.cards.forEach(c => {
-    (c.originals || []).forEach((u, i) => {
-      if (!u) return;
-      if (IMG_OBJ_URLS[u]) return; // 本次会话已有 blob，不必再拉
-      if (ORIG_CACHE[origCacheKey(c, i)]) return;
+    for (let i = 0; i < 4; i++) {
+      const u = originalUrlOf(c, i);
+      if (!u || !isHttpUrl(u)) continue;
+      if (IMG_OBJ_URLS[u]) continue; // 本次会话已有 blob，不必再拉
+      if (ORIG_CACHE[origCacheKey(c, i)]) continue;
       jobs.push({ card: c, idx: i, url: u });
-    });
+    }
   });
   if (!jobs.length) { if (!quiet) toast('没有待拉取的原图地址'); return Promise.resolve(0); }
   if (!quiet) toast('开始拉取 ' + jobs.length + ' 张原图…');
@@ -7120,7 +7134,7 @@ function alignOrigCache() {
     for (let i = 0; i < 4; i++) {
       const key = origCacheKey(card, i);
       if (!ORIG_CACHE[key]) continue;
-      const explicit = (card.originals && card.originals[i]) ? String(card.originals[i]).trim() : '';
+      const explicit = originalUrlOf(card, i);
       if (!explicit || ORIG_CACHE[key] !== explicit) { delete ORIG_CACHE[key]; dropped++; }
     }
   });
@@ -7129,22 +7143,26 @@ function alignOrigCache() {
 function applyOrigCache() {
   // 原图缓存只用于「查看原图」加速；显示降级走 photoSrcAt，绝不把 URL 写回 photos
 }
-function originalOf(card, idx) {
+// 原始原图地址（不查 ORIG_CACHE）：老项目把链接存在 originals.json 映射里，
+// 没有写进 card.originals；拉取 / 预加载 / 对齐缓存都必须走这里，否则会报“没有可拉取的原图”。
+function originalUrlOf(card, idx) {
   if (!card) return '';
   const local = card.photos && card.photos[idx];
   const explicitOrig = card.originals && card.originals[idx];
-  // 纯文字项目（photos / originals 都为空）绝不能借用上一项目的原图缓存
   if (!local && !explicitOrig) return '';
-  if (explicitOrig) return explicitOrig;
-  const hit = ORIG_CACHE[origCacheKey(card, idx)];
-  if (hit) return hit;
-  // ORIGINALS 只作为本地照片的补充映射，不参与空卡片的降级
+  if (explicitOrig) return String(explicitOrig).trim();
   if (!local) return '';
   const entry = ORIGINALS[String(card.id + 1)];
-  if (Array.isArray(entry)) return entry[idx] || entry[0] || '';
-  if (typeof entry === 'string') return entry;
+  if (Array.isArray(entry)) return (entry[idx] || entry[0] || '').trim();
+  if (typeof entry === 'string') return entry.trim();
   const bySrc = ORIGINALS[local] || '';
-  return typeof bySrc === 'string' ? bySrc : '';
+  return typeof bySrc === 'string' ? bySrc.trim() : '';
+}
+function originalOf(card, idx) {
+  const url = originalUrlOf(card, idx);
+  if (!url) return '';
+  const hit = ORIG_CACHE[origCacheKey(card, idx)];
+  return hit || url;
 }
 // 本地高清 dataURL 转 blob URL：查看大图统一用 blob:null，避免把整段 base64
 // 塞进 img.src 造成卡顿；iPhone / exe / Android file 环境下会显示为 blob:null。
@@ -7175,31 +7193,44 @@ function localPhotoBlobUrl(src, card, idx) {
 let fullOpenToken = 0;
 // 点卡槽图片 = 查看大图：优先 URL 原图的缓存 blob；其次本地高清转 blob；最后缩略图。
 // 纯 URL 项目没有本地图时，大图直接等于原图。查看原图仍走 URL 直连 / 本地高清 base64。
+function showFallbackFull(src, card, idx, token) {
+  if (token !== fullOpenToken || !src) return false;
+  showFullImage(/^data:image\//i.test(src) ? localPhotoBlobUrl(src, card, idx) : httpsSafeUrl(src));
+  return true;
+}
 async function openPhotoFull(card, idx, fallbackSrc) {
   const token = ++fullOpenToken;
   const url = originalOf(card, idx);
   const hd = hdPhotoAt(card, idx);
   const thumb = fallbackSrc || photoSrcAt(card, idx);
+  const fallback = hd || thumb;
   if (url) {
-    const cached = await cachedOriginalObjectUrl(url);
+    let cached = '';
+    try { cached = await cachedOriginalObjectUrl(url); } catch (e) {}
     if (token !== fullOpenToken) return;
     if (cached) { showFullImage(cached); return; }
-    // 有本地高清先垫上，避免等网络时空白；随后再换成 URL 原图的 blob。
-    if (hd) {
-      showFullImage(localPhotoBlobUrl(hd, card, idx));
-      try {
-        const obj = await fetchOriginalToCache(url);
-        if (token === fullOpenToken && obj) showFullImage(obj);
-      } catch (e) {}
-      return;
+    // 关键：不要先显示本地小图，也不要等需要 CORS 的 fetch。
+    // 直接用 img 标签打开 URL 原图（带 no-referrer），这样本地小图 + 原图直链的项目
+    // 在 GitHub Pages 上也能看到真正的大图；fetch 只做后台缓存，失败不影响显示。
+    const img = $('#origImg');
+    let onErr = null;
+    if (fallback && fallback !== url) {
+      onErr = () => {
+        if (token !== fullOpenToken) return;
+        if (onErr) img.removeEventListener('error', onErr);
+        showFallbackFull(fallback, card, idx, token);
+      };
+      img.addEventListener('error', onErr, { once: true });
     }
-    // 纯 URL 项目：查看大图就是查看原图，直接显示 URL。
-    if (thumb) { showFullImage(/^data:image\//i.test(thumb) ? localPhotoBlobUrl(thumb, card, idx) : httpsSafeUrl(thumb)); return; }
     showFullImage(httpsSafeUrl(url));
+    fetchOriginalToCache(url).then(obj => {
+      if (!obj || token !== fullOpenToken) return;
+      if (onErr) img.removeEventListener('error', onErr);
+      showFullImage(obj);
+    }).catch(() => {});
     return;
   }
-  if (hd) { showFullImage(localPhotoBlobUrl(hd, card, idx)); return; }
-  if (thumb) { showFullImage(/^data:image\//i.test(thumb) ? localPhotoBlobUrl(thumb, card, idx) : httpsSafeUrl(thumb)); }
+  if (fallback) showFallbackFull(fallback, card, idx, token);
 }
 let origViewerState = null;   // { card, slots, index, gallery }
 let origLoadToken = 0;
@@ -7220,16 +7251,65 @@ function showOrigNav() {
     ctr.textContent = '第 ' + (st.index + 1) + ' / ' + st.slots.length + ' 张';
   }
 }
+function resetOrigZoom() {
+  const r = $('#origZoomRange'), l = $('#origZoomLabel'), img = $('#origImg');
+  if (r) r.value = 100;
+  if (l) l.textContent = '100%';
+  if (img) { img.style.width = ''; img.style.height = ''; img.style.marginTop = ''; }
+  applyOrigZoom(100);
+}
+function updateOrigHint(v) {
+  const h = document.querySelector('#origView .hint');
+  if (!h) return;
+  h.textContent = (Number(v) === 100) ? '点击空白处关闭' : '缩放中：拖动查看，点 ✕ 关闭';
+}
+function applyOrigZoom(z) {
+  const img = $('#origImg'), l = $('#origZoomLabel'), wrap = $('#origWrap');
+  const v = Math.max(50, Math.min(300, Number(z) || 100));
+  if (l) l.textContent = v + '%';
+  updateOrigHint(v);
+  if (!img || !wrap) return;
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  if (!nw || !nh) return;
+  const cw = wrap.clientWidth || innerWidth || 1;
+  const ch = wrap.clientHeight || innerHeight || 1;
+  // 先按“整图适应全屏”算基准尺寸，再按百分比真正改变图片的宽高（不用 transform），
+  // 这样滚动区域会跟着变大，300% 时上下左右都能滚到，不会只卡在中间局部。
+  const fit = Math.min(cw / nw, ch / nh);
+  const baseW = nw * fit, baseH = nh * fit;
+  const w = baseW * (v / 100), h = baseH * (v / 100);
+  img.style.maxWidth = 'none';
+  img.style.maxHeight = 'none';
+  img.style.width = Math.round(w) + 'px';
+  img.style.height = Math.round(h) + 'px';
+  img.style.marginTop = Math.max(0, Math.round((ch - h) / 2)) + 'px';
+  img.style.marginLeft = 'auto';
+  img.style.marginRight = 'auto';
+}
+(function bindOrigImgLoad() {
+  const img = document.getElementById('origImg');
+  if (!img) return;
+  img.addEventListener('load', () => {
+    const v = document.getElementById('origView');
+    const r = document.getElementById('origZoomRange');
+    if (v && v.classList.contains('show')) applyOrigZoom(r ? r.value : 100);
+  });
+})();
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'origZoomRange') applyOrigZoom(e.target.value);
+});
 function showFullImage(src) {
   if (!src) return;
   const v = $('#origView'), img = $('#origImg'), msg = $('#origMsg');
   if (!v || !img || !msg) return;
+  const wasOpen = v.classList.contains('show');
   origViewerState = null;
   origLoadToken++;
   hideOrigNav();
   msg.style.display = 'none';
   img.style.display = 'block';
   img.referrerPolicy = 'no-referrer';
+  if (!wasOpen) resetOrigZoom();
   if (img.getAttribute('src') !== src) img.src = src;
   v.classList.add('show');
 }
@@ -7265,6 +7345,7 @@ async function viewOriginalCore(card, idx, forceNet) {
   const v = $('#origView'), img = $('#origImg'), msg = $('#origMsg');
   if (!v || !img || !msg) return;
   const token = ++origLoadToken;
+  resetOrigZoom();
   img.style.display = 'none';
   img.removeAttribute('src');
   msg.style.display = 'flex';
@@ -13032,6 +13113,12 @@ function bindEvents() {
   const ov = $('#origView');
   if (ov) {
     ov.addEventListener('click', e => { if (e.target === ov) closeOriginal(); });
+    const ow = $('#origWrap');
+    if (ow) ow.addEventListener('click', e => {
+      if (e.target !== ow) return;
+      const zr = $('#origZoomRange');
+      if (zr && Number(zr.value) === 100) closeOriginal();
+    });
     const oc = $('#origClose');
     if (oc) oc.addEventListener('click', e => { e.stopPropagation(); closeOriginal(); });
     const op = $('#origViewPrev'), on = $('#origViewNext');
