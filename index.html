@@ -628,6 +628,12 @@ main{
 .ci-modal.readonly .tag .x{display:none}
 .ci-modal.readonly .tag-add{display:none}
 .ci-foot{border-top:1px solid #1e293b;padding:11px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.ci-vtype{display:inline-flex;flex:none;align-items:center;gap:2px;padding:2px;border-radius:9px;background:#0b1322;border:1px solid #24344e}
+.ci-vtype button{border:0;background:transparent;color:#7c8aa5;font-size:9px;line-height:1;padding:4px 5px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.ci-vtype button.on{background:#1e293b;color:#7dd3fc}
+.ci-vsplit{display:none;margin:4px 0 0 30px;font-size:10px;line-height:1.45;color:#94a3b8}
+.ci-vsplit.on{display:block}
+.ci-vsplit.warn{color:#fbbf24}
 .ci-video{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:#101b2d;border:1px solid #1e293b;border-radius:12px;padding:5px 8px}
 .ci-video-ico{font-size:15px}
 .ci-video input{flex:1;min-width:0;background:transparent;border:none;color:#e2e8f0;font-size:12.5px;outline:none}
@@ -1840,10 +1846,16 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 
     <div class="ci-foot">
       <div class="ci-video">
+        <div class="ci-vtype" id="ciVideoType" role="tablist" aria-label="视频来源类型">
+          <button type="button" data-vtype="url" class="on" title="在线视频链接">🔗 URL</button>
+          <button type="button" data-vtype="local" title="本机视频路径">📁 本地</button>
+        </div>
         <span class="ci-video-ico">🎬</span><span class="ci-video-label">个人视频</span>
         <input type="text" id="info_videoUrl" placeholder="粘贴视频链接，例如 https://…">
+        <input type="text" id="info_videoLocalPath" placeholder="本机路径，例如 D:\videos\xxx.mp4" hidden>
         <button class="ci-play" id="btnCiVideo" title="播放视频">▶</button>
       </div>
+      <div class="ci-vsplit" id="ciVideoSplitHint"></div>
       <div class="ci-video-tools ci-foot-tools">
         <div class="ci-time-group">
           <span class="ci-time-label">起点</span>
@@ -3064,6 +3076,80 @@ async function loadFromDB(key) {
 const LOCAL_VIDEOS = new Map();          // key -> { url, name, size, blob, objectUrl }
 const LOCAL_VIDEO_PREFIX = 'vid:';
 const LOCAL_VIDEO_MAX_MB = 300;
+const LOCAL_DEVICE_ID_KEY = 'cp.localDeviceId.v1';
+function getLocalDeviceId() {
+  try {
+    let id = localStorage.getItem(LOCAL_DEVICE_ID_KEY);
+    if (id) return id;
+    id = 'dev_' + (Date.now().toString(36)) + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(LOCAL_DEVICE_ID_KEY, id);
+    return id;
+  } catch (e) {
+    if (!window.__cpLocalDeviceId) window.__cpLocalDeviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    return window.__cpLocalDeviceId;
+  }
+}
+function getLocalDeviceLabel() {
+  const ua = String(navigator.userAgent || '');
+  let os = '未知系统';
+  if (/Android/i.test(ua)) os = 'Android';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+  let br = '';
+  if (/Edg\//i.test(ua)) br = 'Edge';
+  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) br = 'Chrome';
+  else if (/Firefox\//i.test(ua)) br = 'Firefox';
+  else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) br = 'Safari';
+  const idTag = getLocalDeviceId().slice(-6);
+  return os + (br ? ' · ' + br : '') + (idTag ? ' · #' + idTag : '');
+}
+function isLikelyLocalPath(v) {
+  const s = String(v || '').trim();
+  return /^[A-Za-z]:[\\/]/.test(s) || /^\\\\/.test(s) || /^\//.test(s) || /^content:\/\//i.test(s) || /^file:\/\//i.test(s);
+}
+function baseNameOfPath(v) {
+  const s = String(v || '').trim().replace(/\\/g, '/');
+  const name = s.split('/').filter(Boolean).pop() || 'video';
+  return name.replace(/[?#].*$/, '') || 'video';
+}
+function localRefFromPath(v) { return 'local://' + baseNameOfPath(v); }
+function cardVideoSource(c) {
+  if (!c) return '';
+  return String(c.videoUrl || c.videoLocalRef || '').trim();
+}
+function cardLocalPath(c) {
+  if (!c) return '';
+  const hit = c.videoUrl ? cachedVideoFor(c.videoUrl) : null;
+  return String(c.videoLocalPath || (hit && hit.path) || '').trim();
+}
+function cardLocalKey(c) {
+  if (!c) return '';
+  if (c.videoUrl) return videoCacheKey(c.videoUrl);
+  if (c.videoLocalRef) return videoCacheKey(c.videoLocalRef);
+  if (c.videoLocalPath) return videoCacheKey(localRefFromPath(c.videoLocalPath));
+  return '';
+}
+function cardLocalDeviceMatches(c) {
+  if (!c || !c.videoLocalPath) return true;
+  return String(c.videoLocalDeviceId || '') === getLocalDeviceId();
+}
+
+async function ensureCardLocalRegistered(c) {
+  if (!c || !String(c.videoLocalPath || '').trim()) return;
+  if (typeof registerLocalVideoFile !== 'function') return;
+  const key = cardLocalKey(c);
+  if (!key || (typeof cachedVideoFor === 'function' && cachedVideoFor(key))) return;
+  try { await registerLocalVideoFile(key, String(c.videoLocalPath), baseNameOfPath(c.videoLocalPath), 0); } catch (e) {}
+}
+async function restoreLocalPathsFromProject() {
+  for (const c of (state.cards || [])) {
+    if (!c || !c.videoLocalPath || !cardLocalDeviceMatches(c)) continue;
+    await ensureCardLocalRegistered(c);
+  }
+  try { refreshLocalVideoButtons(); } catch (e) {}
+}
+
 function videoCacheKey(url) {
   const raw = String(url || '').trim();
   if (!raw) return '';
@@ -3236,36 +3322,135 @@ async function scanVideoDir(interactive) {
   }
   return added;
 }
-// 网页版：清空本项目所有视频（链接 + 浏览器缓存），磁盘下载的文件不动
+// 清空本项目本地视频记录，在线 URL 保留；磁盘文件不动
+// 网页版 / exe / APK：清空本项目“本地视频记录”（本机路径 + 缓存/索引），绝不碰在线 URL。
+// 磁盘上的视频文件不删除，方便用户自己整理；清完仍可用在线链接播放/重新下载。
+function collectProjectLocalKeys(project) {
+  const keys = new Set();
+  if (!project) return keys;
+  (project.cards || []).forEach(c => {
+    const k = videoCacheKey(cardVideoSource(c));
+    if (k) keys.add(k);
+  });
+  const gl = (project.answers && project.answers.giftLocals) || {};
+  Object.keys(gl).forEach(g => (gl[g] || []).forEach(it => {
+    const k = it && it.ref ? videoCacheKey(it.ref) : '';
+    if (k) keys.add(k);
+  }));
+  return keys;
+}
+
+async function clearLocalVideoKeys(keys, otherKeys) {
+  const native = typeof tauriInvoke === 'function' && !!(window.__TAURI__ || window.__TAURI_INTERNALS__);
+  let cleared = 0, deletedFiles = 0, kept = 0, external = 0, cacheCleared = 0;
+  for (const key of keys) {
+    if (otherKeys && otherKeys.has(key)) { kept++; continue; }
+    const before = LOCAL_VIDEOS.get(key);
+    let fileDeleted = false;
+    if (native) {
+      try {
+        fileDeleted = !!(await tauriInvoke('video_delete_file', { key }));
+      } catch (e) {
+        // 旧客户端没有删文件命令时，至少把索引清掉
+        try { await tauriInvoke('video_delete', { key }); } catch (e2) {}
+      }
+    } else {
+      if (before && before.source !== 'dir') {
+        try { await delFromDB(LOCAL_VIDEO_PREFIX + key); cacheCleared++; } catch (e) {}
+      }
+    }
+    if (!fileDeleted) {
+      if ((before && before.source === 'dir') || (before && before.path)) external++;
+    } else {
+      deletedFiles++;
+    }
+    const it = LOCAL_VIDEOS.get(key);
+    if (it && it.objectUrl) { try { URL.revokeObjectURL(it.objectUrl); } catch (e) {} }
+    LOCAL_VIDEOS.delete(key);
+    cleared++;
+  }
+  return { cleared, deletedFiles, kept, external, cacheCleared, native };
+}
+
+function collectProjectStoredKeys(project, current) {
+  const keys = new Set();
+  if (!project) return keys;
+  (project.cards || []).forEach(c => {
+    if (c && (c.videoLocalPath || c.videoLocalRef)) {
+      const k = cardLocalKey(c);
+      if (k) keys.add(k);
+    } else {
+      const k = videoCacheKey(cardVideoSource(c));
+      if (k && typeof LOCAL_VIDEOS !== 'undefined' && LOCAL_VIDEOS.has(k)) keys.add(k);
+    }
+  });
+  const gl = (project.answers && project.answers.giftLocals) || {};
+  Object.keys(gl).forEach(g => (gl[g] || []).forEach(it => {
+    const k = it && it.ref ? videoCacheKey(it.ref) : '';
+    if (k) keys.add(k);
+  }));
+  if (typeof LOCAL_VIDEOS !== 'undefined') {
+    const gifts = (project.answers && project.answers.gifts) || {};
+    Object.keys(gifts).forEach(g => (gifts[g] || []).forEach(u => {
+      const k = videoCacheKey(u);
+      if (k && LOCAL_VIDEOS.has(k)) keys.add(k);
+    }));
+  }
+  return keys;
+}
+
 async function clearProjectVideoRecords() {
   const jobs = collectVideoJobs();
-  if (!jobs.length) { toast('当前项目没有视频'); return; }
-  const keys = Array.from(new Set(jobs.map(j => videoCacheKey(j.url)).filter(Boolean)));
-  askConfirm('清空本项目所有视频',
-    '会清空当前项目里的所有视频链接和浏览器缓存（已下载状态回到“未下载”），但不会删除你下载到磁盘的文件；文件仍在你自己的下载文件夹里，方便手动整理。',
-    '清空本项目视频', async () => {
-      // 1) 清掉当前项目里的视频链接（个人视频 + 大礼包）
-      (state.cards || []).forEach(c => { if (c) c.videoUrl = ''; });
-      const gifts = (state.answers && state.answers.gifts) || null;
-      if (gifts) Object.keys(gifts).forEach(k => { gifts[k] = (gifts[k] || []).map(() => ''); });
-      if (typeof editingCard !== 'undefined' && editingCard) editingCard.videoUrl = '';
-      const info = $('#info_videoUrl'); if (info) info.value = '';
-      [1, 2, 3].forEach(i => { const el = $('#giftUrl' + i); if (el) el.value = ''; });
-      // 2) 清掉这些视频的浏览器缓存（只删副本，不动磁盘）
-      let cleared = 0, freed = 0;
-      for (const k of keys) {
-        const v = LOCAL_VIDEOS.get(k);
-        if (!v) continue;
-        freed += v.size || 0;
-        if (v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
-        LOCAL_VIDEOS.delete(k);
-        if (v.source !== 'dir') await delFromDB(LOCAL_VIDEO_PREFIX + k);
-        cleared++;
+  const keys = new Set();
+  jobs.forEach(j => { if (j.localKey) keys.add(j.localKey); else if (j.url) keys.add(videoCacheKey(j.url)); });
+  (state.cards || []).forEach(c => { const k = cardLocalKey(c); if (k) keys.add(k); });
+  const gl = (state.answers && state.answers.giftLocals) || {};
+  Object.keys(gl).forEach(k => (gl[k] || []).forEach(it => { if (it && it.ref) keys.add(videoCacheKey(it.ref)); }));
+  if (!keys.size) { toast('当前项目没有本地视频记录；在线 URL 未改动'); return; }
+  askConfirm('清空本项目本地视频',
+    '清空当前项目的本机视频记录：客户端会删除下载目录里属于本项目的 mp4，并清掉缓存/索引；在线 URL 全部保留。\n与其他项目共用的视频会自动跳过；手动选择的外部文件只清记录，不删原文件；网页版只清浏览器缓存，不能删硬盘文件。',
+    '清空本地记录', async () => {
+      // 其他项目也在用的视频键：缓存/索引要保留，避免把别的项目弄失效
+      const otherKeys = new Set();
+      try {
+        const allProjects = await listProjects();
+        allProjects.forEach(pr => {
+          if (!pr || !pr.project || pr.projectId === state.projectId) return;
+          collectProjectLocalKeys(pr.project).forEach(k => otherKeys.add(k));
+        });
+      } catch (e) {}
+      // 1) 只清卡片的本机路径/缓存引用，保留 videoUrl
+      (state.cards || []).forEach(c => {
+        if (!c) return;
+        c.videoLocalPath = '';
+        c.videoLocalRef = '';
+        c.videoLocalDeviceId = '';
+        c.videoLocalDeviceLabel = '';
+      });
+      if (typeof editingCard !== 'undefined' && editingCard) {
+        editingCard.videoLocalPath = '';
+        editingCard.videoLocalRef = '';
+        editingCard.videoLocalDeviceId = '';
+        editingCard.videoLocalDeviceLabel = '';
       }
+      if (state.answers) state.answers.giftLocals = {};
+      // 2) 清本地缓存/索引；客户端删下载目录里的 mp4；其他项目共用的键跳过
+      const stats = await clearLocalVideoKeys(keys, otherKeys);
+      const lp = document.getElementById('info_videoLocalPath');
+      if (lp) lp.value = '';
+      const ciType = document.getElementById('ciVideoType');
+      if (ciType) setCiVideoMode('url', true);
       try { if (typeof renderAll === 'function') renderAll({}); } catch (e) {}
       refreshLocalVideoButtons();
       try { renderBatchDownload(); } catch (e) {}
-      toast('已清空本项目 ' + jobs.length + ' 条视频（链接 + 缓存' + (cleared ? '，释放 ' + fmtVideoSize(freed) : '') + '），磁盘文件未动');
+      try { triggerAutoSave(true); } catch (e) {}
+      let tip = '已清空本项目 ' + stats.cleared + ' 条本地视频记录';
+      if (stats.deletedFiles) tip += '，删除 ' + stats.deletedFiles + ' 个本机 mp4';
+      if (stats.kept) tip += '；' + stats.kept + ' 条与其他项目共用，已自动保留';
+      if (stats.external) tip += '；' + stats.external + ' 个手动选择/已不存在的文件未删';
+      if (!stats.native && stats.cacheCleared) tip += '；网页版已清浏览器缓存';
+      tip += '；在线 URL 全部保留';
+      toast(tip);
     }, null, '取消');
 }
 
@@ -3388,6 +3573,7 @@ async function unlinkVideoDir() {
 }
 let pendingLocalVideoUrl = null;
 let pendingLocalVideoSetter = null;
+let pendingLocalVideoCallback = null;
 const BILI_DOWNLOAD_SITE = 'https://snapany.com/zh/download-bilibili-video';   // 支持 ?url= 预填，但免费额度有限
 const OFA_DOWNLOAD_SITE = 'https://oneforalldownloader.com/';                    // 备用：免登录、无广告、1080P，需手动粘贴
 // B 站下载站只能「复制链接 → 手动粘贴」：网页无法跨域操作别人的站点，
@@ -3447,13 +3633,13 @@ function closeVlocalMenu() {
   if (m) m.hidden = true;
   vlocalMenuCtx = null;
 }
-function openVlocalMenu(anchor, getUrl, setUrl) {
+function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
   const m = document.getElementById('vlocalMenu');
   if (!m || !anchor) return;
   const url = String(getUrl() || '').trim();
   const hit = url ? cachedVideoFor(url) : null;
   const isBili = /BV[0-9A-Za-z]{10}|bilibili\.com/i.test(url);
-  vlocalMenuCtx = { getUrl, setUrl };
+  vlocalMenuCtx = { getUrl, setUrl, onLocal };
   m.innerHTML = '';
   const hint = document.createElement('div');
   hint.className = 'vm-hint';
@@ -3478,7 +3664,7 @@ function openVlocalMenu(anchor, getUrl, setUrl) {
     add('⬇ 下载 B · OFA（免登录 / 无广告）', '', () => goDownloadOFA(getUrl));
     add('▶ 打开 B 站原视频（自己另存也行）', '', () => openExternalUrl(biliWatchUrl(getUrl)));
   }
-  add(url ? '📥 选择本机视频（缓存到这条链接）' : '📥 选择本机视频（只用本机）', '', () => pickLocalVideo(getUrl, setUrl));
+  add(url ? '📥 选择本机视频（缓存到这条链接）' : '📥 选择本机视频（只用本机）', '', () => pickLocalVideo(getUrl, setUrl, onLocal));
   if (hit) add('🗑 删除本地缓存', 'del', () => {
     removeLocalVideo(url).then(() => {
       refreshLocalVideoButtons();
@@ -3524,8 +3710,8 @@ let batchCtx = null;
 function collectVideoJobs() {
   const jobs = [];
   (state.cards || []).forEach(c => {
-    const u = String(c.videoUrl || '').trim();
-    if (u) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的个人视频', url: u });
+    const u = cardVideoSource(c);
+    if (u && !/^local:\/\//i.test(u)) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的个人视频', url: u, localKey: cardLocalKey(c) });
   });
   const gifts = (state.answers && state.answers.gifts) || {};
   const keys = Object.keys(gifts).sort((a, b) => {
@@ -3538,7 +3724,7 @@ function collectVideoJobs() {
     if (!list.length) return;
     gi++;
     list.forEach((u, j) => {
-      jobs.push({ type: 'gift', label: '大礼包 ' + gi + (list.length > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u });
+      jobs.push({ type: 'gift', label: '大礼包 ' + gi + (list.length > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u, localKey: videoCacheKey(u) });
     });
   });
   return jobs;
@@ -3612,7 +3798,7 @@ function renderBatchDownload() {
       const b2 = document.createElement('button');
       b2.className = 'btn-ghost';
       b2.type = 'button';
-      b2.textContent = '🧹 清空本项目视频';
+      b2.textContent = '🧹 清空本地视频';
       b2.addEventListener('click', () => { clearProjectVideoRecords(); setTimeout(renderBatchDownload, 400); });
       ops.appendChild(b2);
     }
@@ -3702,38 +3888,48 @@ function startBatchPoll() {
 
 // 只记了本机文件（local:// 标记）时，编辑面板里常驻一条提醒：换机器/发给别人看不到视频
 function syncLocalPathWarn() {
-  const isLocal = id => {
-    const el = document.getElementById(id);
-    return !!(el && /^local:\/\//i.test(String(el.value || '').trim()));
-  };
-  const ensure = (anchor, after) => {
-    if (!anchor || !anchor.parentNode) return null;
-    let w = anchor.__vpWarn;
-    if (!w) {
-      w = document.createElement('div');
-      w.className = 'vp-warn';
-      anchor.parentNode.insertBefore(w, after ? after : anchor.nextSibling);
-      anchor.__vpWarn = w;
-    }
-    return w;
-  };
-  // 个人视频：紧跟在视频那一行的后面
-  const ciRow = document.querySelector('.ci-foot .ci-video');
-  const w1 = ensure(ciRow, null);
-  if (w1) {
-    w1.textContent = '⚠️ 只记了本机文件：项目文件里只有这个文件名，换设备或发给别人将无法播放；想通用请同时留一个在线链接';
-    w1.classList.toggle('on', isLocal('info_videoUrl'));
+  const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+  const path = String((document.getElementById('info_videoLocalPath') || {}).value || (card && card.videoLocalPath) || '').trim();
+  const ref = String((card && card.videoLocalRef) || '').trim();
+  const url = String((document.getElementById('info_videoUrl') || {}).value || (card && card.videoUrl) || '').trim();
+  const devId = String((card && card.videoLocalDeviceId) || '').trim();
+  const devLabel = String((card && card.videoLocalDeviceLabel) || '').trim();
+  const mismatch = !!(path && devId && devId !== getLocalDeviceId());
+  const onlyLocal = !url && !!(path || ref);
+  const row = document.querySelector('.ci-foot .ci-video');
+  if (!row || !row.parentNode) return;
+  let w = row.__vpWarn;
+  if (!w) {
+    w = document.createElement('div');
+    w.className = 'vp-warn';
+    row.parentNode.insertBefore(w, row.nextSibling);
+    row.__vpWarn = w;
   }
-  // 大礼包：合并成一条，放在第三行下面，不挤乱三行排列
+  let msg = '';
+  const noNativeFile = (typeof registerLocalVideoFile !== 'function');
+  if (mismatch) msg = '⚠️ 本地路径属于另一台设备' + (devLabel ? '（' + devLabel + '）' : '') + '，本机不可用；可重选本机文件，或继续用 URL';
+  else if (path && noNativeFile) msg = '⚠️ 网页版不能直接读绝对路径；请用 📥 选本机缓存，或改用 URL';
+  else if (onlyLocal) msg = '⚠️ 只剩本机视频：换设备将无法播放；建议同时留一个在线 URL';
+  else if (path) msg = '✅ 本机路径仅此电脑有效；换电脑前请导出新项目';
+  w.textContent = msg;
+  w.classList.toggle('on', !!msg);
+  // 大礼包旧数据里可能用 local:// 占位；保留原来的提醒
   const g3 = document.getElementById('giftUrl3');
   const g3row = g3 && g3.closest ? g3.closest('.gift-url-row') : null;
   if (g3row) {
-    const w2 = ensure(g3row, null);
-    if (w2) {
-      const hit = [1, 2, 3].filter(i => isLocal('giftUrl' + i));
-      w2.textContent = '⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备或发给别人将无法播放；想通用请同时留在线链接';
-      w2.classList.toggle('on', hit.length > 0);
+    let w2 = g3row.__vpWarn;
+    if (!w2) {
+      w2 = document.createElement('div');
+      w2.className = 'vp-warn';
+      g3row.parentNode.insertBefore(w2, g3row.nextSibling);
+      g3row.__vpWarn = w2;
     }
+    const hit = [1, 2, 3].filter(i => {
+      const el = document.getElementById('giftUrl' + i);
+      return !!(el && /^local:\/\//i.test(String(el.value || '').trim()));
+    });
+    w2.textContent = hit.length ? ('⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备将无法播放；请同时留在线链接') : '';
+    w2.classList.toggle('on', hit.length > 0);
   }
 }
 
@@ -3741,7 +3937,9 @@ function refreshLocalVideoButtons() {
   const paint = (btn, inputId) => {
     if (!btn) return;
     const el = document.getElementById(inputId);
-    const url = el ? String(el.value || '').trim() : '';
+    const direct = el ? String(el.value || '').trim() : '';
+    const c = inputId === 'info_videoUrl' ? ((typeof editingCard !== 'undefined') ? editingCard : null) : null;
+    const url = direct || (c ? cardVideoSource(c) : '');
     const hit = url ? cachedVideoFor(url) : null;
     btn.classList.toggle('on', !!hit);
     btn.textContent = hit ? '📦' : '📥';
@@ -3753,32 +3951,128 @@ function refreshLocalVideoButtons() {
   try { syncLocalPathWarn(); } catch (e) {}
   [1, 2, 3].forEach(i => paint(document.getElementById('giftCache' + i), 'giftUrl' + i));
 }
-function pickLocalVideo(getUrl, setUrl) {
+function pickLocalVideo(getUrl, setUrl, onLocal) {
   pendingLocalVideoUrl = String(getUrl() || '').trim();
   pendingLocalVideoSetter = setUrl || null;
+  pendingLocalVideoCallback = onLocal || null;
   const picker = document.getElementById('videoFilePick');
   if (!picker) return;
   picker.value = '';
   picker.click();
 }
+let ciVideoMode = 'url';
+function setCiVideoMode(mode, silent) {
+  ciVideoMode = mode === 'local' ? 'local' : 'url';
+  document.querySelectorAll('#ciVideoType button').forEach(b => {
+    b.classList.toggle('on', b.dataset.vtype === ciVideoMode);
+    b.setAttribute('aria-selected', b.dataset.vtype === ciVideoMode ? 'true' : 'false');
+  });
+  const urlInp = document.getElementById('info_videoUrl');
+  const localInp = document.getElementById('info_videoLocalPath');
+  if (urlInp) urlInp.hidden = ciVideoMode === 'local';
+  if (localInp) localInp.hidden = ciVideoMode !== 'local';
+  const hint = document.getElementById('ciVideoSplitHint');
+  if (hint) {
+    const show = ciVideoMode === 'local';
+    hint.classList.toggle('on', show);
+    if (show) hint.textContent = 'URL 与本地路径分开保存；清空本地不会动 URL。';
+  }
+  if (!silent) { try { syncVideoBtn(editingCard); } catch (e) {} }
+  try { syncLocalPathWarn(); } catch (e) {}
+}
+function setupVideoPathMode() {
+  const type = document.getElementById('ciVideoType');
+  if (!type || type.dataset.bound) return;
+  type.dataset.bound = '1';
+  type.addEventListener('click', e => {
+    const b = e.target.closest('button[data-vtype]');
+    if (!b) return;
+    setCiVideoMode(b.dataset.vtype);
+  });
+  const local = document.getElementById('info_videoLocalPath');
+  if (local && !local.dataset.bound) {
+    local.dataset.bound = '1';
+    local.addEventListener('input', () => {
+      try { syncLocalPathWarn(); } catch (e) {}
+      try { refreshLocalVideoButtons(); } catch (e) {}
+    });
+    local.addEventListener('change', () => {
+      const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+      if (!card) return;
+      const oldPath = String(card.videoLocalPath || '').trim();
+      const newPath = String(local.value || '').trim();
+      card.videoLocalPath = newPath;
+      if (newPath && newPath !== oldPath) {
+        card.videoLocalRef = localRefFromPath(newPath);
+        card.videoLocalDeviceId = getLocalDeviceId();
+        card.videoLocalDeviceLabel = getLocalDeviceLabel();
+        try { ensureCardLocalRegistered(card); } catch (e) {}
+        toast('本机路径已更新：仅这台电脑有效；换电脑前请导出新项目文件');
+      } else if (!newPath) {
+        card.videoLocalRef = '';
+        card.videoLocalDeviceId = '';
+        card.videoLocalDeviceLabel = '';
+      }
+      try { syncLocalPathWarn(); } catch (e) {}
+      try { triggerAutoSave(true); } catch (e) {}
+    });
+  }
+  setCiVideoMode('url', true);
+}
+
+function setGiftLocal(index, path, ref) {
+  if (!giftSetupPair) return;
+  const key = getPairKey(giftSetupPair.a, giftSetupPair.b);
+  if (!state.answers.giftLocals) state.answers.giftLocals = {};
+  const arr = Array.isArray(state.answers.giftLocals[key]) ? state.answers.giftLocals[key].slice(0, 3) : [];
+  while (arr.length < 3) arr.push(null);
+  arr[index] = {
+    path: String(path || '').trim(), ref: String(ref || '').trim(),
+    deviceId: getLocalDeviceId(), deviceLabel: getLocalDeviceLabel(),
+    at: new Date().toISOString()
+  };
+  state.answers.giftLocals[key] = arr;
+  try { triggerAutoSave(true); } catch (e) {}
+  toast('大礼包本机路径已记录：仅这台电脑有效；请导出新项目文件保存该路径');
+}
+
 function setupLocalVideoUI() {
-  const bind = (btn, inputId, getUrl, setUrl) => {
+  const bind = (btn, inputId, getUrl, setUrl, onLocal) => {
     if (!btn) return;
     btn.addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
-      openVlocalMenu(btn, getUrl, setUrl);
+      openVlocalMenu(btn, getUrl, setUrl, onLocal);
     });
   };
   // 个人信息：视频输入框右侧
   const row = document.querySelector('.ci-foot .ci-video');
   const playBtn = document.getElementById('btnCiVideo');
-  const getCi = () => (document.getElementById('info_videoUrl') || {}).value || '';
+  const getCi = () => {
+    const typed = (document.getElementById('info_videoUrl') || {}).value || '';
+    return String(typed || (typeof editingCard !== 'undefined' && editingCard ? cardVideoSource(editingCard) : '') || '');
+  };
   const setCi = v => {
     const el = document.getElementById('info_videoUrl');
     if (!el) return;
     el.value = v;
     el.dispatchEvent(new Event('input'));
+  };
+  const onCiLocal = (path, name, ref) => {
+    const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+    if (!card) return;
+    card.videoLocalPath = String(path || '').trim();
+    card.videoLocalRef = String(ref || '').trim();
+    if (card.videoLocalPath) {
+      card.videoLocalDeviceId = getLocalDeviceId();
+      card.videoLocalDeviceLabel = getLocalDeviceLabel();
+    }
+    const lp = document.getElementById('info_videoLocalPath');
+    if (lp) lp.value = card.videoLocalPath;
+    if (!(document.getElementById('info_videoUrl') || {}).value) setCiVideoMode('local', true);
+    try { syncLocalPathWarn(); } catch (e) {}
+    try { syncVideoBtn(card); } catch (e) {}
+    if (card.videoLocalPath) toast('本机路径已记录：仅这台电脑有效；要让换电脑后也能识别，请导出新项目文件');
   };
   if (row && playBtn && !document.getElementById('btnCiCache')) {
     const b = document.createElement('button');
@@ -3787,7 +4081,7 @@ function setupLocalVideoUI() {
     b.className = 'vlocal-btn';
     b.textContent = '📥';
     row.insertBefore(b, playBtn);
-    bind(b, 'info_videoUrl', getCi, setCi);
+    bind(b, 'info_videoUrl', getCi, setCi, onCiLocal);
   }
   // 大礼包三行
   [1, 2, 3].forEach(i => {
@@ -3806,7 +4100,8 @@ function setupLocalVideoUI() {
         if (!el) return;
         el.value = v;
         el.dispatchEvent(new Event('input'));
-      });
+      },
+      (path, name, ref) => setGiftLocal(i - 1, path, ref));
   });
   // 输入框变动时刷新按钮状态
   ['info_videoUrl', 'giftUrl1', 'giftUrl2', 'giftUrl3'].forEach(id => {
@@ -3823,27 +4118,28 @@ function setupLocalVideoUI() {
       const f = picker.files && picker.files[0];
       let url = pendingLocalVideoUrl;
       const setter = pendingLocalVideoSetter;
+      const onLocal = pendingLocalVideoCallback;
       pendingLocalVideoUrl = null;
       pendingLocalVideoSetter = null;
+      pendingLocalVideoCallback = null;
       picker.value = '';
       if (!f) return;
       if (f.size > LOCAL_VIDEO_MAX_MB * 1024 * 1024) {
         toast('这个文件 ' + fmtVideoSize(f.size) + ' 太大了，单个视频请控制在 ' + LOCAL_VIDEO_MAX_MB + 'MB 以内');
         return;
       }
-      // 没填在线链接：只记本机文件，字段里写一个 local:// 标记（换机器要重新选一次）
-      if (!url) {
-        url = 'local://' + (f.name || 'video');
-        if (setter) setter(url);
-      }
+      const name = f.name || 'video';
+      const ref = url || ('local://' + name);
+      if (onLocal) onLocal('', name, ref);
+      else if (!url && setter) setter(ref);
       try {
-        await saveLocalVideo(url, f);
+        await saveLocalVideo(ref, f);
       } catch (err) {
         toast('缓存失败：浏览器空间不足或不允许保存，可换个更小的文件试试');
         return;
       }
       refreshLocalVideoButtons();
-      toast(/^local:\/\//i.test(url)
+      toast(!url
         ? '已存为本地视频（仅本机可播）：想换机器也能看，再补一个在线链接并选一次文件'
         : '已缓存本地视频（' + fmtVideoSize(f.size) + '）：以后这条链接直接播本地文件，可拖动进度条');
     });
@@ -4215,6 +4511,16 @@ function normalizeCard(c, i) {
     }
     if (!photos[k]) photoFull[k] = '';     // 小图被清掉的槽位，高清版也一起清
   }
+  let videoUrl = String(c.videoUrl || '').trim();
+  let videoLocalPath = String(c.videoLocalPath || '').trim();
+  let videoLocalRef = String(c.videoLocalRef || '').trim();
+  let videoLocalDeviceId = String(c.videoLocalDeviceId || '').trim();
+  let videoLocalDeviceLabel = String(c.videoLocalDeviceLabel || '').trim();
+  // 旧数据迁移：local:// 或直接写成本机路径的，不再占用在线 URL 字段
+  if (/^local:\/\//i.test(videoUrl)) { videoLocalRef = videoLocalRef || videoUrl; videoUrl = ''; }
+  else if (isLikelyLocalPath(videoUrl)) { videoLocalPath = videoLocalPath || videoUrl; videoUrl = ''; }
+  if (videoLocalPath && !videoLocalRef) videoLocalRef = localRefFromPath(videoLocalPath);
+  if (videoLocalPath && !videoLocalDeviceId) { videoLocalDeviceId = getLocalDeviceId(); videoLocalDeviceLabel = getLocalDeviceLabel(); }
   const card = {
     id: i,
     name: c.name || '',
@@ -4232,7 +4538,11 @@ function normalizeCard(c, i) {
     originals: originals,
     photoMode: c.photoMode === 'grid' ? 'grid' : 'single',
     photoIdx: typeof c.photoIdx === 'number' ? c.photoIdx : 0,
-    videoUrl: c.videoUrl || '',
+    videoUrl: videoUrl,
+    videoLocalPath: videoLocalPath,
+    videoLocalRef: videoLocalRef,
+    videoLocalDeviceId: videoLocalDeviceId,
+    videoLocalDeviceLabel: videoLocalDeviceLabel,
     videoStart: normalizeVideoStop(c.videoStart),
     videoStop: normalizeVideoStop(c.videoStop),
     showName: c.showName !== false,
@@ -5638,12 +5948,13 @@ function makeCard(card, opts) {
     links.appendChild(eb);
 
     const vb = document.createElement('button');
-    vb.className = 'video-btn' + (card.videoUrl ? ' has' : '');
+    const vsrc = cardVideoSource(card);
+    vb.className = 'video-btn' + (vsrc ? ' has' : '');
     vb.textContent = '▶';
-    vb.title = card.videoUrl ? '播放个人视频介绍' : '暂无视频链接';
+    vb.title = vsrc ? '播放个人视频介绍' : '暂无视频来源';
     vb.addEventListener('click', e => {
       e.stopPropagation();
-      if (card.videoUrl) openVideoView(videoEmbed(card.videoUrl), card.videoUrl, card.videoStop, card.videoStart);
+      if (vsrc) openVideoView(videoEmbed(vsrc), vsrc, card.videoStop, card.videoStart);
       else if (canEdit()) { toast('还没有填写视频链接'); openCardInfoModal(card, false); }
       else toast('暂无视频');
     });
@@ -7673,14 +7984,15 @@ function resetCiPlayer(card) {
   if (!box) return;
   clearVideoStopTimer(box);
   const blk = box.closest('.ci-video-block');
-  if (blk) blk.classList.toggle('compact', !(card && card.videoUrl));
+  const vsrc = card ? cardVideoSource(card) : '';
+  if (blk) blk.classList.toggle('compact', !vsrc);
   stopVideoIn(box);
   box.innerHTML = '<div class="ph"></div>';
   const ph = box.querySelector('.ph');
   const title = document.createElement('b');
   title.textContent = 'B 站 / 直链视频';
   const tip = document.createElement('span');
-  const emb = card && card.videoUrl ? videoEmbed(card.videoUrl) : null;
+  const emb = vsrc ? videoEmbed(vsrc) : null;
   setCiVideoMeta('总时长 -- · 起点/终点按 时 分 秒 填');
   if (emb) {
     tip.textContent = '点击载入预览（不点就不加载）';
@@ -7691,11 +8003,11 @@ function resetCiPlayer(card) {
     ph.appendChild(title); ph.appendChild(tip); ph.appendChild(btn);
     addZoomBtn(box, emb, card.videoStop, card.videoStart);
   } else {
-    tip.textContent = card && card.videoUrl ? '该链接不支持内嵌，用 ▶ 打开外部页面' : '粘贴 B 站链接或嵌入代码后预览';
+    tip.textContent = vsrc ? '该来源不支持内嵌，用 ▶ 打开外部页面' : '粘贴 B 站链接或嵌入代码后预览';
     ph.appendChild(title); ph.appendChild(tip);
-    if (card && card.videoUrl) {
+    if (vsrc) {
       const a = document.createElement('a');
-      a.href = card.videoUrl;
+      a.href = vsrc;
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = '打开视频链接';
@@ -8351,9 +8663,10 @@ function syncVideoBtn(card) {
   const btn = $('#btnCiVideo');
   if (!btn) return;
   const val = (($('#info_videoUrl') || {}).value || '').trim();
-  const has = !!(val || (card && card.videoUrl));
+  const localVal = (($('#info_videoLocalPath') || {}).value || '').trim();
+  const has = !!(val || localVal || (card && cardVideoSource(card)));
   btn.classList.toggle('has', has);
-  btn.title = has ? '播放视频' : '暂无视频链接';
+  btn.title = has ? '播放视频' : '暂无视频来源';
 }
 
 let ciOrigIdx = 0;   // 原图直链当前编辑的是第几位（0-3）
@@ -8556,6 +8869,9 @@ function openCardInfoModal(card, readonly) {
   $('#info_school').value = card.school || '';
   $('#info_company').value = card.company || '';
   $('#info_videoUrl').value = card.videoUrl || '';
+  const ciLocalInp = $('#info_videoLocalPath');
+  if (ciLocalInp) ciLocalInp.value = card.videoLocalPath || '';
+  try { setCiVideoMode(card.videoLocalPath && !card.videoUrl ? 'local' : 'url', true); } catch (e) {}
   try { syncLocalPathWarn(); } catch (e) {}
   setTimeParts('info_videoStart', card.videoStart);
   setTimeParts('info_videoStop', card.videoStop);
@@ -8641,7 +8957,25 @@ function saveCardInfo() {
   const vStart = readTimeParts('info_videoStart');
   const vStop = readTimeParts('info_videoStop');
   if (vStop && vStart >= vStop) { toast('起点要早于终点：请把终点调到起点之后，或留空不截停'); $('#info_videoStopH').focus(); return; }
-  c.videoUrl = $('#info_videoUrl').value.trim();
+  const newVideoUrl = ($('#info_videoUrl').value || '').trim();
+  const newLocalPath = ($('#info_videoLocalPath').value || '').trim();
+  const oldLocalPath = String(c.videoLocalPath || '').trim();
+  const localChanged = newLocalPath !== oldLocalPath;
+  c.videoUrl = newVideoUrl;
+  c.videoLocalPath = newLocalPath;
+  if (newLocalPath) {
+    if (!c.videoLocalRef || localChanged) c.videoLocalRef = localRefFromPath(newLocalPath);
+    if (localChanged) {
+      c.videoLocalDeviceId = getLocalDeviceId();
+      c.videoLocalDeviceLabel = getLocalDeviceLabel();
+    }
+  } else {
+    c.videoLocalRef = '';
+    c.videoLocalDeviceId = '';
+    c.videoLocalDeviceLabel = '';
+  }
+  if (newLocalPath && localChanged) setTimeout(() => toast('本地路径已更新：仅这台电脑有效。要让换电脑后也能识别，请重新导出项目文件'), 350);
+  setTimeout(() => { try { ensureCardLocalRegistered(c); } catch (e) {} }, 0);
   c.videoStart = vStart;
   c.videoStop = vStop;
   const oi = $('#ciOrigUrl');
@@ -9480,7 +9814,7 @@ function anySig(v) {
 }
 function roleViewSignature() {
   const cards = state.cards.map(c => [
-    c.id, c.name, c.height, c.weight, c.birthday, c.school, c.company, c.videoUrl, c.videoStart, c.videoStop,
+    c.id, c.name, c.height, c.weight, c.birthday, c.school, c.company, c.videoUrl, c.videoLocalRef || '', c.videoLocalPath || '', c.videoStart, c.videoStop,
     c.zodiac, c.zodiacThai,
     (c.lineage || []).join('|'), (c.nationality || []).join('|'),
     (c.infoHidden || []).join('|'), c.showName, c.showHeight, c.showWeight, c.showVideo,
@@ -9969,6 +10303,38 @@ function blankExportPlayer() {
     attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, examiner: null
   };
 }
+function normalizeGiftLocals(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  Object.keys(obj).forEach(k => {
+    if (!/^\d+-\d+$/.test(String(k))) return;
+    const arr = (Array.isArray(obj[k]) ? obj[k] : []).slice(0, 3).map(it => {
+      if (!it || typeof it !== 'object') return null;
+      const path = String(it.path || '').trim();
+      const ref = String(it.ref || '').trim();
+      if (!path && !ref) return null;
+      return {
+        path: path, ref: ref,
+        deviceId: String(it.deviceId || '').trim(),
+        deviceLabel: String(it.deviceLabel || '').trim(),
+        at: String(it.at || '')
+      };
+    }).filter(Boolean);
+    if (arr.length) out[k] = arr;
+  });
+  return out;
+}
+// 项目导出时把“本机路径 + 设备身份”一起带上；本机缓存里已有路径的也自动补进来
+function exportCardLocalMeta(c) {
+  const src = c ? (c.videoUrl || c.videoLocalRef) : '';
+  const hit = (src && typeof cachedVideoFor === 'function') ? cachedVideoFor(src) : null;
+  const path = String((c && c.videoLocalPath) || (hit && hit.path) || '').trim();
+  const ref = String((c && c.videoLocalRef) || (hit ? localRefFromPath(hit.name || 'video') : '') || '').trim();
+  const deviceId = String((c && c.videoLocalDeviceId) || (path ? getLocalDeviceId() : '') || '').trim();
+  const deviceLabel = String((c && c.videoLocalDeviceLabel) || (path ? getLocalDeviceLabel() : '') || '').trim();
+  return { path: path, ref: ref, deviceId: deviceId, deviceLabel: deviceLabel };
+}
+
 function projectData(opts) {
   const exportOnly = !!(opts && opts.exportOnly);
   return {
@@ -9984,6 +10350,7 @@ function projectData(opts) {
       const photos = (c.photos || []).slice(0, 4);
       const originals = (c.originals || []).map(v => typeof v === 'string' ? v : '').slice(0, 4);
       const photoFull = (c.photoFull || []).map(v => typeof v === 'string' ? v : '').slice(0, 4);
+      const localMeta = exportCardLocalMeta(c);
       for (let i = 0; i < 4; i++) {
         if (isHttpUrl(photos[i])) {
           if (!originals[i]) originals[i] = photos[i].trim();
@@ -10003,6 +10370,10 @@ function projectData(opts) {
       school: c.school, company: c.company,
       photos: photos, photoFull: photoFull, photoMode: c.photoMode, photoIdx: c.photoIdx, originals: originals,
       videoUrl: c.videoUrl,
+      videoLocalPath: localMeta.path,
+      videoLocalRef: localMeta.ref,
+      videoLocalDeviceId: localMeta.deviceId,
+      videoLocalDeviceLabel: localMeta.deviceLabel,
       videoStart: normalizeVideoStop(c.videoStart),
       videoStop: normalizeVideoStop(c.videoStop),
       showName: c.showName, showNationality: c.showNationality,
@@ -10029,6 +10400,10 @@ function projectData(opts) {
       giftStops: (function () {
         const s = normalizeGiftStops(state.answers.giftStops);
         return Object.keys(s).length ? s : undefined;
+      })(),
+      giftLocals: (function () {
+        const g = normalizeGiftLocals(state.answers.giftLocals);
+        return Object.keys(g).length ? g : undefined;
       })()
     },
     players: exportOnly ? [blankExportPlayer()] : state.players.map(p => ({
@@ -10364,7 +10739,8 @@ function loadProject(data) {
     pairPhotos: normalizePairPhotos(ans.pairPhotos),
     gifts: normalizeGifts(ans.gifts),
     giftStarts: normalizeGiftStarts(ans.giftStarts),
-    giftStops: normalizeGiftStops(ans.giftStops)
+    giftStops: normalizeGiftStops(ans.giftStops),
+    giftLocals: normalizeGiftLocals(ans.giftLocals)
   };
   // 只补齐“已有答案”的缺失项；空白新项目不要凭空生成答案（否则会像复制了旧答案）
   if (!state.locked && Object.keys(state.answers.attrs || {}).length) {
@@ -10395,6 +10771,8 @@ function loadProject(data) {
   alignOrigCache();
   applyOrigCache();
   hydrateOriginalCache();
+  // 本机路径自动找文件：同设备且索引里没有时，按项目记录的绝对路径重新登记
+  setTimeout(() => { try { restoreLocalPathsFromProject(); } catch (e) {} }, 300);
   // 设置面板勾选「一键预加载原图」且当前是 WiFi / 电脑网络时，打开项目后自动补齐原图
   if (AUTO_ORIG && netAllowsAutoOrig()) setTimeout(() => pullAllOriginals(true), 400);
   return true;
@@ -10708,14 +11086,50 @@ function askConfirmChoice(title, text, okText, cancelText) {
 // 删除项目：移除面板记录 + 清本地存档（已导出的 JSON 文件需自行删除）
 async function deleteProject(id, name) {
   const cur = id === state.projectId;
+  const saved = await loadFromDB('proj:' + id);
+  const targetKeys = new Set();
+  const targetStored = new Set();
+  if (saved && saved.project) {
+    collectProjectLocalKeys(saved.project).forEach(k => targetKeys.add(k));
+    collectProjectStoredKeys(saved.project, false).forEach(k => targetStored.add(k));
+  }
+  if (cur) {
+    collectProjectLocalKeys({ cards: state.cards, answers: state.answers }).forEach(k => targetKeys.add(k));
+    collectProjectStoredKeys({ cards: state.cards, answers: state.answers }, true).forEach(k => targetStored.add(k));
+  }
+  const otherKeys = new Set();
+  try {
+    const all = await listProjects();
+    all.forEach(pr => {
+      if (!pr || !pr.project || pr.projectId === id) return;
+      collectProjectLocalKeys(pr.project).forEach(k => otherKeys.add(k));
+    });
+    if (!cur) collectProjectLocalKeys({ cards: state.cards, answers: state.answers }).forEach(k => otherKeys.add(k));
+  } catch (e) {}
   askConfirm('删除项目',
     '「' + (name || '未命名项目') + '」将从项目面板与本地存档中移除，不可恢复。\n' +
     (cur ? '删除后会自动打开下一个项目；没有其他项目时显示空白项目（需先命名才能编辑）。\n' : '') +
+    (targetStored.size ? '该项目记录着 ' + targetStored.size + ' 条本地视频（已下载/缓存），下一步可选择是否一起清空。\n' : '') +
     '已经导出到磁盘的 JSON 文件不受影响，如需彻底删除请到文件夹里手动删。',
     '确认删除', async () => {
+      let clearVideos = false;
+      if (targetStored.size) {
+        clearVideos = await askConfirmChoice('删除项目 · 本地视频',
+          '是否同时清空「' + (name || '未命名项目') + '」的本地视频/缓存？\n' +
+          '“同时清空”：删除客户端下载目录里属于该项目的 mp4，并清缓存/索引；与其他项目共用的会自动跳过。\n' +
+          '“只删项目”：只删除题库、答案、玩家记录；本地视频和缓存保留。',
+          '同时清空', '只删项目，保留视频');
+      }
+      let videoTip = '';
+      if (clearVideos) {
+        const st = await clearLocalVideoKeys(targetKeys, otherKeys);
+        videoTip = '；已清空本地视频 ' + st.cleared + ' 条' +
+          (st.deletedFiles ? '，删除 ' + st.deletedFiles + ' 个 mp4' : '') +
+          (st.kept ? '，跳过 ' + st.kept + ' 条共用的' : '');
+      }
       await delFromDB('proj:' + id);
       await delFromDB(pendingPlayerKey(id));
-      let tip = '已删除项目：' + (name || '未命名项目');
+      let tip = '已删除项目：' + (name || '未命名项目') + videoTip;
       if (cur) {
         await delFromDB('autosave');
         const rest = (await listProjects()).filter(p => p.projectId !== id);
@@ -12607,8 +13021,8 @@ function bindEvents() {
   $('#btnMarkStart').addEventListener('click', () => markPreviewTime('start'));
   $('#btnMarkStop').addEventListener('click', () => markPreviewTime('stop'));
   $('#btnCiVideo').addEventListener('click', () => {
-    const u = ($('#info_videoUrl').value || '').trim() || (editingCard && editingCard.videoUrl) || '';
-    if (!u) { toast('还没有填写视频链接'); return; }
+    const u = cardVideoSource(editingCard) || ($('#info_videoUrl').value || '').trim();
+    if (!u) { toast('还没有填写视频链接或本机路径'); return; }
     const emb = videoEmbed(u);
     if (emb) {
       embedVideo(emb, readTimeParts('info_videoStop'), readTimeParts('info_videoStart'));
@@ -13193,6 +13607,7 @@ async function initApp() {
   await loadLocalVideos();
   await loadVideoDirHandle();
   setupLocalVideoUI();
+  setupVideoPathMode();
   setupDownloadEntries();
   setupBlankDeselect();
 
