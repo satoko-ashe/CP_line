@@ -3653,12 +3653,9 @@ function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
   m.innerHTML = '';
   const hint = document.createElement('div');
   hint.className = 'vm-hint';
+  // 不在个人信息面板里显示“已下载/已缓存”状态；统一以批量清单为准。
   hint.textContent = url
-    ? (hit
-        ? (hit.source === 'dir'
-            ? '已关联磁盘文件「' + hit.name + '」（' + fmtVideoSize(hit.size) + '）'
-            : '这条链接已缓存本地视频（' + fmtVideoSize(hit.size) + '）')
-        : '还没缓存：去下载页点一下下载，回来选本机文件（或关联下载文件夹）')
+    ? '本地视频：下载、选择、替换或删除；缓存状态请以「一键下载视频」清单为准'
     : '还没有在线链接：也可以只用本机视频（换机器要重选）';
   m.appendChild(hint);
   const add = (label, cls, fn) => {
@@ -3981,11 +3978,10 @@ function refreshLocalVideoButtons() {
     const c = inputId === 'info_videoUrl' ? ((typeof editingCard !== 'undefined') ? editingCard : null) : null;
     const url = direct || (c ? cardVideoSource(c) : '');
     const hit = url ? cachedVideoFor(url) : null;
-    btn.classList.toggle('on', !!hit);
-    btn.textContent = hit ? '📦' : '📥';
-    btn.title = hit
-      ? ('已缓存本地视频（' + fmtVideoSize(hit.size) + '）：点一下可换文件或删除缓存')
-      : '本地视频：可去 B 站下载页下载 / 选本机文件；也可只记本机视频';
+    // 图标不反映缓存/已下载状态，避免和批量清单不同步；功能仍可正常使用。
+    btn.classList.remove('on');
+    btn.textContent = '📥';
+    btn.title = '本地视频：选择 / 更换 / 删除本机文件；缓存状态请以「一键下载视频」清单为准';
   };
   paint(document.getElementById('btnCiCache'), 'info_videoUrl');
   try { syncLocalPathWarn(); } catch (e) {}
