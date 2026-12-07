@@ -3717,6 +3717,30 @@ let batchPollTimer = null;
 let batchRunning = false;
 let batchCtx = null;
 
+function groupVideoJobs(rawJobs) {
+  // 同一 BV / 同一 URL 只保留一个下载任务；卡片数量单独统计，避免同源视频被重复下载。
+  const map = new Map();
+  (rawJobs || []).forEach(job => {
+    const key = videoCacheKey(job.url) || ('raw:' + String(job.url || ''));
+    let g = map.get(key);
+    if (!g) {
+      g = {
+        type: job.type, label: job.label, url: job.url, localKey: job.localKey || key,
+        refs: [{ type: job.type, label: job.label }],
+        count: 1,
+        cardCount: job.type === 'card' ? 1 : 0,
+        giftCount: job.type === 'gift' ? 1 : 0
+      };
+      map.set(key, g);
+    } else {
+      g.count++;
+      g.refs.push({ type: job.type, label: job.label });
+      if (job.type === 'card') g.cardCount++;
+      if (job.type === 'gift') g.giftCount++;
+    }
+  });
+  return Array.from(map.values());
+}
 function collectVideoJobs() {
   const jobs = [];
   (state.cards || []).forEach(c => {
@@ -3737,7 +3761,7 @@ function collectVideoJobs() {
       jobs.push({ type: 'gift', label: '大礼包 ' + gi + (list.length > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u, localKey: videoCacheKey(u) });
     });
   });
-  return jobs;
+  return groupVideoJobs(jobs);
 }
 
 function openBatchDownload() {
@@ -3759,8 +3783,9 @@ function renderBatchDownload() {
   const tip = document.getElementById('batchDlTip');
   const ops = document.getElementById('batchDlOps');
   const list = document.getElementById('batchDlList');
-  const cardsN = jobs.filter(j => j.type === 'card').length;
-  const giftN = jobs.length - cardsN;
+  const cardRefs = jobs.reduce((n, j) => n + (j.cardCount || 0), 0);
+  const giftRefs = jobs.reduce((n, j) => n + (j.giftCount || 0), 0);
+  const totalRefs = cardRefs + giftRefs;
   const cachedN = jobs.filter(j => cachedVideoFor(j.url)).length;
 
   if (ops) {
@@ -3816,9 +3841,14 @@ function renderBatchDownload() {
 
   if (tip) {
     const head = jobs.length
-      ? ('共 <b>' + jobs.length + '</b> 条视频（个人 ' + cardsN + ' · 大礼包 ' + giftN + '），本机已有 <b>' + cachedN + '</b> 条。')
+      ? (totalRefs > jobs.length
+        ? ('共 <b>' + totalRefs + '</b> 处视频引用，归并为 <b>' + jobs.length + '</b> 个视频源（个人 ' + cardRefs + ' · 大礼包 ' + giftRefs + '）；同源只下载一次，本机已有 <b>' + cachedN + '</b> 个源。')
+        : ('共 <b>' + jobs.length + '</b> 个视频源（个人 ' + cardRefs + ' · 大礼包 ' + giftRefs + '），本机已有 <b>' + cachedN + '</b> 个源。'))
       : '当前项目还没填任何视频链接。';
-    tip.innerHTML = head + '<br>' + (IS_DESKTOP_SHELL
+    const sameSourceLine = (jobs.length === 1 && totalRefs > 1)
+      ? '💡 当前项目所有视频都来自同一个源：下载这 1 个视频即可覆盖全部 ' + totalRefs + ' 处卡片使用。'
+      : '';
+    tip.innerHTML = head + (sameSourceLine ? ('<br><b style="color:#fbbf24">' + sameSourceLine + '</b>') : '') + '<br>' + (IS_DESKTOP_SHELL
       ? 'exe 会自动排队下到当前项目同名文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
       : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
   }
@@ -3834,8 +3864,8 @@ function renderBatchDownload() {
     row.className = 'bd-row';
     const name = document.createElement('div');
     name.className = 'bd-name';
-    name.textContent = job.label;
-    name.title = job.url;
+    name.textContent = job.label + (job.count > 1 ? (' · 同源 ' + job.count + ' 处') : '');
+    name.title = (job.refs && job.refs.length ? job.refs.map(r => r.label).join(' / ') + '\n' : '') + job.url;
     const hit = cachedVideoFor(job.url);
     const st = document.createElement('span');
     st.className = 'bd-st' + (hit ? ' ok' : ' warn');
