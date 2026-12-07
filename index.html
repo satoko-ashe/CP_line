@@ -634,6 +634,13 @@ main{
 .ci-vsplit{display:none;margin:4px 0 0 30px;font-size:10px;line-height:1.45;color:#94a3b8}
 .ci-vsplit.on{display:block}
 .ci-vsplit.warn{color:#fbbf24}
+.ci-help-q{display:none;flex:none;width:20px;height:20px;padding:0;border-radius:50%;background:#16233a;border:1px solid #334155;color:#93c5fd;font:800 11px/18px ui-monospace,monospace;text-align:center;cursor:pointer}
+.ci-help-q.on{display:inline-flex;align-items:center;justify-content:center}
+.ci-help-q:hover{border-color:#38bdf8;color:#e0f2fe;background:#1d3050}
+.ci-mark:disabled{opacity:.34;cursor:not-allowed;filter:grayscale(1);background:#111a2a;border-color:#24344e;color:#64748b}
+.ci-mark.on:not(:disabled){background:#0e7490;border-color:#22d3ee;color:#fff;box-shadow:0 0 10px -3px #06b6d4}
+.ci-time-action{gap:4px}
+.ci-mark-inline{height:22px;padding:0 4px;border-radius:6px;font-size:10.5px}
 .ci-video{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:#101b2d;border:1px solid #1e293b;border-radius:12px;padding:5px 8px}
 .ci-video-ico{font-size:15px}
 .ci-video input{flex:1;min-width:0;background:transparent;border:none;color:#e2e8f0;font-size:12.5px;outline:none}
@@ -1721,6 +1728,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
     <div class="ps-note" id="lockMenuHint"></div>
     <div class="row" style="justify-content:flex-end">
       <button class="btn-ghost" id="lmUnlock">🔓 解锁</button>
+      <button class="btn-ghost" id="lmLock">🔒 上锁</button>
       <button class="btn-ghost" id="lmChange">🔑 修改密码</button>
       <button class="btn-primary" data-close="lockMenu">取消</button>
     </div>
@@ -1853,28 +1861,28 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <span class="ci-video-ico">🎬</span><span class="ci-video-label">个人视频</span>
         <input type="text" id="info_videoUrl" placeholder="粘贴视频链接，例如 https://…">
         <input type="text" id="info_videoLocalPath" placeholder="本机路径，例如 D:\videos\xxx.mp4" hidden>
+        <button type="button" class="ci-help-q" id="ciVideoSplitHint" title="URL 与本地路径分开保存；清空本地不会动 URL。" aria-label="查看 URL 与本地路径说明">?</button>
         <button class="ci-play" id="btnCiVideo" title="播放视频">▶</button>
       </div>
-      <div class="ci-vsplit" id="ciVideoSplitHint"></div>
       <div class="ci-video-tools ci-foot-tools">
-        <div class="ci-time-group">
+        <div class="ci-time-group ci-time-action">
           <span class="ci-time-label">起点</span>
           <input type="text" id="info_videoStartH" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="起点 时">
           <span class="ci-time-colon">:</span>
           <input type="text" id="info_videoStartM" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="起点 分">
           <span class="ci-time-colon">:</span>
           <input type="text" id="info_videoStartS" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="起点 秒">
+          <button type="button" class="ci-mark ci-mark-inline" id="btnMarkStart" title="先载入可拖动进度的直链/本地视频，再点这里记录起点" disabled>⏱</button>
         </div>
-        <div class="ci-time-group">
+        <div class="ci-time-group ci-time-action">
           <span class="ci-time-label">终点</span>
           <input type="text" id="info_videoStopH" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="终点 时">
           <span class="ci-time-colon">:</span>
           <input type="text" id="info_videoStopM" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="终点 分">
           <span class="ci-time-colon">:</span>
           <input type="text" id="info_videoStopS" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="终点 秒">
+          <button type="button" class="ci-mark ci-mark-inline" id="btnMarkStop" title="先载入可拖动进度的直链/本地视频，再点这里记录终点" disabled>⏱</button>
         </div>
-        <button type="button" class="ci-mark" id="btnMarkStart" title="把预览视频的当前时间设为起点（B 站无法读取进度，请手填）">⏱起</button>
-        <button type="button" class="ci-mark" id="btnMarkStop" title="把预览视频的当前时间设为终点（B 站无法读取进度，请手填）">⏱终</button>
       </div>
       <div class="ci-video-meta" id="ciVideoMeta">总时长 -- · 起点/终点按 时 分 秒 填</div>
       <div class="ci-actions">
@@ -2047,7 +2055,7 @@ function makeAuthorBar() {
   const lockMode = state.locked ? 'locked' : (state.lock ? 'set' : 'none');
   html += '<button class="ab-lock ' + lockMode + '" data-ab="lock" title="' +
     (state.locked ? '项目已加密：仅读中，点击输入原密码解锁 / 改密'
-      : state.lock ? '已设置密码，点击修改密码（需先验证原密码）'
+      : state.lock ? '已设置密码且当前已解锁，点击可上锁 / 修改密码（改密需先验证原密码）'
         : '未设置密码，点击设置密码（导出时也会询问）') + '">' +
     (state.locked ? '🔒' : (state.lock ? '🔐' : '🔓')) + '</button>';
   if (state.lock) {
@@ -2944,10 +2952,12 @@ function promptProjectPassword() {
   if (hint) {
     hint.textContent = state.locked
       ? '当前为只读。选择「解锁」输入原密码开启编辑（解锁不改变答案显示状态：现在隐藏答案就继续隐藏，现在公开就保持公开）；导出题库需再次验证原密码，答题记录可直接导出。'
-      : '项目已加密。修改密码必须先输入原密码验证；重新导出后生效。';
+      : '项目已加密，当前已解锁。点「上锁」立即回到只读并隐藏答案；修改密码必须先输入原密码验证。';
   }
   const un = $('#lmUnlock');
   if (un) un.style.display = state.locked ? '' : 'none';
+  const lk = $('#lmLock');
+  if (lk) lk.style.display = (state.lock && !state.locked) ? '' : 'none';
   mask.classList.add('show');
 }
 
@@ -3975,8 +3985,9 @@ function setCiVideoMode(mode, silent) {
   if (hint) {
     const show = ciVideoMode === 'local';
     hint.classList.toggle('on', show);
-    if (show) hint.textContent = 'URL 与本地路径分开保存；清空本地不会动 URL。';
+    hint.title = 'URL 与本地路径分开保存；清空本地不会动 URL。';
   }
+  try { refreshVideoMarkButtons(); } catch (e) {}
   if (!silent) { try { syncVideoBtn(editingCard); } catch (e) {} }
   try { syncLocalPathWarn(); } catch (e) {}
 }
@@ -4017,7 +4028,34 @@ function setupVideoPathMode() {
       try { triggerAutoSave(true); } catch (e) {}
     });
   }
+  const urlInp = document.getElementById('info_videoUrl');
+  if (urlInp && !urlInp.dataset.markBound) {
+    urlInp.dataset.markBound = '1';
+    urlInp.addEventListener('input', () => { try { refreshVideoMarkButtons(); } catch (e) {} });
+  }
+  const helpQ = document.getElementById('ciVideoSplitHint');
+  if (helpQ && !helpQ.dataset.bound) {
+    helpQ.dataset.bound = '1';
+    helpQ.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openVideoSplitHelp(); });
+  }
   setCiVideoMode('url', true);
+}
+
+function openVideoSplitHelp() {
+  const old = document.getElementById('ciVideoHelpMask');
+  if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'ciVideoHelpMask';
+  m.className = 'dl-help-mask show';
+  m.innerHTML = '<div class="dl-help-box" style="max-width:360px">' +
+    '<h3>🔗 URL 与本地路径</h3>' +
+    '<p class="dl-tip">URL 与本地路径分开保存；清空本地不会动 URL。<br><br>本地路径只对当前设备有效；换设备或发给别人时，请保留在线 URL，或在新设备上重新选本机文件。</p>' +
+    '<div class="dl-btns"><button type="button" class="dl-main" id="ciVideoHelpOk">知道了</button></div></div>';
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+  const ok = m.querySelector('#ciVideoHelpOk');
+  if (ok) ok.addEventListener('click', close);
 }
 
 function setGiftLocal(index, path, ref) {
@@ -7959,7 +7997,41 @@ function setCiVideoMeta(text) {
   const el = $('#ciVideoMeta');
   if (el) el.textContent = text;
 }
+function previewVideoSeekable() {
+  const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+  let src = '';
+  if (ciVideoMode === 'local') {
+    const path = String(((document.getElementById('info_videoLocalPath') || {}).value || (card && card.videoLocalPath) || '')).trim();
+    if (card && card.videoLocalPath) {
+      const hit = cachedVideoFor(cardLocalKey(card));
+      if (hit) src = hit.url || card.videoLocalRef || localRefFromPath(path);
+    }
+    if (!src && path) src = card && card.videoLocalRef ? card.videoLocalRef : localRefFromPath(path);
+  } else {
+    src = String(((document.getElementById('info_videoUrl') || {}).value || (card && card.videoUrl) || '')).trim();
+  }
+  if (document.querySelector('#ciPlayer video')) return true;
+  const emb = src ? videoEmbed(src) : null;
+  return !!(emb && emb.type === 'video');
+}
+function refreshVideoMarkButtons() {
+  const start = document.getElementById('btnMarkStart');
+  const stop = document.getElementById('btnMarkStop');
+  if (!start && !stop) return;
+  const can = previewVideoSeekable();
+  const tip = can
+    ? '直链/本地视频可读取播放进度：播放到目标时间后点一下，自动记住起点/终点'
+    : 'B 站/外链读取不到播放进度：起点/终点请手动填写时分秒';
+  [start, stop].forEach(btn => {
+    if (!btn) return;
+    btn.disabled = !can;
+    btn.classList.toggle('on', can);
+    btn.title = tip;
+    btn.setAttribute('aria-disabled', can ? 'false' : 'true');
+  });
+}
 function markPreviewTime(which) {
+
   if (!editingCard || !canEdit()) return;
   const v = $('#ciPlayer video');
   if (!v) { toast('B 站跨域读不到播放进度，请手动填写起点/终点；直链视频才能打点'); return; }
@@ -7996,6 +8068,7 @@ function resetCiPlayer(card) {
   const tip = document.createElement('span');
   const emb = vsrc ? videoEmbed(vsrc) : null;
   setCiVideoMeta('总时长 -- · 起点/终点按 时 分 秒 填');
+  try { refreshVideoMarkButtons(); } catch (e) {}
   if (emb) {
     tip.textContent = '点击载入预览（不点就不加载）';
     const btn = document.createElement('button');
@@ -8496,6 +8569,7 @@ function embedVideo(emb, stopSeconds, startSeconds) {
     addZoomBtn(box, emb, stopSeconds, startSeconds != null ? startSeconds : emb.start);
   }
   if (e.type === 'iframe') setCiVideoMeta('B 站/外链总时长未知 · 终点需手填');
+  try { refreshVideoMarkButtons(); } catch (e) {}
   applyVideoStop(box, e, stopSeconds, {
     start: e.start,
     note: '已到达设定终点，已停止播放',
@@ -10543,6 +10617,36 @@ function exportQuestion() {
     placeholder: '密码（≥4 位，可留空）'
   });
 }
+function lockProjectNow() {
+  if (!state.lock || state.locked) return false;
+  const passwordDirty = !!state.lockDirty;
+  askConfirm('上锁当前项目',
+    '上锁后当前界面立即变为只读，并隐藏属性 / CP 连线答案；要再编辑需要输入原密码。\n\n' +
+    '注意：如果刚修改过项目内容或密码，必须重新导出一次项目文件，下次打开才会包含新内容 / 新密码。' +
+    '只上锁、不导出时，新内容只在本机缓存；清缓存、换设备或把旧文件发给别人都会丢失。' +
+    (passwordDirty ? '\n\n检测到密码改过但还没导出：这次务必重新导出。' : ''),
+    '上锁', () => {
+      lockProjectSilently();
+      toast(passwordDirty
+        ? '已上锁；密码有改动，请务必重新导出项目文件'
+        : '已上锁；如果刚改过内容，请重新导出项目文件保存修改', 2600, true);
+    }, null, '取消');
+  return true;
+}
+function lockProjectSilently(skipRender) {
+  if (!state.lock || state.locked) return false;
+  state.locked = true;
+  state.revealed = false;
+  matchSlotA = null; matchSlotB = null;
+  try {
+    if (typeof viewDirty === 'object' && viewDirty) { viewDirty.global = true; viewDirty.match = true; }
+    if (typeof VIEW_CACHE !== 'undefined') VIEW_CACHE = Object.create(null);
+  } catch (e) {}
+  try { triggerAutoSave(true); } catch (e) {}
+  if (!skipRender) { renderAll(); updateRoleButtons(); }
+  return true;
+}
+
 function lockAfterExport() {
   if (!state.lock) return;
   state.locked = true;          // 立即生效，不再需要用户手动 F5
@@ -12719,6 +12823,7 @@ function bindEvents() {
     btn.addEventListener('click', async () => {
       const role = btn.dataset.role;
       if (role === state.role) return;
+      let autoLocked = false;
       // 项目文件刚载入时不打断；第一次切到玩家模式才询问旧玩家数据。
       if (role === 'player') await promptPendingPlayerRestore();
       if (role === 'grade') {
@@ -12735,6 +12840,10 @@ function bindEvents() {
       // 切角色前把当前角色的两个视角 DOM 收进缓存，目标角色若有同数据缓存就直接复用
       saveViewCache(state.role, 'global');
       saveViewCache(state.role, 'match');
+      // 离开出题模式时，已设密码且当前解锁：自动上锁，避免切到玩家/批改后仍可改数据
+      if (state.role === 'author' && role !== 'author' && state.lock && !state.locked) {
+        autoLocked = lockProjectSilently(true);
+      }
       state.role = role;
       // 批改模式默认自动开启阅卷人；点「已批改」保存后仍保留阅卷人，手动关顶部「✓ 阅卷人」才回玩家只读
       // 从玩家模式进来时保留当前玩家（不要跳到玩家1，避免批改错人）；玩家列表异常时才回落第一个
@@ -12771,7 +12880,7 @@ function bindEvents() {
       document.body.dataset.mode = state.mode;
       renderAll({ roleSwitch: true });
       triggerAutoSave();
-      toast('已切换到' + ROLE_LABEL[role]);
+      toast('已切换到' + ROLE_LABEL[role] + (autoLocked ? '；项目已自动上锁，回到出题模式需解锁' : ''));
     });
   });
 
@@ -12832,6 +12941,10 @@ function bindEvents() {
   $('#lmUnlock').addEventListener('click', () => {
     $('#lockMenu').classList.remove('show');
     askOriginalPassword(null);
+  });
+  $('#lmLock').addEventListener('click', () => {
+    $('#lockMenu').classList.remove('show');
+    lockProjectNow();
   });
   $('#lmChange').addEventListener('click', () => {
     $('#lockMenu').classList.remove('show');
