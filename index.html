@@ -5137,15 +5137,17 @@ function gradeFrameMap() {
     map.set(k, kind);
   };
   if (examinerOn) {
-    if (!isMatch && selA !== null) {
-      // 全局视角选中一张参照卡时只画这一组的框，避免框和线对不上
+    if (selA !== null) {
+      // 只画当前参照卡这一组：黄=阅卷人确认的正确 CP，玩家色=玩家原错选
+      // 匹配视角不能把项目里所有“已批改”的组都铺出来，否则会超出 3 张。
       if (examinerIsGraded(currentPlayer(), selA)) {
         const saved = gradeCorrectedPartnerOf(selA);
         if (saved !== null) { put(selA, 'yellow'); put(saved, 'yellow'); }
       }
       const wrong = gradeWrongForPair(selA, selB);
       if (wrong !== null) put(wrong, 'player');
-    } else {
+    } else if (!isMatch) {
+      // 全局视角没有选中参照卡时，才显示全部已批改组
       const sets = gradeDisplaySets();
       sets.yellow.forEach(id => put(id, 'yellow'));
       sets.red.forEach(id => put(id, 'player'));
@@ -5154,7 +5156,7 @@ function gradeFrameMap() {
       put(selA, 'yellow');
       if (selB !== null && isCorrectPair(selA, selB)) put(selB, 'yellow');
     }
-    if (gradeWrongId !== null) put(gradeWrongId, 'player');
+    if (!isMatch && gradeWrongId !== null) put(gradeWrongId, 'player');
   } else {
     if (selA === null) return map;
     if (selB !== null && isCorrectPair(selA, selB)) {
