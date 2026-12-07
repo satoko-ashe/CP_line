@@ -752,6 +752,13 @@ main{
 /* 一键下载全部视频 */
 .bd-tip{font-size:12.5px;line-height:1.75;color:#94a3b8;margin:0 0 10px}
 .bd-tip b{color:#e2e8f0}
+
+.bd-help{display:none;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid #475569;background:#16233a;color:#93c5fd;font:700 12px/1 system-ui,sans-serif;vertical-align:middle;cursor:pointer}
+.bd-help:hover{border-color:#60a5fa;color:#fff}
+@media (max-width:720px){
+  .bd-help{display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+  #batchDlTip.collapsed{display:none}
+}
 .bd-ops{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .bd-ops .btn-primary,.bd-ops .btn-ghost{height:34px;padding:0 13px;font-size:12.5px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;box-sizing:border-box;white-space:nowrap}
 .bd-ops.bd-ops2{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px;justify-items:start}
@@ -761,6 +768,20 @@ main{
 .bd-row .bd-st{flex:none;font-size:11.5px;color:#64748b}
 .bd-row .bd-st.ok{color:#34d399}
 .bd-row .bd-st.warn{color:#fbbf24}
+.bd-row .bd-st.dl{display:flex;align-items:center;gap:5px;min-width:92px;justify-content:flex-end}
+.bd-row .bd-st.dl b{font-weight:700;font-size:11px}
+.bd-row .bd-st .dl-meter{width:52px;height:7px;border-radius:99px;background:#1e293b;overflow:hidden;display:inline-block}
+.bd-row .bd-st .dl-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .25s}
+.bd-row .bd-st.fail{color:#f87171}
+.bd-row .bd-st.fail .dl-meter i{background:#ef4444}
+.dl-inline{display:flex;align-items:center;gap:6px;margin:3px 2px 0;font-size:11px;color:#86efac}
+.dl-inline[hidden]{display:none}
+.dl-inline .dl-meter{width:88px;height:7px;border-radius:99px;background:#1e293b;overflow:hidden;display:inline-block}
+.dl-inline .dl-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .25s}
+.dl-inline.done{color:#34d399}
+.dl-inline.fail,.dl-inline.fail b{color:#f87171}
+.dl-inline.fail .dl-meter i{background:#ef4444}
+
 .bd-row .bd-act{flex:none;display:flex;gap:6px}
 .bd-row button{font:inherit;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;
   border:1px solid #2c3d58;background:#16233a;color:#c7d2fe}
@@ -1246,6 +1267,8 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   .top-tools{gap:4px}
   .top-tools .tbtn{min-width:30px}
   .mode-btn{padding:4px 8px;font-size:11px}
+  .author-bar .ab-tag-text{display:none}
+  .author-bar .ab-tag{padding:2px}
   main{padding:6px 6px 8px}
   .card{flex:0 0 128px;min-width:128px;width:128px;height:calc(100% - 50px);max-height:none;min-height:112px;padding:6px 6px 5px}
   .slot-card .card{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:6px}
@@ -1874,7 +1897,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 <!-- ================= 一键下载全部视频 ================= -->
 <div class="modal-mask" id="batchDlMask">
   <div class="modal" style="width:min(600px,94vw)">
-    <h2>🎦 一键下载全部视频</h2>
+    <h2>🎦 一键下载全部视频 <button class="bd-help" id="batchDlHelp" type="button" title="查看使用说明" aria-expanded="false">?</button></h2>
     <div class="bd-tip" id="batchDlTip"></div>
     <div class="bd-ops" id="batchDlOps"></div>
     <div class="bd-list" id="batchDlList"></div>
@@ -1996,7 +2019,7 @@ function makeAuthorBar() {
     return bar;
   }
   const ro = state.locked;
-  let html = '<span class="ab-tag">✍️ 出题人</span>';
+  let html = '<span class="ab-tag" data-ab="tag" title="出题人" style="cursor:pointer">✍️<span class="ab-tag-text">出题人</span></span>';
   html += name
     ? '<span class="ab-sign" title="' + esc(name) + '">' + esc(displayAuthorName(name)) + '</span>' + (ro ? '' : '<button class="ab-mini" data-ab="edit" title="修改署名">✎</button>')
     : (ro ? '<span class="ab-sign muted">未署名</span>' : '<input class="ab-input" id="abInput" maxlength="20" placeholder="输入出题人姓名">');
@@ -2036,6 +2059,8 @@ function makeAuthorBar() {
   html += '<button class="ab-lock tool" data-ab="batchdl" title="一键下载全部视频（个人视频 + 大礼包）" aria-label="一键下载全部视频">🎦</button>';
   if (state.lockDirty) html += '<span class="ab-dirty" title="密码只保存在本机，需重新导出项目文件才会写入">⚠ 密码待导出</span>';
   bar.innerHTML = html;
+  const tag = bar.querySelector('[data-ab="tag"]');
+  if (tag) tag.addEventListener('click', e => { e.stopPropagation(); toast('出题人'); });
 
   const saveName = v => {
     const nv = String(v || '').trim().slice(0, 24);
@@ -13142,6 +13167,18 @@ async function initApp() {
     const bdClose = $('#batchDlClose');
     if (bdClose) bdClose.addEventListener('click', () => closeBatchDownload());
     bdMask.addEventListener('click', e => { if (e.target === bdMask) closeBatchDownload(); });
+    const bdHelp = $('#batchDlHelp'), bdTip = $('#batchDlTip');
+    if (bdHelp && bdTip) {
+      if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) {
+        bdTip.classList.add('collapsed');
+        bdHelp.setAttribute('aria-expanded', 'false');
+      }
+      bdHelp.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = bdTip.classList.toggle('collapsed') === false;
+        bdHelp.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
   }
   setProjNameDisplay(state.projectName);
   bindEvents();
