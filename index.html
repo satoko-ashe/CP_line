@@ -507,7 +507,7 @@ main{
 #lineLayer{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:visible}
 
 /* =========================================================
-   个人信息弹窗（海报式）
+   信息弹窗（海报式）
    ========================================================= */
 .ci-modal{
   width:min(1200px,96vw);height:92vh;max-height:92vh;display:flex;flex-direction:column;
@@ -518,7 +518,7 @@ main{
 .ci-top{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #1e293b;flex-wrap:wrap;flex:none}
 .ci-brand{font-size:14px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:6px}
 .ci-brand #infoIdxTag{font-size:11px;color:#64748b;font-weight:400}
-/* 个人信息隐藏配置：仅出题人可编辑 */
+/* 信息隐藏配置：仅出题人可编辑 */
 .ci-hide-wrap{position:relative;display:inline-flex;align-items:center;margin-left:2px}
 .ci-hide-wrap[hidden]{display:none}
 .ci-hide-btn{position:relative;width:24px;height:24px;border-radius:8px;padding:0;border:1px solid #334155;background:#16233a;color:#94a3b8;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;transition:.15s}
@@ -648,6 +648,26 @@ main{
   border:1px solid #334155!important;border-radius:7px!important;padding:3px 5px!important;font-size:11.5px!important}
 .ci-video .ci-stop::placeholder{color:#64748b}
 .ci-play{width:30px;height:30px;border-radius:50%;background:#182234;border:1px solid #334155;color:#94a3b8;font-size:12px;flex:none}
+/* 只读信息面板的视频封面小窗：只显示封面，不自动播放，点大按钮才打开卡槽中等播放 */
+.ci-ro-video{display:none;width:100%;max-width:260px;margin:2px auto 0}
+.ci-modal.readonly .ci-ro-video.show{display:block}
+.ci-ro-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #24344e;border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#152842,#0d1829);box-shadow:0 8px 24px -14px #000}
+.ci-ro-head-title{display:flex;align-items:center;gap:6px;color:#7dd3fc;font-size:11.5px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.ci-ro-head-title .ico{font-size:15px;line-height:1}
+.ci-ro-kind{padding:1px 5px;border-radius:6px;font-size:8.5px;line-height:1.45;font-weight:800;letter-spacing:0;border:1px solid rgba(96,165,250,.38);color:#93c5fd;background:rgba(37,99,235,.14)}
+.ci-ro-kind.local{border-color:rgba(74,222,128,.42);color:#86efac;background:rgba(22,163,74,.14)}
+.ci-ro-head-hint{color:#64748b;font-size:9.5px;font-weight:600;white-space:nowrap}
+.ci-ro-cover{position:relative;width:100%;aspect-ratio:16/9;border-radius:0 0 12px 12px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#1b2c46,#070d18 72%);border:1px solid #24344e;border-top:0;box-shadow:0 8px 24px -14px #000}
+.ci-ro-cover img,.ci-ro-cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.ci-ro-cover-video{pointer-events:none}
+.ci-ro-cover img[hidden],.ci-ro-cover-video[hidden]{display:none}
+.ci-ro-cover img[hidden]{display:none}
+.ci-ro-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#8fa3bf;font-size:11px;font-weight:700;letter-spacing:.04em}
+.ci-ro-ph .ico{font-size:26px;line-height:1;opacity:.9}
+.ci-ro-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;padding:0;border-radius:50%;background:rgba(8,20,36,.78);border:2px solid rgba(125,211,252,.85);color:#fff;font-size:21px;line-height:52px;text-align:center;cursor:pointer;box-shadow:0 0 0 5px rgba(34,211,238,.12),0 10px 28px -8px #000;transition:.16s}
+.ci-ro-play:hover{background:#0e7490;border-color:#67e8f9;box-shadow:0 0 0 7px rgba(34,211,238,.18),0 12px 30px -8px #000;transform:translate(-50%,-50%) scale(1.04)}
+.ci-ro-play:active{transform:translate(-50%,-50%) scale(.96)}
+.ci-modal.readonly.has-ro-video .ci-video-label{display:none}
 /* 本地视频缓存按钮：📥 未缓存 / 📦 已缓存 */
 .vlocal-btn{flex:none;width:30px;height:30px;border-radius:50%;background:#16233a;border:1px solid #334155;color:#93c5fd;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
 .vlocal-btn:hover{border-color:#60a5fa;color:#bfdbfe}
@@ -719,6 +739,19 @@ main{
 .ci-player .zoom:hover{background:#0e7490;border-color:#22d3ee;color:#fff}
 .ci-player .load:hover{filter:brightness(1.15)}
 .ci-player.done .ph{display:none}
+/* 信息：视频不再占一栏预览；点 ▶ 后在照片卡槽上覆盖一个同尺寸播放层 */
+.video-slot{position:absolute;inset:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center}
+.video-slot[hidden]{display:none}
+.video-slot .wrap{position:relative;width:100%;height:100%;background:#000;overflow:hidden}
+.video-slot iframe,.video-slot video{width:100%;height:100%;border:0;display:block;background:#000}
+.video-slot .x,.video-slot .full{position:absolute;top:8px;z-index:12;width:30px;height:30px;border-radius:9px;
+  background:rgba(8,18,32,.88);border:1px solid #475569;color:#e2e8f0;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.video-slot .full{right:44px;font-size:14px}
+.video-slot .x{right:8px}
+.video-slot .x:hover{background:#ef4444;border-color:#f87171;color:#fff}
+.video-slot .full:hover{background:#0e7490;border-color:#22d3ee;color:#fff}
+.video-slot .vs-title{position:absolute;left:10px;top:9px;z-index:11;max-width:calc(100% - 100px);padding:4px 9px;border-radius:8px;
+  background:rgba(8,18,32,.72);border:1px solid #334155;color:#cbd5e1;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 到达设定停止时间后的“播放完毕”遮罩：B站内嵌会卸掉 iframe，避免片尾推荐画面 */
 .video-stop-overlay{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 45%,rgba(15,23,42,.78),rgba(2,6,23,.95));backdrop-filter:blur(2px)}
@@ -1321,7 +1354,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 @keyframes giftWiggle{0%,100%{transform:rotate(0)}18%{transform:rotate(-13deg)}38%{transform:rotate(11deg)}58%{transform:rotate(-9deg)}78%{transform:rotate(10deg)}}
 @keyframes giftSwingBig{0%,100%{transform:rotate(-10deg) translateY(0)}25%{transform:rotate(9deg) translateY(-7px)}50%{transform:rotate(-7deg) translateY(-2px)}75%{transform:rotate(11deg) translateY(-5px)}}
 @keyframes giftConfetti{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-/* ===== 大礼包播放弹窗：与个人信息面板同尺寸 ===== */
+/* ===== 大礼包播放弹窗：与信息面板同尺寸 ===== */
 .gift-modal{width:min(1200px,96vw);height:92vh;max-height:92vh}
 .gift-main{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;padding:14px 16px;min-height:0;flex:1;overflow:hidden}
 .gift-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px;scrollbar-width:none}
@@ -1507,8 +1540,15 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 
 /* 本机路径提示：只记 local:// 时提醒无法跨设备播放 */
 .vp-warn{display:none;margin:3px 0 0;padding:4px 8px;border-radius:8px;font-size:11px;line-height:1.5;
-  color:#fca5a5;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.26)}
-.vp-warn.on{display:block}
+  color:#fca5a5;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.26);
+  align-items:center;gap:6px;cursor:pointer;user-select:none}
+.vp-warn.on{display:flex;width:100%}
+.vp-warn.collapsed{width:auto;padding:0;background:transparent;border-color:transparent;box-shadow:none}
+.vp-warn.collapsed .vp-warn-text{display:none}
+.vp-warn-icon{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:7px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.3);font-size:13px;line-height:1}
+.vp-warn.collapsed .vp-warn-icon{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.45);box-shadow:0 0 0 2px rgba(248,113,113,.08)}
+.vp-warn-text{min-width:0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1746,13 +1786,13 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   </div>
 </div>
 
-<!-- ================= 个人信息弹窗（海报式） ================= -->
+<!-- ================= 信息弹窗（海报式） ================= -->
 <div class="modal-mask" id="cardInfoModal">
   <div class="ci-modal">
     <div class="ci-top">
-      <div class="ci-brand">🪪 个人信息<span id="infoIdxTag"></span>
+      <div class="ci-brand">🪪 信息<span id="infoIdxTag"></span>
         <span class="ci-hide-wrap" id="infoHideWrap" hidden>
-          <button type="button" class="ci-hide-btn" id="btnInfoHide" title="隐藏本卡的个人信息项（仅出题可改）" aria-label="隐藏本卡的个人信息项" aria-expanded="false">🙈<span class="ci-hide-count" id="infoHideCount"></span></button>
+          <button type="button" class="ci-hide-btn" id="btnInfoHide" title="隐藏本卡的信息项（仅出题可改）" aria-label="隐藏本卡的信息项" aria-expanded="false">🙈<span class="ci-hide-count" id="infoHideCount"></span></button>
           <div class="ci-hide-menu" id="infoHideMenu" hidden>
             <div class="hm-head">🙈 隐藏本卡展示项</div>
             <label class="hm-opt"><input type="checkbox" data-info-hide="name">姓名</label>
@@ -1843,10 +1883,13 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
           </div>
           <input type="text" id="ciOrigUrl" placeholder="https://… 原图地址（随项目导出）">
         </div>
-        <div class="ci-block ci-video-block">
-          <div class="ci-label"><span class="ci-ico">🎬</span>视频预览<span class="ci-hint">支持 B 站嵌入</span></div>
-          <div class="ci-player" id="ciPlayer">
-            <div class="ph"><b>B 站 / 直链视频</b><span>粘贴链接后点此载入预览</span></div>
+        <div class="ci-ro-video" id="ciRoVideo" hidden>
+          <div class="ci-ro-head"><span class="ci-ro-head-title"><span class="ico">🎬</span>视频预览<span class="ci-ro-kind" id="ciRoKind">视频</span></span><span class="ci-ro-head-hint">支持 B 站嵌入</span></div>
+          <div class="ci-ro-cover">
+            <video id="ciRoCoverVideo" class="ci-ro-cover-video" muted playsinline preload="metadata" aria-hidden="true" hidden></video>
+            <img id="ciRoCover" alt="" hidden>
+            <div class="ci-ro-ph" id="ciRoPh"><span class="ico">🎬</span><span>点击播放</span></div>
+            <button type="button" class="ci-ro-play" id="ciRoPlay" title="播放视频" aria-label="播放视频">▶</button>
           </div>
         </div>
       </aside>
@@ -1858,9 +1901,9 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
           <button type="button" data-vtype="url" class="on" title="在线视频链接">🔗 URL</button>
           <button type="button" data-vtype="local" title="本机视频路径">📁 本地</button>
         </div>
-        <span class="ci-video-ico">🎬</span><span class="ci-video-label">个人视频</span>
-        <input type="text" id="info_videoUrl" placeholder="粘贴视频链接，例如 https://…">
-        <input type="text" id="info_videoLocalPath" placeholder="本机路径，例如 D:\videos\xxx.mp4" hidden>
+        <span class="ci-video-ico">🎬</span><span class="ci-video-label">视频</span>
+        <input type="text" id="info_videoUrl" placeholder="在线：https://… / B站嵌入代码 / BV 号；本地请切「本地」">
+        <input type="text" id="info_videoLocalPath" placeholder="本机视频路径；网页版请点 📥 选择文件" hidden>
         <button type="button" class="ci-help-q" id="ciVideoSplitHint" title="URL 与本地路径分开保存；清空本地不会动 URL。" aria-label="查看 URL 与本地路径说明">?</button>
         <button class="ci-play" id="btnCiVideo" title="播放视频">▶</button>
       </div>
@@ -2012,7 +2055,7 @@ function displayAuthorName(name) {
     ? sliceChars(full, AUTHOR_NAME_DISPLAY) + '…'
     : full;
 }
-// 个人主页链接 → 平台图标
+// 主页链接 → 平台图标
 function accountMeta(url) {
   const u = String(url || '').trim().toLowerCase();
   if (!u) return null;
@@ -2024,7 +2067,7 @@ function accountMeta(url) {
   if (/tiktok\.com/.test(u)) return { icon: ICON_PLAY, label: 'TikTok' };
   if (/instagram\.com/.test(u)) return { icon: ICON_HOME, label: 'Instagram' };
   if (/twitter\.com|x\.com/.test(u)) return { icon: ICON_HOME, label: 'X' };
-  return { icon: ICON_LINK, label: '个人主页' };
+  return { icon: ICON_LINK, label: '主页' };
 }
 
 // 出题人署名条
@@ -2075,8 +2118,8 @@ function makeAuthorBar() {
     '<circle cx="6.2" cy="18" r="2.7" fill="#ff4d6d"/>' +
     '<circle cx="15.2" cy="16.2" r="2.7" fill="#ff4d6d"/>' +
     '</svg></a>';
-  // 一键下载全部视频（个人视频 + 大礼包）：不受加密 / 隐藏答案影响，始终可点
-  html += '<button class="ab-lock tool" data-ab="batchdl" title="一键下载全部视频（个人视频 + 大礼包）" aria-label="一键下载全部视频">🎦</button>';
+  // 一键下载全部视频（卡片视频 + 大礼包）：不受加密 / 隐藏答案影响，始终可点
+  html += '<button class="ab-lock tool" data-ab="batchdl" title="一键下载全部视频（卡片视频 + 大礼包）" aria-label="一键下载全部视频">🎦</button>';
   if (state.lockDirty) html += '<span class="ab-dirty" title="密码只保存在本机，需重新导出项目文件才会写入">⚠ 密码待导出</span>';
   bar.innerHTML = html;
   const tag = bar.querySelector('[data-ab="tag"]');
@@ -2103,7 +2146,7 @@ function makeAuthorBar() {
     openInput('修改出题人署名', state.author.name, v => { state.author.name = String(v || '').trim().slice(0, 24); renderAll(); triggerAutoSave(); });
   }));
   bar.querySelectorAll('[data-ab="url"]').forEach(b => b.addEventListener('click', () => {
-    openInput('个人主页链接（B站 / YouTube / 抖音 / 小红书 / 微博…）', state.author.url, v => {
+    openInput('主页链接（B站 / YouTube / 抖音 / 小红书 / 微博…）', state.author.url, v => {
       const u = String(v || '').trim();
       state.author.url = u && !/^https?:\/\//i.test(u) && /\./.test(u) ? 'https://' + u : u;
       renderAll(); triggerAutoSave();
@@ -2130,7 +2173,7 @@ const state = {
   projectName: '未命名项目',
   projectFolder: '',                   // 虚拟文件夹 / 大项目分组；单文件为空
   named: false,                         // 未命名项目禁止编辑（先命名再改）
-  author: { name: '', url: '' },       // 出题人署名 + 个人主页链接
+  author: { name: '', url: '' },       // 出题人署名 + 主页链接
   lock: null,                          // {alg,salt,hash} 项目密码（存哈希，导出随 JSON 走）
   locked: false,                       // 本次会话是否处于「仅读」状态
   revealed: false,                     // 加密项目：本次会话是否已输密码公开答案
@@ -2153,7 +2196,7 @@ function markOtherViewDirty() {
   viewDirty[active === 'global' ? 'match' : 'global'] = true;
 }
 
-/* 个人信息可隐藏项：只影响展示，不删除原数据；仅出题模式可改 */
+/* 信息可隐藏项：只影响展示，不删除原数据；仅出题模式可改 */
 const INFO_HIDDEN_KEYS = ['name', 'height', 'weight', 'birthday', 'lineage', 'nation', 'school', 'company', 'zodiac', 'zodiacThai'];
 const INFO_HIDDEN_LABELS = {
   name: '姓名', height: '身高', weight: '体重', birthday: '生日',
@@ -2722,7 +2765,7 @@ function playGiftIndex(i) {
   renderGiftStage(urls[i], { auto: giftAutoEnabled(), hasNext: i + 1 < urls.length, start: starts[i] || 0, stop: stops[i] || 0 });
 }
 function openGiftModal(gift) {
-  // 打开大礼包前先停掉个人信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
+  // 打开大礼包前先停掉信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
   stopBackgroundVideoFrames('#giftStage');
   currentGift = gift;
   $('#giftPairTag').textContent = giftPairTitle(gift.a, gift.b);
@@ -3124,14 +3167,60 @@ function baseNameOfPath(v) {
   return name.replace(/[?#].*$/, '') || 'video';
 }
 function localRefFromPath(v) { return 'local://' + baseNameOfPath(v); }
-function cardVideoSource(c) {
-  if (!c) return '';
-  return String(c.videoUrl || c.videoLocalRef || '').trim();
+function isBiliVideoSource(v) {
+  const s = String(v || '').trim();
+  return /(BV[0-9A-Za-z]{10})|bilibili\.com|b23\.tv|bili2233/i.test(s);
+}
+function isEmbedVideoCode(v) { return /<iframe[^>]*\ssrc=["'][^"']+["']/i.test(String(v || '')); }
+function isDirectVideoSource(v) {
+  const s = String(v || '').trim();
+  return isHttpUrl(s) && /\.(mp4|webm|ogv|mov|m4v|mkv)(?:[?#]|$)/i.test(s);
+}
+// URL 输入只接受在线来源：http(s)、B站嵌入代码、BV 号；本地 mp4 / 路径一律算“本地”
+function isOnlineVideoSource(v) {
+  const s = String(v || '').trim();
+  return isHttpUrl(s) || isEmbedVideoCode(s) || /^BV[0-9A-Za-z]{10}$/i.test(s);
+}
+function localVideoByKey(key) { return key ? (LOCAL_VIDEOS.get(key) || null) : null; }
+function localVideoAssetFor(c) {
+  if (!c) return null;
+  const byKey = localVideoByKey(cardLocalKey(c));
+  if (byKey && (byKey.playUrl || byKey.objectUrl)) return byKey;
+  if (c.videoUrl) {
+    const hit = cachedVideoFor(c.videoUrl);
+    if (hit && (hit.playUrl || hit.objectUrl)) return hit;
+  }
+  // 文件夹里没有 BV、但文件名和卡片名一致（或名称相关）的视频
+  return localVideoByName(c);
 }
 function cardLocalPath(c) {
   if (!c) return '';
-  const hit = c.videoUrl ? cachedVideoFor(c.videoUrl) : null;
+  const hit = localVideoAssetFor(c);
   return String(c.videoLocalPath || (hit && hit.path) || '').trim();
+}
+function cardVideoSource(c) {
+  if (!c) return '';
+  return String(c.videoUrl || c.videoLocalRef || c.videoLocalPath || '').trim();
+}
+function cardVideoEmbed(c) {
+  // 1) 已下载/已存入的本地文件优先（B站链接也走这里，播放快且可打点）
+  const local = localVideoAssetFor(c);
+  if (local) {
+    return { type: 'video', url: local.playUrl || local.objectUrl, local: true, localName: local.name || '', watchUrl: String(c.videoUrl || '').trim() };
+  }
+  // 2) 有在线 URL 就按 URL 解析；直链播直链，B站/外链走嵌入，避免被失效的本机路径带偏
+  const url = String((c && c.videoUrl) || '').trim();
+  if (url) {
+    const emb = videoEmbed(url);
+    if (emb) return emb;
+  }
+  // 3) 只有本机路径（exe/APK 可直接读；网页版没有 assetSrc，返回 null 让用户重新选文件）
+  const rawPath = String((c && c.videoLocalPath) || '').trim();
+  if (rawPath && (typeof IS_TAURI !== 'undefined') && IS_TAURI && cardLocalDeviceMatches(c) && typeof assetSrc === 'function') {
+    return { type: 'video', url: assetSrc(rawPath), local: true, localName: baseNameOfPath(rawPath), watchUrl: String(c.videoUrl || '').trim() };
+  }
+  const ref = String((c && c.videoLocalRef) || '').trim();
+  return ref ? videoEmbed(ref) : null;
 }
 function cardLocalKey(c) {
   if (!c) return '';
@@ -3206,6 +3295,11 @@ function cachedVideoFor(url) {
   const k = videoCacheKey(url);
   return k ? (LOCAL_VIDEOS.get(k) || null) : null;
 }
+// 批量清单：先按链接/BV 找，再按卡片名找文件夹里的同名视频
+function cachedVideoForJob(job) {
+  if (!job) return null;
+  return cachedVideoFor(job.url) || (job.name ? localVideoByName({ name: job.name }) : null);
+}
 async function saveLocalVideo(url, file) {
   const key = videoCacheKey(url);
   if (!key || !file) return null;
@@ -3269,18 +3363,78 @@ async function removeLocalVideo(url) {
    仅桌面 Chrome/Edge 支持；手机浏览器没有这个 API，仍走上面的小缓存。
    ========================================================= */
 const FS_DIR_KEY = 'fsdir';
+// 每个项目单独绑定自己的视频文件夹，避免项目1的视频串到项目2
+function videoDirStoreKey(pid) {
+  return FS_DIR_KEY + ':' + String(pid || state.projectId || 'default');
+}
 let videoDirHandle = null;
 let videoDirName = '';
 let videoDirNeedsPermit = false;
+let videoDirAutoScanPaused = false;   // 清空记录后暂停自动重扫，避免刚清空又被文件夹补回来
 function canPickVideoDir() { return typeof window.showDirectoryPicker === 'function'; }
 function keyFromFileName(name) {
   const bv = String(name || '').match(/(BV[0-9A-Za-z]{10})/);
   return bv ? 'bv:' + bv[1] : '';
 }
+// 文件名没有 BV 时，仍按原文件名建索引；卡片名匹配在 localVideoByName 里做
+function nameKeyFromFileName(name) {
+  const n = String(name || '').trim();
+  return n ? ('url:local://' + n) : '';
+}
+function normVideoMatchName(s) {
+  return String(s || '')
+    .replace(/^.*[\\/]/, '')
+    .replace(/\.(mp4|webm|ogv|mov|m4v|mkv)$/i, '')
+    .toLowerCase()
+    .replace(/[\s_\-（）()【】\[\]·.]+/g, '');
+}
+// 文件名与卡片名的相似度：100 精确同名，80 前缀/后缀，60 包含
+function videoNameScore(fileName, cardName) {
+  const target = normVideoMatchName(cardName);
+  const stem = normVideoMatchName(fileName);
+  if (target.length < 2 || !stem) return 0;
+  if (stem === target) return 100;
+  if (stem.startsWith(target) || target.startsWith(stem)) return 80;
+  if (stem.includes(target) || target.includes(stem)) return 60;
+  return 0;
+}
+// 文件夹关联：按卡片命名找同名或名称相关的视频（先精确，再包含）
+function localVideoByName(card) {
+  if (!card) return null;
+  let best = null, bestScore = 0, bestLen = Infinity;
+  LOCAL_VIDEOS.forEach(v => {
+    if (!v || String(v.source || '') !== 'dir') return;
+    const score = videoNameScore(v.name, card.name);
+    if (!score) return;
+    const stem = normVideoMatchName(v.name);
+    if (score > bestScore || (score === bestScore && stem.length < bestLen)) {
+      best = v; bestScore = score; bestLen = stem.length;
+    }
+  });
+  return best;
+}
+// 清空项目记录时，同名/相关的文件夹视频也要一并解除关联（否则清了还会 fallback 回来）
+function folderVideoKeysForCard(card) {
+  const keys = [];
+  if (!card) return keys;
+  LOCAL_VIDEOS.forEach((v, k) => {
+    if (!v || String(v.source || '') !== 'dir') return;
+    if (videoNameScore(v.name, card.name)) keys.push(k);
+  });
+  return keys;
+}
 async function loadVideoDirHandle() {
   if (!canPickVideoDir()) return null;
   try {
-    const rec = await loadFromDB(FS_DIR_KEY);
+    let rec = await loadFromDB(videoDirStoreKey());
+    if (!rec || !rec.handle) {
+      // 兼容旧版全局绑定：只迁移一次到当前项目，之后不再串项目
+      rec = await loadFromDB(FS_DIR_KEY);
+      if (rec && rec.handle) {
+        await saveToDB(videoDirStoreKey(), rec);
+        try { await delFromDB(FS_DIR_KEY); } catch (e) {}
+      }
+    }
     if (!rec || !rec.handle) return null;
     videoDirHandle = rec.handle;
     videoDirName = rec.name || rec.handle.name || '';
@@ -3293,6 +3447,7 @@ async function loadVideoDirHandle() {
 }
 async function scanVideoDir(interactive) {
   if (!videoDirHandle) return 0;
+  if (interactive) videoDirAutoScanPaused = false;   // 手动「重新扫描」才恢复自动识别
   let perm = 'prompt';
   try { perm = await videoDirHandle.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
   if (perm !== 'granted' && interactive) {
@@ -3300,38 +3455,87 @@ async function scanVideoDir(interactive) {
   }
   if (perm !== 'granted') { videoDirNeedsPermit = true; if (interactive) toast('需要授权才能读取这个文件夹'); return 0; }
   videoDirNeedsPermit = false;
-  let added = 0, freed = 0;
+  let added = 0, freed = 0, removed = 0, scanOk = true;
+  const seen = new Set();
   try {
     for await (const handle of videoDirHandle.values()) {
       if (!handle || handle.kind !== 'file') continue;
       const name = handle.name || '';
       if (!/\.(mp4|webm|ogv|mov|m4v|mkv)$/i.test(name)) continue;
-      const key = keyFromFileName(name);
+      const key = keyFromFileName(name) || nameKeyFromFileName(name);
       if (!key) continue;
+      seen.add(key);
       try {
         const f = await handle.getFile();
         if (!f || !f.size) continue;
         const prev = LOCAL_VIDEOS.get(key);
+        // 文件没变就不重建 objectURL，避免自动重扫时打断正在播放的视频
+        if (prev && prev.source === 'dir' && prev.size === f.size && prev.lastModified === f.lastModified) continue;
         if (prev && prev.objectUrl) { try { URL.revokeObjectURL(prev.objectUrl); } catch (e) {} }
         // 之前选文件时在浏览器里存过同一部片子：删掉副本，省一份空间
         const rec = await loadFromDB(LOCAL_VIDEO_PREFIX + key);
         if (rec && rec.blob) { freed += rec.blob.size || 0; await delFromDB(LOCAL_VIDEO_PREFIX + key); }
         const objectUrl = URL.createObjectURL(f);
         LOCAL_VIDEOS.set(key, {
-          url: '', name, size: f.size, source: 'dir',
+          url: '', name, size: f.size, lastModified: f.lastModified || 0, source: 'dir',
           fileHandle: handle, objectUrl, playUrl: objectUrl
         });
         added++;
       } catch (e) { /* 单个文件读取失败跳过 */ }
     }
-  } catch (err) { console.warn('扫描文件夹失败', err); }
+  } catch (err) { console.warn('扫描文件夹失败', err); scanOk = false; }
+  // 文件夹里已经删掉/改名的视频，同步解除关联（自动重扫时保持状态真实）
+  if (scanOk) {
+    LOCAL_VIDEOS.forEach((v, k) => {
+      if (!v || v.source !== 'dir' || seen.has(k)) return;
+      if (v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
+      LOCAL_VIDEOS.delete(k);
+      removed++;
+    });
+  }
   refreshLocalVideoButtons();
-  if (added && interactive) {
-    toast('已关联「' + videoDirName + '」：识别到 ' + added + ' 个视频，直接读磁盘文件' +
-      (freed ? '，并清掉浏览器里重复缓存 ' + fmtVideoSize(freed) : ''));
+  if (interactive && (added || removed)) {
+    toast('已关联「' + videoDirName + '」：识别到 ' + added + ' 个视频' +
+      (removed ? '，移除 ' + removed + ' 条已不存在的记录' : '') +
+      '，直接读磁盘文件' + (freed ? '，并清掉浏览器里重复缓存 ' + fmtVideoSize(freed) : ''));
   }
   return added;
 }
+/* ========== 文件夹视频自动重扫 ==========
+   浏览器没有文件系统变更事件，只在窗口重新获得焦点/回到前台时静默重扫一次；
+   权限失效或没有关联文件夹时不做事，按钮「重新扫描」仍可手动兜底。 */
+let dirAutoRescanTimer = null;
+let dirAutoRescanStamp = 0;
+async function autoRescanLocalVideos() {
+  if (document.visibilityState === 'hidden') return;
+  if (videoDirAutoScanPaused) return;
+  const now = Date.now();
+  if (now - dirAutoRescanStamp < 1200) return;
+  dirAutoRescanStamp = now;
+  try {
+    if (window.__IS_ANDROID_APP__ && typeof scanProjectVideos === 'function') {
+      await scanProjectVideos(true);
+      return;
+    }
+    if (typeof scanVideoDir === 'function' && typeof videoDirHandle !== 'undefined'
+        && videoDirHandle && !videoDirNeedsPermit) {
+      const n = await scanVideoDir(false);
+      if (n) {
+        try { refreshLocalVideoButtons(); } catch (e) {}
+        try { renderBatchDownload(); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+}
+function scheduleDirAutoRescan() {
+  clearTimeout(dirAutoRescanTimer);
+  dirAutoRescanTimer = setTimeout(autoRescanLocalVideos, 600);
+}
+window.addEventListener('focus', scheduleDirAutoRescan);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') scheduleDirAutoRescan();
+});
+
 // 清空本项目本地视频记录，在线 URL 保留；磁盘文件不动
 // 网页版 / exe / APK：清空本项目“本地视频记录”（本机路径 + 缓存/索引），绝不碰在线 URL。
 // 磁盘上的视频文件不删除，方便用户自己整理；清完仍可用在线链接播放/重新下载。
@@ -3352,7 +3556,7 @@ function collectProjectLocalKeys(project) {
 
 async function clearLocalVideoKeys(keys, otherKeys) {
   const native = typeof tauriInvoke === 'function' && !!(window.__TAURI__ || window.__TAURI_INTERNALS__);
-  let cleared = 0, deletedFiles = 0, kept = 0, external = 0, cacheCleared = 0;
+  let cleared = 0, deletedFiles = 0, kept = 0, external = 0, folderFiles = 0, cacheCleared = 0;
   for (const key of keys) {
     if (otherKeys && otherKeys.has(key)) { kept++; continue; }
     const before = LOCAL_VIDEOS.get(key);
@@ -3370,7 +3574,8 @@ async function clearLocalVideoKeys(keys, otherKeys) {
       }
     }
     if (!fileDeleted) {
-      if ((before && before.source === 'dir') || (before && before.path)) external++;
+      if (before && before.source === 'dir') folderFiles++;
+      else if (before && before.path) external++;
     } else {
       deletedFiles++;
     }
@@ -3379,7 +3584,7 @@ async function clearLocalVideoKeys(keys, otherKeys) {
     LOCAL_VIDEOS.delete(key);
     cleared++;
   }
-  return { cleared, deletedFiles, kept, external, cacheCleared, native };
+  return { cleared, deletedFiles, kept, external, folderFiles, cacheCleared, native };
 }
 
 function collectProjectStoredKeys(project, current) {
@@ -3413,10 +3618,14 @@ async function clearProjectVideoRecords() {
   const jobs = collectVideoJobs();
   const keys = new Set();
   jobs.forEach(j => { if (j.localKey) keys.add(j.localKey); else if (j.url) keys.add(videoCacheKey(j.url)); });
-  (state.cards || []).forEach(c => { const k = cardLocalKey(c); if (k) keys.add(k); });
+  (state.cards || []).forEach(c => {
+    const k = cardLocalKey(c); if (k) keys.add(k);
+    if (typeof folderVideoKeysForCard === 'function') folderVideoKeysForCard(c).forEach(x => x && keys.add(x));
+  });
   const gl = (state.answers && state.answers.giftLocals) || {};
   Object.keys(gl).forEach(k => (gl[k] || []).forEach(it => { if (it && it.ref) keys.add(videoCacheKey(it.ref)); }));
   if (!keys.size) { toast('当前项目没有本地视频记录；在线 URL 未改动'); return; }
+  videoDirAutoScanPaused = true;   // 文件还在硬盘上，先别再自动扫回来；需要时手动「重新扫描」
   askConfirm('清空本项目本地视频',
     '清空当前项目的本机视频记录：客户端会删除下载目录里属于本项目的 mp4，并清掉缓存/索引；在线 URL 全部保留。\n与其他项目共用的视频会自动跳过；手动选择的外部文件只清记录，不删原文件；网页版只清浏览器缓存，不能删硬盘文件。',
     '清空本地记录', async () => {
@@ -3457,6 +3666,7 @@ async function clearProjectVideoRecords() {
       let tip = '已清空本项目 ' + stats.cleared + ' 条本地视频记录';
       if (stats.deletedFiles) tip += '，删除 ' + stats.deletedFiles + ' 个本机 mp4';
       if (stats.kept) tip += '；' + stats.kept + ' 条与其他项目共用，已自动保留';
+      if (stats.folderFiles) tip += '；' + stats.folderFiles + ' 个文件夹原视频未删（浏览器不能删硬盘文件，只解除关联）';
       if (stats.external) tip += '；' + stats.external + ' 个手动选择/已不存在的文件未删';
       if (!stats.native && stats.cacheCleared) tip += '；网页版已清浏览器缓存';
       tip += '；在线 URL 全部保留';
@@ -3561,16 +3771,20 @@ async function linkVideoDir() {
   }
   videoDirHandle = h;
   videoDirName = h.name || '';
-  await saveToDB(FS_DIR_KEY, { handle: h, name: videoDirName, at: new Date().toISOString() });
+  videoDirAutoScanPaused = false;
+  await saveToDB(videoDirStoreKey(), { handle: h, name: videoDirName, at: new Date().toISOString() });
+  try { await delFromDB(FS_DIR_KEY); } catch (e) {}
   const n = await scanVideoDir(true);
-  if (!n) toast('已关联「' + videoDirName + '」，但没找到视频：文件名里要含 BV 号（如 bv_BV1xxxx.mp4）');
+  if (!n) toast('已关联「' + videoDirName + '」，但没找到视频：文件名要含 BV 号（如 bv_BV1xxxx.mp4），或和卡片名一致');
 }
 async function unlinkVideoDir() {
   const nm = videoDirName;
   videoDirHandle = null;
   videoDirName = '';
   videoDirNeedsPermit = false;
-  await delFromDB(FS_DIR_KEY);
+  videoDirAutoScanPaused = false;
+  await delFromDB(videoDirStoreKey());
+  try { await delFromDB(FS_DIR_KEY); } catch (e) {}
   const keys = [];
   LOCAL_VIDEOS.forEach((v, k) => { if (v && v.source === 'dir') keys.push(k); });
   keys.forEach(k => {
@@ -3580,6 +3794,23 @@ async function unlinkVideoDir() {
   });
   refreshLocalVideoButtons();
   toast(nm ? '已解除与「' + nm + '」的关联（磁盘上的视频没动）' : '已解除文件夹关联');
+}
+// 切换/新建项目：停掉上一个项目的文件夹索引，再读取当前项目自己的绑定
+async function activateVideoDirForProject() {
+  videoDirHandle = null;
+  videoDirName = '';
+  videoDirNeedsPermit = false;
+  videoDirAutoScanPaused = false;
+  const drop = [];
+  LOCAL_VIDEOS.forEach((v, k) => { if (v && v.source === 'dir') drop.push(k); });
+  drop.forEach(k => {
+    const v = LOCAL_VIDEOS.get(k);
+    if (v && v.objectUrl) { try { URL.revokeObjectURL(v.objectUrl); } catch (e) {} }
+    LOCAL_VIDEOS.delete(k);
+  });
+  try { refreshLocalVideoButtons(); } catch (e) {}
+  await loadVideoDirHandle();
+  try { renderBatchDownload(); } catch (e) {}
 }
 let pendingLocalVideoUrl = null;
 let pendingLocalVideoSetter = null;
@@ -3653,7 +3884,7 @@ function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
   m.innerHTML = '';
   const hint = document.createElement('div');
   hint.className = 'vm-hint';
-  // 不在个人信息面板里显示“已下载/已缓存”状态；统一以批量清单为准。
+  // 不在信息面板里显示“已下载/已缓存”状态；统一以批量清单为准。
   hint.textContent = url
     ? '本地视频：下载、选择、替换或删除；缓存状态请以「一键下载视频」清单为准'
     : '还没有在线链接：也可以只用本机视频（换机器要重选）';
@@ -3674,6 +3905,16 @@ function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
   add(url ? '📥 选择本机视频（缓存到这条链接）' : '📥 选择本机视频（只用本机）', '', () => pickLocalVideo(getUrl, setUrl, onLocal));
   if (hit) add('🗑 删除本地缓存', 'del', () => {
     removeLocalVideo(url).then(() => {
+      const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+      if (card && String(card.videoUrl || '').trim() === url) {
+        card.videoLocalPath = '';
+        card.videoLocalRef = '';
+        card.videoLocalDeviceId = '';
+        card.videoLocalDeviceLabel = '';
+        const lp = document.getElementById('info_videoLocalPath');
+        if (lp) lp.value = '';
+        try { triggerAutoSave(true); } catch (e) {}
+      }
       refreshLocalVideoButtons();
       toast(hit.source === 'dir' ? '已取消这条链接对本机文件的关联（磁盘文件没动）' : '已删除本地缓存，这条链接改回在线播放');
     });
@@ -3687,7 +3928,7 @@ function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
   if (canPickVideoDir()) {
     if (videoDirHandle) {
       add('📂 已关联「' + (videoDirName || '视频文件夹') + '」· 重新扫描', '', () => {
-        scanVideoDir(true).then(n => { if (!n) toast('这个文件夹里没找到带 BV 号的视频'); });
+        scanVideoDir(true).then(n => { if (!n) toast('这个文件夹里没找到 BV 号或卡片名对应的视频'); });
       });
       add('🔗 解除文件夹关联', 'del', () => { unlinkVideoDir(); });
     } else {
@@ -3706,7 +3947,7 @@ function openVlocalMenu(anchor, getUrl, setUrl, onLocal) {
 }
 
 /* =========================================================
-   一键下载全部视频（个人视频 + 大礼包）
+   一键下载全部视频（卡片视频 + 大礼包）
    —— exe：自动排队下载，本机已有跳过；网页：逐条去下载 / 选本机
    —— 入口不受项目加密、隐藏答案影响，始终可点
    ========================================================= */
@@ -3722,7 +3963,7 @@ function groupVideoJobs(rawJobs) {
     let g = map.get(key);
     if (!g) {
       g = {
-        type: job.type, label: job.label, url: job.url, localKey: job.localKey || key,
+        type: job.type, label: job.label, name: job.name || '', url: job.url, localKey: job.localKey || key,
         refs: [{ type: job.type, label: job.label }],
         count: 1,
         cardCount: job.type === 'card' ? 1 : 0,
@@ -3732,6 +3973,7 @@ function groupVideoJobs(rawJobs) {
     } else {
       g.count++;
       g.refs.push({ type: job.type, label: job.label });
+      if (!g.name && job.name) g.name = job.name;
       if (job.type === 'card') g.cardCount++;
       if (job.type === 'gift') g.giftCount++;
     }
@@ -3742,7 +3984,7 @@ function collectVideoJobs() {
   const jobs = [];
   (state.cards || []).forEach(c => {
     const u = cardVideoSource(c);
-    if (u && !/^local:\/\//i.test(u)) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的个人视频', url: u, localKey: cardLocalKey(c) });
+    if (u && !/^local:\/\//i.test(u)) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的视频', name: String(c.name || '').trim(), url: u, localKey: cardLocalKey(c) });
   });
   const gifts = (state.answers && state.answers.gifts) || {};
   const keys = Object.keys(gifts).sort((a, b) => {
@@ -3783,11 +4025,36 @@ function renderBatchDownload() {
   const cardRefs = jobs.reduce((n, j) => n + (j.cardCount || 0), 0);
   const giftRefs = jobs.reduce((n, j) => n + (j.giftCount || 0), 0);
   const totalRefs = cardRefs + giftRefs;
-  const cachedN = jobs.filter(j => cachedVideoFor(j.url)).length;
+  const cachedN = jobs.filter(j => cachedVideoForJob(j)).length;
 
   if (ops) {
     ops.innerHTML = '';
     ops.className = 'bd-ops' + (IS_DESKTOP_SHELL ? '' : ' bd-ops2');
+    // 文件夹操作放在最上面：即使当前项目还没有视频任务，也能解绑/更换文件夹
+    if (!IS_DESKTOP_SHELL && canPickVideoDir()) {
+      const b = document.createElement('button');
+      b.className = 'btn-primary';
+      b.type = 'button';
+      b.textContent = videoDirHandle ? ('📂 重新扫描「' + (videoDirName || '视频文件夹') + '」') : '📂 关联视频文件夹（一次识别全部）';
+      b.addEventListener('click', () => {
+        if (videoDirHandle) scanVideoDir(true).then(n => { renderBatchDownload(); toast(n ? ('文件夹里识别到 ' + n + ' 个视频') : '这个文件夹里没找到 BV 号或卡片名对应的视频'); });
+        else linkVideoDir().then(() => { setTimeout(() => { scanVideoDir(true).catch(() => {}); renderBatchDownload(); }, 300); }).catch(() => {});
+      });
+      ops.appendChild(b);
+      if (videoDirHandle) {
+        const bChange = document.createElement('button');
+        bChange.className = 'btn-ghost';
+        bChange.type = 'button';
+        bChange.textContent = '🔄 更换文件夹';
+        bChange.title = '先解除当前「' + (videoDirName || '视频文件夹') + '」，再选择新文件夹；取消选择则保持解绑';
+        bChange.addEventListener('click', async () => {
+          await unlinkVideoDir();
+          await linkVideoDir();
+          renderBatchDownload();
+        });
+        ops.appendChild(bChange);
+      }
+    }
     if (!jobs.length) {
       // 没填视频
     } else if (IS_DESKTOP_SHELL) {
@@ -3800,23 +4067,12 @@ function renderBatchDownload() {
       b.addEventListener('click', () => { if (typeof runBatchDownloadAll === 'function') runBatchDownloadAll(); });
       ops.appendChild(b);
     } else {
-      if (canPickVideoDir()) {
-        const b = document.createElement('button');
-        b.className = 'btn-primary';
-        b.type = 'button';
-        b.textContent = videoDirHandle ? ('📂 重新扫描「' + (videoDirName || '视频文件夹') + '」') : '📂 关联视频文件夹（一次识别全部）';
-        b.addEventListener('click', () => {
-          if (videoDirHandle) scanVideoDir(true).then(n => { renderBatchDownload(); toast(n ? ('文件夹里识别到 ' + n + ' 个视频') : '这个文件夹里没找到带 BV 号的视频'); });
-          else linkVideoDir().then(() => { setTimeout(() => { scanVideoDir(true).catch(() => {}); renderBatchDownload(); }, 300); }).catch(() => {});
-        });
-        ops.appendChild(b);
-      }
       const bBackup = document.createElement('button');
       bBackup.className = 'btn-ghost';
       bBackup.type = 'button';
       bBackup.textContent = '🌐 备用站 OFA';
       bBackup.addEventListener('click', () => {
-        const first = jobs.find(j => !cachedVideoFor(j.url));
+        const first = jobs.find(j => !cachedVideoForJob(j));
         if (!first) { toast('都已经就绪了，不用再下'); return; }
         goDownloadOFA(() => first.url);
       });
@@ -3839,21 +4095,21 @@ function renderBatchDownload() {
   if (tip) {
     const head = jobs.length
       ? (totalRefs > jobs.length
-        ? ('共 <b>' + totalRefs + '</b> 处视频引用，归并为 <b>' + jobs.length + '</b> 个视频源（个人 ' + cardRefs + ' · 大礼包 ' + giftRefs + '）；同源只下载一次，本机已有 <b>' + cachedN + '</b> 个源。')
-        : ('共 <b>' + jobs.length + '</b> 个视频源（个人 ' + cardRefs + ' · 大礼包 ' + giftRefs + '），本机已有 <b>' + cachedN + '</b> 个源。'))
+        ? ('共 <b>' + totalRefs + '</b> 处视频引用，归并为 <b>' + jobs.length + '</b> 个视频源（卡片 ' + cardRefs + ' · 大礼包 ' + giftRefs + '）；同源只下载一次，本机已有 <b>' + cachedN + '</b> 个源。')
+        : ('共 <b>' + jobs.length + '</b> 个视频源（卡片 ' + cardRefs + ' · 大礼包 ' + giftRefs + '），本机已有 <b>' + cachedN + '</b> 个源。'))
       : '当前项目还没填任何视频链接。';
     const sameSourceLine = (jobs.length === 1 && totalRefs > 1)
       ? '💡 当前项目所有视频都来自同一个源：下载这 1 个视频即可覆盖全部 ' + totalRefs + ' 处卡片使用。'
       : '';
     tip.innerHTML = head + (sameSourceLine ? ('<br><b style="color:#fbbf24">' + sameSourceLine + '</b>') : '') + '<br>' + (IS_DESKTOP_SHELL
       ? 'exe 会自动排队下到当前项目同名文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
-      : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
+      : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 文件夹里的视频按文件名里的 BV 号或卡片命名识别；同名有多条时，点「📥 选本机」手动换即可。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
   }
 
   if (!list) return;
   list.innerHTML = '';
   if (!jobs.length) {
-    list.innerHTML = '<div class="bd-empty">先去「个人信息」或「大礼包」里填视频链接，再回来一键下载</div>';
+    list.innerHTML = '<div class="bd-empty">先去「信息」或「大礼包」里填视频链接，再回来一键下载</div>';
     return;
   }
   jobs.forEach(job => {
@@ -3863,7 +4119,7 @@ function renderBatchDownload() {
     name.className = 'bd-name';
     name.textContent = job.label + (job.count > 1 ? (' · 同源 ' + job.count + ' 处') : '');
     name.title = (job.refs && job.refs.length ? job.refs.map(r => r.label).join(' / ') + '\n' : '') + job.url;
-    const hit = cachedVideoFor(job.url);
+    const hit = cachedVideoForJob(job);
     const st = document.createElement('span');
     st.className = 'bd-st' + (hit ? ' ok' : ' warn');
     st.textContent = hit ? ('✅ 已就绪 · ' + fmtVideoSize(hit.size)) : '未下载';
@@ -3923,6 +4179,50 @@ function startBatchPoll() {
   }, 700);
 }
 
+// 本机视频提醒：首次展开 3 秒后收成 ⚠️ 图标，点击图标可展开/收回
+function paintVpWarn(w, msg, autoCollapse) {
+  if (!w) return;
+  if (!w.__vpReady) {
+    w.__vpReady = true;
+    w.innerHTML = '<span class="vp-warn-icon" aria-hidden="true">⚠️</span><span class="vp-warn-text"></span>';
+    w.setAttribute('role', 'button');
+    w.tabIndex = 0;
+    const toggle = () => {
+      if (!w.classList.contains('on')) return;
+      const collapsed = w.classList.toggle('collapsed');
+      w.title = collapsed ? '点击展开提示' : '点击收起提示';
+      w.setAttribute('aria-expanded', String(!collapsed));
+    };
+    w.addEventListener('click', toggle);
+    w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  }
+  const textEl = w.querySelector('.vp-warn-text');
+  const clean = String(msg || '').replace(/^⚠️\s*/, '');
+  if (!clean) {
+    w.classList.remove('on', 'collapsed');
+    w.dataset.msg = '';
+    w.title = '';
+    clearTimeout(w.__vpTimer);
+    return;
+  }
+  if (textEl) textEl.textContent = clean;
+  w.classList.add('on');
+  if (w.dataset.msg !== clean) {
+    w.dataset.msg = clean;
+    w.classList.remove('collapsed');
+    w.title = '点击收起提示';
+    w.setAttribute('aria-expanded', 'true');
+    clearTimeout(w.__vpTimer);
+    if (autoCollapse) {
+      w.__vpTimer = setTimeout(() => {
+        if (!w.classList.contains('on') || w.dataset.msg !== clean) return;
+        w.classList.add('collapsed');
+        w.title = '点击展开提示';
+        w.setAttribute('aria-expanded', 'false');
+      }, 3000);
+    }
+  }
+}
 // 只记了本机文件（local:// 标记）时，编辑面板里常驻一条提醒：换机器/发给别人看不到视频
 function syncLocalPathWarn() {
   const card = (typeof editingCard !== 'undefined') ? editingCard : null;
@@ -3948,8 +4248,7 @@ function syncLocalPathWarn() {
   else if (path && noNativeFile) msg = '⚠️ 网页版不能直接读绝对路径；请用 📥 选本机缓存，或改用 URL';
   else if (onlyLocal) msg = '⚠️ 只剩本机视频：换设备将无法播放；建议同时留一个在线 URL';
   else if (path) msg = '✅ 本机路径仅此电脑有效；换电脑前请导出新项目';
-  w.textContent = msg;
-  w.classList.toggle('on', !!msg);
+  paintVpWarn(w, msg, onlyLocal);
   // 大礼包旧数据里可能用 local:// 占位；保留原来的提醒
   const g3 = document.getElementById('giftUrl3');
   const g3row = g3 && g3.closest ? g3.closest('.gift-url-row') : null;
@@ -3965,8 +4264,7 @@ function syncLocalPathWarn() {
       const el = document.getElementById('giftUrl' + i);
       return !!(el && /^local:\/\//i.test(String(el.value || '').trim()));
     });
-    w2.textContent = hit.length ? ('⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备将无法播放；请同时留在线链接') : '';
-    w2.classList.toggle('on', hit.length > 0);
+    paintVpWarn(w2, hit.length ? ('⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备将无法播放；请同时留在线链接') : '', false);
   }
 }
 
@@ -3977,11 +4275,15 @@ function refreshLocalVideoButtons() {
     const direct = el ? String(el.value || '').trim() : '';
     const c = inputId === 'info_videoUrl' ? ((typeof editingCard !== 'undefined') ? editingCard : null) : null;
     const url = direct || (c ? cardVideoSource(c) : '');
-    const hit = url ? cachedVideoFor(url) : null;
-    // 图标不反映缓存/已下载状态，避免和批量清单不同步；功能仍可正常使用。
-    btn.classList.remove('on');
-    btn.textContent = '📥';
-    btn.title = '本地视频：选择 / 更换 / 删除本机文件；缓存状态请以「一键下载视频」清单为准';
+    const hit = (url ? cachedVideoFor(url) : null) || (c ? localVideoAssetFor(c) : null);
+    const hasPath = !!(c && c.videoLocalPath && (typeof IS_TAURI !== 'undefined') && IS_TAURI && cardLocalDeviceMatches(c));
+    const hasLocal = !!(hit || hasPath);
+    // 📥 未存入 / 📦 已下载并存入本地；只反映本地文件关联，不与批量清单的下载状态混用
+    btn.classList.toggle('on', hasLocal);
+    btn.textContent = hasLocal ? '📦' : '📥';
+    btn.title = hasLocal
+      ? '已下载并存入本地；点击可更换、播放或删除本地文件'
+      : '尚未存入本地：选择本机视频或下载 B 站视频';
   };
   paint(document.getElementById('btnCiCache'), 'info_videoUrl');
   try { syncLocalPathWarn(); } catch (e) {}
@@ -4015,6 +4317,7 @@ function setCiVideoMode(mode, silent) {
   }
   try { refreshVideoMarkButtons(); } catch (e) {}
   if (!silent) { try { syncVideoBtn(editingCard); } catch (e) {} }
+  try { refreshLocalVideoButtons(); } catch (e) {}
   try { syncLocalPathWarn(); } catch (e) {}
 }
 function setupVideoPathMode() {
@@ -4058,6 +4361,17 @@ function setupVideoPathMode() {
   if (urlInp && !urlInp.dataset.markBound) {
     urlInp.dataset.markBound = '1';
     urlInp.addEventListener('input', () => { try { refreshVideoMarkButtons(); } catch (e) {} });
+    urlInp.addEventListener('change', () => {
+      const v = String(urlInp.value || '').trim();
+      if (v && isLikelyLocalPath(v) && !isOnlineVideoSource(v)) {
+        urlInp.value = '';
+        const lp = document.getElementById('info_videoLocalPath');
+        if (lp) { lp.value = v; lp.dispatchEvent(new Event('input')); }
+        setCiVideoMode('local');
+        toast('识别到本地路径，已切到「本地」；网页版请用 📥 重新选择文件');
+      }
+      try { refreshVideoMarkButtons(); } catch (e) {}
+    });
   }
   const helpQ = document.getElementById('ciVideoSplitHint');
   if (helpQ && !helpQ.dataset.bound) {
@@ -4075,7 +4389,7 @@ function openVideoSplitHelp() {
   m.className = 'dl-help-mask show';
   m.innerHTML = '<div class="dl-help-box" style="max-width:360px">' +
     '<h3>🔗 URL 与本地路径</h3>' +
-    '<p class="dl-tip">URL 与本地路径分开保存；清空本地不会动 URL。<br><br>本地路径只对当前设备有效；换设备或发给别人时，请保留在线 URL，或在新设备上重新选本机文件。</p>' +
+    '<p class="dl-tip">URL 只认 http(s) 在线链接、B 站嵌入代码或 BV 号；本地 mp4 / 下载的 B 站视频请放「本地」，不要粘进 URL。<br><br>URL 是 B 站页面/嵌入代码时读不到播放进度，起点终点请手动填写；只有 mp4 等直链，或「本地」已关联视频时，才能用 ⏱ 打点。<br><br>本地路径只对当前设备有效；网页版不能直接读任意路径，需点 📥 选择文件；exe/APK 可直接用本地路径。换设备或发给别人时，请保留在线 URL。</p>' +
     '<div class="dl-btns"><button type="button" class="dl-main" id="ciVideoHelpOk">知道了</button></div></div>';
   document.body.appendChild(m);
   const close = () => m.remove();
@@ -4109,7 +4423,7 @@ function setupLocalVideoUI() {
       openVlocalMenu(btn, getUrl, setUrl, onLocal);
     });
   };
-  // 个人信息：视频输入框右侧
+  // 信息：视频输入框右侧
   const row = document.querySelector('.ci-foot .ci-video');
   const playBtn = document.getElementById('btnCiVideo');
   const getCi = () => {
@@ -4203,6 +4517,7 @@ function setupLocalVideoUI() {
         return;
       }
       refreshLocalVideoButtons();
+      try { refreshVideoMarkButtons(); } catch (e) {}
       toast(!url
         ? '已存为本地视频（仅本机可播）：想换机器也能看，再补一个在线链接并选一次文件'
         : '已缓存本地视频（' + fmtVideoSize(f.size) + '）：以后这条链接直接播本地文件，可拖动进度条');
@@ -4490,7 +4805,7 @@ function isHttpUrl(v) {
   return typeof v === 'string' && /^(https?:)?\/\//i.test(v.trim());
 }
 // 显示用：默认本地 base64 优先（己方已有图，秒开且不重新拉网络）；
-// 个人信息面板等需要编辑清晰度的场景可传 preferOriginal=true 走原图直链。
+// 信息面板等需要编辑清晰度的场景可传 preferOriginal=true 走原图直链。
 function photoSrcAt(card, idx, preferOriginal) {
   if (!card) return '';
   const local = card.photos && card.photos[idx];
@@ -6009,7 +6324,7 @@ function makeCard(card, opts) {
     eb.className = 'video-btn edit';
     const canWrite = canEdit();
     eb.innerHTML = canWrite ? '✎' : ICON_EYE;
-    eb.title = canWrite ? '编辑个人信息' : '查看个人信息';
+    eb.title = canWrite ? '编辑信息' : '查看信息';
     eb.addEventListener('click', openInfo);
     links.appendChild(eb);
 
@@ -6017,11 +6332,13 @@ function makeCard(card, opts) {
     const vsrc = cardVideoSource(card);
     vb.className = 'video-btn' + (vsrc ? ' has' : '');
     vb.textContent = '▶';
-    vb.title = vsrc ? '播放个人视频介绍' : '暂无视频来源';
+    vb.title = vsrc ? '播放视频介绍' : '暂无视频来源';
     vb.addEventListener('click', e => {
       e.stopPropagation();
-      if (vsrc) openVideoView(videoEmbed(vsrc), vsrc, card.videoStop, card.videoStart);
-      else if (canEdit()) { toast('还没有填写视频链接'); openCardInfoModal(card, false); }
+      const emb = cardVideoEmbed(card);
+      if (emb) openVideoView(emb, vsrc || emb.url, card.videoStop, card.videoStart);
+      else if (vsrc) openVideoView(videoEmbed(vsrc), vsrc, card.videoStop, card.videoStart);
+      else if (canEdit()) { toast('还没有填写视频链接或本机路径'); openCardInfoModal(card, false); }
       else toast('暂无视频');
     });
     links.appendChild(vb);
@@ -6054,7 +6371,7 @@ function makeCard(card, opts) {
       }
       el.addEventListener('click', e => {
         // 只有按钮（眼睛 / 视频 / ✕ / 锁 / 属性）和文字本身的点击有各自功能；
-        // 卡片其它空白（含空照片区）留给批改选卡，避免整卡误触个人信息。
+        // 卡片其它空白（含空照片区）留给批改选卡，避免整卡误触信息。
         if (e.target.closest('button,.attr-row')) return;
         if (examinerOn) handleGradeGlobalCardClick(card.id);
         else handleGradeGlobalInspect(card.id);
@@ -7223,10 +7540,10 @@ function applyBirthdayZodiac(mode) {
 /* 原图地址映射（按需拉取，点击「查看原图」才加载）
    写法：{"1":["1号卡第1张的原图直链","第2张的直链", …], "2":[…]}
    —— 键是卡号（从 1 开始），值是按照片顺序排列的直链数组。
-   出题模式在个人信息面板右栏「原图直链」里逐张填写，随项目 JSON 一起导出；
+   出题模式在信息面板右栏「原图直链」里逐张填写，随项目 JSON 一起导出；
    原图加载后会写入 Cache API，后续直接复用，避免重复消耗流量。 */
 let ORIGINALS = {};
-let ciViewGrid = false;   // 个人信息面板当前视图：false=单图，true=四宫格
+let ciViewGrid = false;   // 信息面板当前视图：false=单图，true=四宫格
 /* 已拉取过的原图 URL 记录在本地，避免重复拉取 */
 const ORIG_CACHE_KEY = 'cp.origCache';
 let ORIG_CACHE = {};
@@ -7825,11 +8142,15 @@ function videoEmbed(url) {
   const raw = String(url).trim();
   // 这条链接已经缓存过本地文件：优先用本地文件播（原生 video，可拖动、计时准、不卡）
   const local = (typeof cachedVideoFor === 'function') ? cachedVideoFor(raw) : null;
-  if (local && local.objectUrl) {
-    return { type: 'video', url: local.objectUrl, watchUrl: raw, local: true, localName: local.name || '' };
+  if (local && (local.playUrl || local.objectUrl)) {
+    return { type: 'video', url: local.playUrl || local.objectUrl, watchUrl: raw, local: true, localName: local.name || '', path: local.path || '' };
   }
   // 只记了本机文件、但这台设备没有缓存：不要当外链去打开
   if (/^local:\/\//i.test(raw)) return null;
+  // exe/APK：绝对路径可直接走本地资源协议；网页版没有 assetSrc，不能读任意路径
+  if (raw && (typeof IS_TAURI !== 'undefined') && IS_TAURI && typeof assetSrc === 'function' && !/^https?:\/\//i.test(raw) && !isEmbedVideoCode(raw) && isLikelyLocalPath(raw)) {
+    return { type: 'video', url: assetSrc(raw), watchUrl: raw, local: true, localName: baseNameOfPath(raw) };
+  }
   const ifm = raw.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
   if (ifm) {
     let u = ifm[1];
@@ -8023,33 +8344,39 @@ function setCiVideoMeta(text) {
   const el = $('#ciVideoMeta');
   if (el) el.textContent = text;
 }
+function ciCurrentSource() {
+  const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+  if (ciVideoMode === 'local') {
+    return String(((document.getElementById('info_videoLocalPath') || {}).value || (card && (card.videoLocalPath || card.videoLocalRef)) || '')).trim();
+  }
+  return String(((document.getElementById('info_videoUrl') || {}).value || (card && card.videoUrl) || '')).trim();
+}
 function previewVideoSeekable() {
   const card = (typeof editingCard !== 'undefined') ? editingCard : null;
-  let src = '';
-  if (ciVideoMode === 'local') {
-    const path = String(((document.getElementById('info_videoLocalPath') || {}).value || (card && card.videoLocalPath) || '')).trim();
-    if (card && card.videoLocalPath) {
-      const hit = cachedVideoFor(cardLocalKey(card));
-      if (hit) src = hit.url || card.videoLocalRef || localRefFromPath(path);
-    }
-    if (!src && path) src = card && card.videoLocalRef ? card.videoLocalRef : localRefFromPath(path);
-  } else {
-    src = String(((document.getElementById('info_videoUrl') || {}).value || (card && card.videoUrl) || '')).trim();
-  }
-  if (document.querySelector('#ciPlayer video')) return true;
-  const emb = src ? videoEmbed(src) : null;
-  return !!(emb && emb.type === 'video');
+  const hasPlayer = !!document.querySelector('#videoSlot video');
+  if (!hasPlayer) return false;
+  if (ciVideoMode === 'local') return !!(localVideoAssetFor(card) || document.querySelector('#videoSlot video'));
+  // URL 模式只有直链（mp4/webm/...）能读进度；B站/YouTube/嵌入页面一律手填
+  return isDirectVideoSource(ciCurrentSource());
 }
 function refreshVideoMarkButtons() {
   const start = document.getElementById('btnMarkStart');
   const stop = document.getElementById('btnMarkStop');
   if (!start && !stop) return;
+  const card = (typeof editingCard !== 'undefined') ? editingCard : null;
   const can = previewVideoSeekable();
-  const tip = can
-    ? '直链/本地视频可读取播放进度：播放到目标时间后点一下，自动记住起点/终点'
-    : 'B 站/外链读取不到播放进度：起点/终点请手动填写时分秒';
+  const localReady = ciVideoMode === 'local' && !!localVideoAssetFor(card);
+  const direct = ciVideoMode === 'url' && isDirectVideoSource(ciCurrentSource());
+  // 直链即使还没打开播放器，也显示 ⏱（禁用态），提示“点 ▶ 后可打点”；B站/外链不显示
+  const sourceOk = localReady || direct;
+  let tip = '先点 ▶ 打开视频；只有直链或本地视频能读取进度，B 站/外链请手动填写时分秒';
+  if (can) tip = '播放到目标时间后点一下，自动记住起点/终点';
+  else if (ciVideoMode === 'url' && !direct && ciCurrentSource()) tip = 'B 站/嵌入代码/网页链接读取不到进度：起点/终点请手动填写时分秒';
+  else if (ciVideoMode === 'local') tip = '还没有关联本地视频：先点 📥 选择文件，或下载 B 站视频后再打点';
+  else if (direct) tip = '直链已就绪：先点 ▶ 打开视频，再按时间打点';
   [start, stop].forEach(btn => {
     if (!btn) return;
+    btn.hidden = !sourceOk;
     btn.disabled = !can;
     btn.classList.toggle('on', can);
     btn.title = tip;
@@ -8059,8 +8386,8 @@ function refreshVideoMarkButtons() {
 function markPreviewTime(which) {
 
   if (!editingCard || !canEdit()) return;
-  const v = $('#ciPlayer video');
-  if (!v) { toast('B 站跨域读不到播放进度，请手动填写起点/终点；直链视频才能打点'); return; }
+  const v = $('#videoSlot video');
+  if (!v) { toast('先点 ▶ 打开视频；B 站跨域读不到播放进度，请手动填写起点/终点'); return; }
   const sec = Math.max(0, Math.round(v.currentTime || 0));
   setTimeParts(which === 'start' ? 'info_videoStart' : 'info_videoStop', sec);
   if (which === 'start') editingCard.videoStart = sec;
@@ -8071,51 +8398,92 @@ function markPreviewTime(which) {
   setCiVideoMeta('已打点：' + (which === 'start' ? '起点 ' : '终点 ') + formatVideoStop(sec));
 }
 
-// 关闭个人信息面板：隐藏 + 立即停播 + 恢复占位，避免弹窗关了视频还在后台解码
+// 关闭信息面板：隐藏 + 立即停播 + 恢复占位，避免弹窗关了视频还在后台解码
 function closeCardInfoModalNow() {
   const modal = $('#cardInfoModal');
   if (modal) modal.classList.remove('show');
-  const ci = $('#ciPlayer');
-  if (ci) { stopVideoIn(ci); ci.innerHTML = '<div class="ph"></div>'; }
+  closeMediumVideo();
   editingCard = null;
 }
-function resetCiPlayer(card) {
-  const box = $('#ciPlayer');
-  if (!box) return;
-  clearVideoStopTimer(box);
-  const blk = box.closest('.ci-video-block');
-  const vsrc = card ? cardVideoSource(card) : '';
-  if (blk) blk.classList.toggle('compact', !vsrc);
-  stopVideoIn(box);
-  box.innerHTML = '<div class="ph"></div>';
-  const ph = box.querySelector('.ph');
-  const title = document.createElement('b');
-  title.textContent = 'B 站 / 直链视频';
-  const tip = document.createElement('span');
-  const emb = vsrc ? videoEmbed(vsrc) : null;
-  setCiVideoMeta('总时长 -- · 起点/终点按 时 分 秒 填');
-  try { refreshVideoMarkButtons(); } catch (e) {}
-  if (emb) {
-    tip.textContent = '点击载入预览（不点就不加载）';
-    const btn = document.createElement('button');
-    btn.className = 'load';
-    btn.textContent = '▶ 载入视频预览';
-    btn.addEventListener('click', e => { e.stopPropagation(); embedVideo(emb, card.videoStop, card.videoStart); });
-    ph.appendChild(title); ph.appendChild(tip); ph.appendChild(btn);
-    addZoomBtn(box, emb, card.videoStop, card.videoStart);
-  } else {
-    tip.textContent = vsrc ? '该来源不支持内嵌，用 ▶ 打开外部页面' : '粘贴 B 站链接或嵌入代码后预览';
-    ph.appendChild(title); ph.appendChild(tip);
-    if (vsrc) {
-      const a = document.createElement('a');
-      a.href = vsrc;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = '打开视频链接';
-      a.style.cssText = 'color:#67e8f9;font-size:11px;text-decoration:underline';
-      ph.appendChild(a);
-    }
+function closeMediumVideo() {
+  const slot = document.getElementById('videoSlot');
+  if (!slot) return;
+  clearVideoStopTimer(slot);
+  stopVideoIn(slot);
+  slot.remove();
+}
+function ensureVideoSlot() {
+  const photo = document.getElementById('ciPhoto');
+  if (!photo) return null;
+  let slot = document.getElementById('videoSlot');
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.id = 'videoSlot';
+    slot.className = 'video-slot';
+    photo.appendChild(slot);
   }
+  return slot;
+}
+function openMediumVideo(emb, fallbackUrl, stopSeconds, startSeconds) {
+  if (typeof emb === 'string') emb = videoEmbed(emb);
+  if (!emb) { toast('这个视频来源不能直接播放；本地视频请先点 📥 选择文件'); return; }
+  const slot = ensureVideoSlot();
+  if (!slot) return;
+  stopBackgroundVideoFrames('#videoSlot');
+  const e = embedAtStart(emb, startSeconds != null ? startSeconds : emb.start);
+  clearVideoStopTimer(slot);
+  slot.innerHTML = '';
+  slot.hidden = false;
+  const wrap = document.createElement('div');
+  wrap.className = 'wrap';
+  const title = document.createElement('div');
+  title.className = 'vs-title';
+  title.textContent = emb.local ? ('📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '')) : '▶ 视频预览';
+  wrap.appendChild(title);
+  if (emb.type === 'iframe') {
+    const f = document.createElement('iframe');
+    f.src = autoPlayEmbedUrl(e.url);
+    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'no-referrer';
+    wrap.appendChild(f);
+    watchBiliAutoSwitch(f, e, 'slot', () => openMediumVideo(emb, fallbackUrl, stopSeconds, e.start));
+  } else {
+    const vid = document.createElement('video');
+    vid.src = e.url; vid.controls = true; vid.autoplay = false; vid.preload = 'auto'; vid.playsInline = true;
+    wrap.appendChild(vid);
+    startDirectVideo(vid, e.start);
+    const showMeta = () => {
+      if (isFinite(vid.duration) && vid.duration > 0) setCiVideoMeta('总时长 ' + formatVideoStop(vid.duration) + ' · 只保存起点和终点');
+    };
+    if (vid.readyState >= 1) showMeta();
+    else vid.addEventListener('loadedmetadata', showMeta, { once: true });
+  }
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'x'; close.title = '关闭播放'; close.textContent = '✕';
+  close.addEventListener('click', e2 => { e2.stopPropagation(); closeMediumVideo(); });
+  const full = document.createElement('button');
+  full.type = 'button'; full.className = 'full'; full.title = '全屏播放'; full.textContent = '⤢';
+  full.addEventListener('click', e2 => {
+    e2.stopPropagation();
+    closeMediumVideo();
+    openVideoView(emb, fallbackUrl || emb.url, stopSeconds, e.start);
+  });
+  wrap.appendChild(close); wrap.appendChild(full);
+  slot.appendChild(wrap);
+  applyVideoStop(slot, e, stopSeconds, {
+    start: e.start,
+    note: '已到达设定终点，已停止播放',
+    replay: () => openMediumVideo(emb, fallbackUrl, stopSeconds, e.start),
+    full: () => { closeMediumVideo(); openVideoView(emb, fallbackUrl || emb.url, stopSeconds, e.start); }
+  });
+  try { refreshVideoMarkButtons(); } catch (err) {}
+}
+function resetCiPlayer(card) {
+  closeMediumVideo();
+  const vsrc = card ? cardVideoSource(card) : '';
+  setCiVideoMeta(vsrc ? '点 ▶ 打开视频；起点/终点按 时 分 秒 填' : '总时长 -- · 起点/终点按 时 分 秒 填');
+  try { refreshVideoMarkButtons(); } catch (e) {}
 }
 function videoFallbackNode(url, text) {
   const box = document.createElement('div');
@@ -8462,7 +8830,7 @@ function syncRetimeUi() {
 // 全屏 / 大礼包 / 预览切换前统一断开后台播放，避免多个视频同时解码造成卡顿。
 // except 传入当前要重建的容器选择器，不重复处理它。
 function stopBackgroundVideoFrames(except) {
-  ['#ciPlayer', '#giftStage', '#videoWrap'].forEach(sel => {
+  ['#videoSlot', '#giftStage', '#videoWrap'].forEach(sel => {
     if (except && sel === except) return;
     const box = document.querySelector(sel);
     if (box) stopVideoIn(box);
@@ -8561,49 +8929,8 @@ function addZoomBtn(box, emb, stopSeconds, startSeconds) {
 }
 
 function embedVideo(emb, stopSeconds, startSeconds) {
-  const box = $('#ciPlayer');
-  if (!box || !emb) return;
-  const e = embedAtStart(emb, startSeconds);
-  clearVideoStopTimer(box);
-  stopBackgroundVideoFrames('#ciPlayer');
-  stopVideoIn(box);
-  box.innerHTML = '';
-  if (emb.type === 'iframe') {
-    const f = document.createElement('iframe');
-    f.src = autoPlayEmbedUrl(e.url);
-    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
-    f.allowFullscreen = true;
-    f.loading = 'lazy';
-    f.referrerPolicy = 'no-referrer';
-    box.appendChild(f);
-    watchBiliAutoSwitch(f, e, 'preview', () => embedVideo(emb, stopSeconds, e.start));
-    addZoomBtn(box, emb, stopSeconds, startSeconds != null ? startSeconds : emb.start);
-  } else {
-    const v = document.createElement('video');
-    v.src = e.url;
-    v.controls = true;
-    v.autoplay = false;
-    v.preload = 'auto';
-    v.playsInline = true;
-    box.appendChild(v);
-    startDirectVideo(v, e.start);
-    const showMeta = () => {
-      if (isFinite(v.duration) && v.duration > 0) setCiVideoMeta('总时长 ' + formatVideoStop(v.duration) + ' · 只保存起点和终点');
-    };
-    if (v.readyState >= 1) showMeta();
-    else v.addEventListener('loadedmetadata', showMeta, { once: true });
-    addZoomBtn(box, emb, stopSeconds, startSeconds != null ? startSeconds : emb.start);
-  }
-  if (e.type === 'iframe') setCiVideoMeta('B 站/外链总时长未知 · 终点需手填');
-  try { refreshVideoMarkButtons(); } catch (e) {}
-  applyVideoStop(box, e, stopSeconds, {
-    start: e.start,
-    note: '已到达设定终点，已停止播放',
-    replay: () => embedVideo(emb, stopSeconds, e.start),
-    full: () => openVideoView(emb, emb.url, 0, 0)
-  });
+  openMediumVideo(emb, emb && emb.watchUrl || '', stopSeconds, startSeconds);
 }
-
 /* 弹窗中居中的大图：单图滑动 / 四宫格 + 查看原图 */
 function renderCiPhoto(card) {
   const box = $('#ciPhoto');
@@ -8613,7 +8940,7 @@ function renderCiPhoto(card) {
   box.style.backgroundImage = '';
   box.style.gridTemplateColumns = '';
   box.style.gridTemplateRows = '';
-  const slots = photoSlots(card, true);   // 个人信息面板编辑时优先看原图，卡片主界面则用本地图保证稳定
+  const slots = photoSlots(card, true);   // 信息面板编辑时优先看原图，卡片主界面则用本地图保证稳定
   let idx = card.photoIdx || 0;
   if (idx >= slots.length) idx = 0;
   // 原图直链已切到第 3/4 位、但该位还没有照片或直链时，预览必须显示空槽，而不是退回前两张
@@ -8726,12 +9053,12 @@ function renderCiPhoto(card) {
     const previewIdx = emptyOrigIdx >= 0 ? emptyOrigIdx : (grid ? slots[0].idx : slots[idx].idx);
     // 先把右侧正在输入的直链提交，否则刚填的地址点「查看原图」会读不到
     commitOrigDraft(card, false);
-    // 个人信息面板的「查看原图」= 直连 URL 原图 / 本地高清 base64，不用缓存副本
+    // 信息面板的「查看原图」= 直连 URL 原图 / 本地高清 base64，不用缓存副本
     openOriginalGallery(card, previewIdx, true);
   });
   box.appendChild(oBtn);
 
-  // 单图状态下删除当前照片（之前只有全局卡片有删除入口，个人信息面板没有）
+  // 单图状态下删除当前照片（之前只有全局卡片有删除入口，信息面板没有）
   if (canEdit() && !grid && emptyOrigIdx < 0 && slots.length) {
     const delIdx = slots[idx].idx;
     const dBtn = document.createElement('button');
@@ -8820,7 +9147,7 @@ function stepOrigIdx(d) {
   syncOrigInput(editingCard);
   autoSavePhotoView();
 }
-/* ===== 个人信息隐藏项：仅出题模式可改；玩家 / 批改只按配置展示 ===== */
+/* ===== 信息隐藏项：仅出题模式可改；玩家 / 批改只按配置展示 ===== */
 function applyInfoVisibility(card, readonly) {
   if (!card) return;
   const h = k => isInfoHidden(card, k);
@@ -8852,7 +9179,7 @@ function syncInfoHideMenu(card, readonly, keepOpen) {
     btn.classList.toggle('on', hidden.length > 0);
     btn.title = hidden.length
       ? ('已隐藏 ' + hidden.length + ' 项：' + hidden.map(k => INFO_HIDDEN_LABELS[k]).join('、'))
-      : '隐藏本卡的个人信息项（仅出题可改）';
+      : '隐藏本卡的信息项（仅出题可改）';
     btn.setAttribute('aria-expanded', String(!!(menu && !menu.hidden)));
   }
   const cnt = $('#infoHideCount');
@@ -8951,6 +9278,150 @@ function bindInfoHideUI() {
   window.addEventListener('resize', () => { if (!menu.hidden) positionInfoHideMenu(); });
 }
 
+/* 只读信息面板的视频封面小窗：封面只取一帧，不自动播放；点大按钮才在卡槽打开中等播放窗 */
+const RO_VIDEO_COVERS = new Map();
+let roVideoCoverSeq = 0;
+function captureRoVideoCover(url, start, skipCors) {
+  return new Promise(resolve => {
+    let done = false, timer = null, v = null;
+    const finish = (out) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (v) { try { v.removeAttribute('src'); v.load(); } catch (e) {} }
+      resolve(out || '');
+    };
+    try {
+      v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      if (!skipCors && /^https?:/i.test(url)) v.crossOrigin = 'anonymous';
+      const draw = () => {
+        try {
+          const cw = 320, ch = 180;
+          const cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#070d18';
+          ctx.fillRect(0, 0, cw, ch);
+          if (v.videoWidth && v.videoHeight) {
+            const s = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+            const w = v.videoWidth * s, h = v.videoHeight * s;
+            ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
+            finish(cv.toDataURL('image/jpeg', 0.72));
+          } else finish('');
+        } catch (e) { finish(''); }
+      };
+      timer = setTimeout(() => finish(''), 5000);
+      v.addEventListener('loadedmetadata', () => {
+        const dur = isFinite(v.duration) ? v.duration : 0;
+        let t = Math.max(0.12, Number(start) || 0.12);
+        if (dur > 0) t = Math.min(t, Math.max(0.12, dur - 0.12));
+        try { v.currentTime = t; } catch (e) {}
+        setTimeout(draw, 260);
+      }, { once: true });
+      v.addEventListener('seeked', draw, { once: true });
+      v.addEventListener('error', () => finish(''), { once: true });
+      v.src = url;
+    } catch (e) { finish(''); }
+  });
+}
+function setReadonlyVideoPreview(card, readonly) {
+  const wrap = document.getElementById('ciRoVideo');
+  const modal = document.querySelector('#cardInfoModal .ci-modal');
+  if (!wrap || !modal) return;
+  roVideoCoverSeq++;
+  const seq = roVideoCoverSeq;
+  const emb = readonly ? cardVideoEmbed(card) : null;
+  const img = document.getElementById('ciRoCover');
+  const ph = document.getElementById('ciRoPh');
+  const cv = document.getElementById('ciRoCoverVideo');
+  const kind = document.getElementById('ciRoKind');
+  const play = document.getElementById('ciRoPlay');
+  if (!emb) {
+    wrap.hidden = true;
+    wrap.classList.remove('show');
+    modal.classList.remove('has-ro-video');
+    if (img) { img.hidden = true; img.removeAttribute('src'); }
+    if (cv) { try { cv.pause(); } catch (e) {} cv.hidden = true; cv.removeAttribute('src'); try { cv.load(); } catch (e) {} }
+    return;
+  }
+  wrap.hidden = false;
+  wrap.classList.add('show');
+  modal.classList.add('has-ro-video');
+  if (img) { img.hidden = true; img.removeAttribute('src'); }
+  if (cv) { try { cv.pause(); } catch (e) {} cv.hidden = true; cv.removeAttribute('src'); try { cv.load(); } catch (e) {} }
+  if (ph) ph.style.display = 'flex';
+  if (kind) {
+    const local = !!emb.local;
+    kind.textContent = local ? '本地视频' : '在线视频';
+    kind.classList.toggle('local', local);
+    kind.title = local ? '视频文件存在本机，换设备可能看不到' : '在线链接视频';
+  }
+  if (play) {
+    play.disabled = false;
+    play.onclick = e => {
+      e.stopPropagation();
+      openMediumVideo(emb, cardVideoSource(card) || emb.url, card.videoStop, card.videoStart);
+    };
+  }
+  const key = 'ro:' + cardVideoSource(card) + '|' + (Number(card.videoStart) || 0) + '|' + (emb.type || '');
+  const cached = RO_VIDEO_COVERS.get(key);
+  if (cached) {
+    if (img) {
+      img.onload = () => { if (seq !== roVideoCoverSeq) return; img.hidden = false; if (ph) ph.style.display = 'none'; };
+      img.onerror = () => { img.hidden = true; if (ph) ph.style.display = 'flex'; };
+      img.src = cached;
+    }
+    return;
+  }
+  if (emb.type !== 'video') return;   // B站/外链拿不到封面，保留渐变底 + 播放按钮
+  const showFrame = () => {
+    if (!cv || seq !== roVideoCoverSeq) return;
+    try { cv.pause(); } catch (e) {}
+    cv.hidden = true;
+    cv.removeAttribute('src');
+    try { cv.load(); } catch (e) {}
+    cv.muted = true;
+    cv.playsInline = true;
+    cv.preload = 'metadata';
+    let shown = false;
+    const paint = () => {
+      if (shown || seq !== roVideoCoverSeq) return;
+      shown = true;
+      cv.hidden = false;
+      if (img) img.hidden = true;
+      if (ph) ph.style.display = 'none';
+    };
+    cv.addEventListener('loadedmetadata', () => {
+      const dur = isFinite(cv.duration) ? cv.duration : 0;
+      let t = Math.max(0.12, Number(card.videoStart) || 0.12);
+      if (dur > 0) t = Math.min(t, Math.max(0.12, dur - 0.12));
+      try { cv.currentTime = t; } catch (e) {}
+    }, { once: true });
+    cv.addEventListener('seeked', paint, { once: true });
+    cv.addEventListener('loadeddata', () => setTimeout(paint, 350), { once: true });
+    cv.addEventListener('error', () => { cv.hidden = true; if (ph) ph.style.display = 'flex'; }, { once: true });
+    cv.src = emb.url;
+    setTimeout(() => { if (!shown && cv.videoWidth) paint(); }, 4500);
+  };
+  const showImage = (src) => {
+    if (img) {
+      img.onload = () => { if (seq !== roVideoCoverSeq) return; img.hidden = false; if (cv) cv.hidden = true; if (ph) ph.style.display = 'none'; };
+      img.onerror = () => { img.hidden = true; showFrame(); };
+      img.src = src;
+    } else showFrame();
+  };
+  captureRoVideoCover(emb.url, card.videoStart, !!emb.local || /^blob:/i.test(emb.url)).then(src => {
+    if (seq !== roVideoCoverSeq) return;
+    if (!src) { showFrame(); return; }
+    if (RO_VIDEO_COVERS.size > 40) RO_VIDEO_COVERS.clear();
+    RO_VIDEO_COVERS.set(key, src);
+    showImage(src);
+  }).catch(() => { if (seq === roVideoCoverSeq) showFrame(); });
+}
+
 function openCardInfoModal(card, readonly) {
   readonly = !!readonly || !canEdit();   // 非出题可编辑状态一律强制只读
   if (readonly && !card) return;
@@ -8973,7 +9444,7 @@ function openCardInfoModal(card, readonly) {
   $('#info_videoUrl').value = card.videoUrl || '';
   const ciLocalInp = $('#info_videoLocalPath');
   if (ciLocalInp) ciLocalInp.value = card.videoLocalPath || '';
-  try { setCiVideoMode(card.videoLocalPath && !card.videoUrl ? 'local' : 'url', true); } catch (e) {}
+  try { setCiVideoMode((!card.videoUrl && localVideoAssetFor(card)) ? 'local' : 'url', true); } catch (e) {}
   try { syncLocalPathWarn(); } catch (e) {}
   setTimeParts('info_videoStart', card.videoStart);
   setTimeParts('info_videoStop', card.videoStop);
@@ -8992,7 +9463,9 @@ function openCardInfoModal(card, readonly) {
   ciViewGrid = false;
   renderCiPhoto(card);
   syncVideoBtn(card);
+  setReadonlyVideoPreview(card, readonly);
   resetCiPlayer(card);
+  try { refreshLocalVideoButtons(); } catch (e) {}
   const ob = $('#ciOrigBlock');
   if (ob) ob.style.display = readonly ? 'none' : '';
   syncOrigInput(card);
@@ -9059,8 +9532,18 @@ function saveCardInfo() {
   const vStart = readTimeParts('info_videoStart');
   const vStop = readTimeParts('info_videoStop');
   if (vStop && vStart >= vStop) { toast('起点要早于终点：请把终点调到起点之后，或留空不截停'); $('#info_videoStopH').focus(); return; }
-  const newVideoUrl = ($('#info_videoUrl').value || '').trim();
-  const newLocalPath = ($('#info_videoLocalPath').value || '').trim();
+  let newVideoUrl = ($('#info_videoUrl').value || '').trim();
+  let newLocalPath = ($('#info_videoLocalPath').value || '').trim();
+  // URL 字段只收在线来源；误把本地 mp4/路径粘进 URL 的，自动归到「本地」
+  if (newVideoUrl && isLikelyLocalPath(newVideoUrl) && !isOnlineVideoSource(newVideoUrl)) {
+    if (!newLocalPath) newLocalPath = newVideoUrl;
+    newVideoUrl = '';
+    try { setCiVideoMode('local', true); $('#info_videoLocalPath').value = newLocalPath; } catch (e) {}
+  }
+  if (newVideoUrl && !isOnlineVideoSource(newVideoUrl)) {
+    toast('URL 只认 http(s) 在线链接、B 站嵌入代码或 BV 号；本地 mp4 请切到「本地」再填');
+    return;
+  }
   const oldLocalPath = String(c.videoLocalPath || '').trim();
   const localChanged = newLocalPath !== oldLocalPath;
   c.videoUrl = newVideoUrl;
@@ -9072,9 +9555,13 @@ function saveCardInfo() {
       c.videoLocalDeviceLabel = getLocalDeviceLabel();
     }
   } else {
-    c.videoLocalRef = '';
-    c.videoLocalDeviceId = '';
-    c.videoLocalDeviceLabel = '';
+    // 网页版选文件只存缓存、不暴露真实路径：这里不能把 local:// 引用一起清掉
+    const keepRef = localVideoAssetFor(c) && !!c.videoLocalRef;
+    if (!keepRef) {
+      c.videoLocalRef = '';
+      c.videoLocalDeviceId = '';
+      c.videoLocalDeviceLabel = '';
+    }
   }
   if (newLocalPath && localChanged) setTimeout(() => toast('本地路径已更新：仅这台电脑有效。要让换电脑后也能识别，请重新导出项目文件'), 350);
   setTimeout(() => { try { ensureCardLocalRegistered(c); } catch (e) {} }, 0);
@@ -9099,7 +9586,7 @@ function saveCardInfo() {
   else rerenderCard(c.id);
   renderScores();
   triggerAutoSave(true);
-  toast('个人信息已保存');
+  toast('信息已保存');
   // 只有原图地址真正变化时，WiFi 才补拉缺失原图；普通保存不再触发全量拉取
   if (origChanged && AUTO_ORIG && netAllowsAutoOrig()) setTimeout(() => pullAllOriginals(true), 300);
 }
@@ -10008,6 +10495,10 @@ function renderAll(opts) {
     if (state.mode === 'global') drawLines();
     syncMatchHeights();
     syncAnnotGeom();
+    try {
+      const bm = document.getElementById('batchDlMask');
+      if (bm && bm.classList.contains('show')) renderBatchDownload();
+    } catch (e) {}
   });
 }
 /* =========================================================
@@ -10614,13 +11105,13 @@ function exportQuestion() {
     return;
   }
 
-  // 未设密码的项目：隐藏了个人信息时强制设置密码；否则仍可选
+  // 未设密码的项目：隐藏了信息时强制设置密码；否则仍可选
   const needPw = hasHiddenInfo();
   openInput(needPw
-    ? '导出项目 · 已隐藏个人信息，必须设置密码（≥4 位）'
+    ? '导出项目 · 已隐藏信息，必须设置密码（≥4 位）'
     : '导出项目 · 设置密码？留空 = 不设密码（他人可直接修改）', '', async v => {
     const pw = String(v || '').trim();
-    if (needPw && !pw) { toast('已隐藏个人信息：必须设置至少 4 位密码才能导出'); return; }
+    if (needPw && !pw) { toast('已隐藏信息：必须设置至少 4 位密码才能导出'); return; }
     if (pw && pw.length < 4) { toast('密码至少 4 位，请重新导出'); return; }
     if (pw) await setProjectLock(pw);
     else state.lock = null;
@@ -10916,6 +11407,7 @@ async function loadProjectWithLocalProgress(data, opts) {
   if (!data || typeof data !== 'object') return false;
   const live = snapshot();   // 取载入前的当前项目，防止刚做的改动还没落盘
   if (!loadProject(data)) return false;
+  await activateVideoDirForProject();
   if (opts && opts.skipLocalProgress) return true;
   const local = await findLocalProgressSnapshot(state.projectId, live);
   if (!local || !snapshotHasProgress(local)) return true;
@@ -11261,6 +11753,7 @@ async function deleteProject(id, name) {
       }
       await delFromDB('proj:' + id);
       await delFromDB(pendingPlayerKey(id));
+      try { await delFromDB(videoDirStoreKey(id)); } catch (e) {}
       let tip = '已删除项目：' + (name || '未命名项目') + videoTip;
       if (cur) {
         await delFromDB('autosave');
@@ -11270,6 +11763,7 @@ async function deleteProject(id, name) {
           const saved = await loadFromDB('proj:' + next.projectId);
           if (saved) {
             restoreSnapshot(saved);
+            await activateVideoDirForProject();
             matchSlotA = null; matchSlotB = null; globalPairingRef = null;
             renderAll();
             updateRoleButtons();
@@ -11292,6 +11786,7 @@ async function switchProject(id, name) {
   if (!saved || !saved.project) { toast('该项目读取失败'); return; }
   triggerAutoSave(true);                    // 先把当前这份落盘
   if (!restoreSnapshot(saved)) { toast('该项目数据异常'); return; }
+  await activateVideoDirForProject();
   matchSlotA = null; matchSlotB = null; globalPairingRef = null;
   renderAll();
   updateRoleButtons();
@@ -11307,6 +11802,7 @@ async function newProject(name, quiet, folder) {
   // 否则会把上一份（可能带密码/照片/答案）的存档当成空白项打开，造成泄密。
   if (!name) name = '未命名项目';
   state.projectId = 'proj_' + Date.now();
+  await activateVideoDirForProject();
   state.projectName = name;
   state.projectFolder = folder;
   state.named = name !== '未命名项目';
@@ -11910,15 +12406,27 @@ function renderSubmissionList() {
       '</div></div>';
   }).join('');
 }
+let submissionReturnPanel = '';
 function openSubmissionModal() {
   const mask = $('#submissionModal');
   if (!mask) return;
+  submissionReturnPanel = ($('#projSwitch') && $('#projSwitch').classList.contains('show')) ? 'projSwitch'
+    : (($('#projPicker') && $('#projPicker').classList.contains('show')) ? 'projPicker' : '');
   const search = $('#subSearch');
   if (search) search.value = '';
   if ($('#projSwitch')) $('#projSwitch').classList.remove('show');
   renderSubmissionList();
   mask.classList.add('show');
   setTimeout(() => { if (search) search.focus(); }, 80);
+}
+function closeSubmissionModal(restorePrevious) {
+  const mask = $('#submissionModal');
+  if (mask) mask.classList.remove('show');
+  if (restorePrevious && submissionReturnPanel) {
+    const prev = document.getElementById(submissionReturnPanel);
+    if (prev) prev.classList.add('show');
+  }
+  submissionReturnPanel = '';
 }
 
 async function openRemoteProject(remote, preloaded, quiet, opts) {
@@ -13052,6 +13560,7 @@ function bindEvents() {
   $$('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.close;
+      if (id === 'submissionModal') { closeSubmissionModal(true); return; }
       const el = document.getElementById(id);
       if (el) el.classList.remove('show');
       if (id === 'cardInfoModal') closeCardInfoModalNow();
@@ -13063,6 +13572,7 @@ function bindEvents() {
       if (e.target === mask) {
         // 有明确二选一的存档提示时，必须点按钮，避免点遮罩误清空本地答题记录
         if (mask.id === 'confirmModal' && confirmCancelCb) return;
+        if (mask.id === 'submissionModal') { closeSubmissionModal(true); return; }
         mask.classList.remove('show');
         if (mask.id === 'cardInfoModal') closeCardInfoModalNow();
         if (mask.id === 'inputModal') inputCallback = null;
@@ -13162,13 +13672,21 @@ function bindEvents() {
   $('#btnMarkStart').addEventListener('click', () => markPreviewTime('start'));
   $('#btnMarkStop').addEventListener('click', () => markPreviewTime('stop'));
   $('#btnCiVideo').addEventListener('click', () => {
-    const u = cardVideoSource(editingCard) || ($('#info_videoUrl').value || '').trim();
-    if (!u) { toast('还没有填写视频链接或本机路径'); return; }
-    const emb = videoEmbed(u);
-    if (emb) {
-      embedVideo(emb, readTimeParts('info_videoStop'), readTimeParts('info_videoStart'));
-      toast('已从起点载入视频预览；播放到这里会按终点截停');
-    } else window.open(u, '_blank', 'noopener');
+    const card = (typeof editingCard !== 'undefined') ? editingCard : null;
+    const src = ciCurrentSource();
+    let emb = null;
+    if (ciVideoMode === 'local') {
+      emb = cardVideoEmbed(card) || (src ? videoEmbed(src) : null);
+      if (!emb) {
+        toast(src ? '这个本机路径当前设备读不到：请点 📥 重新选择文件，或下载的 B 站视频先完成下载' : '还没有关联本地视频');
+        return;
+      }
+    } else {
+      if (!src) { toast('还没有填写在线视频链接'); return; }
+      emb = videoEmbed(src);
+      if (!emb) { openExternalUrl(src); toast('该链接不能内嵌，已用浏览器打开'); return; }
+    }
+    openMediumVideo(emb, src, readTimeParts('info_videoStop'), readTimeParts('info_videoStart'));
   });
 
   // 国旗多选：首次渲染旗标
