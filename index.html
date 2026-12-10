@@ -658,7 +658,7 @@ main{
 .ci-ro-kind.local{border-color:rgba(74,222,128,.42);color:#86efac;background:rgba(22,163,74,.14)}
 .ci-ro-head-hint{color:#64748b;font-size:9.5px;font-weight:600;white-space:nowrap}
 .ci-ro-cover{position:relative;width:100%;aspect-ratio:16/9;border-radius:0 0 12px 12px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#1b2c46,#070d18 72%);border:1px solid #24344e;border-top:0;box-shadow:0 8px 24px -14px #000}
-.ci-ro-cover img,.ci-ro-cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.ci-ro-cover img,.ci-ro-cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .ci-ro-cover-video{pointer-events:none}
 .ci-ro-cover img[hidden],.ci-ro-cover-video[hidden]{display:none}
 .ci-ro-cover img[hidden]{display:none}
@@ -3161,6 +3161,16 @@ function isLikelyLocalPath(v) {
   const s = String(v || '').trim();
   return /^[A-Za-z]:[\\/]/.test(s) || /^\\\\/.test(s) || /^\//.test(s) || /^content:\/\//i.test(s) || /^file:\/\//i.test(s);
 }
+// 去掉路径两边的引号 / file:// 前缀；Windows 用户直接粘贴路径时更稳
+function cleanLocalPathValue(v) {
+  let p = String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  if (/^file:\/\/\//i.test(p)) {
+    try { p = decodeURIComponent(p.replace(/^file:\/\/\//i, '')); } catch (e) { p = p.replace(/^file:\/\/\//i, ''); }
+  } else if (/^file:\/\//i.test(p)) {
+    try { p = decodeURIComponent(p.replace(/^file:\/\//i, '')); } catch (e) { p = p.replace(/^file:\/\//i, ''); }
+  }
+  return p;
+}
 function baseNameOfPath(v) {
   const s = String(v || '').trim().replace(/\\/g, '/');
   const name = s.split('/').filter(Boolean).pop() || 'video';
@@ -3215,7 +3225,7 @@ function cardVideoEmbed(c) {
     if (emb) return emb;
   }
   // 3) 只有本机路径（exe/APK 可直接读；网页版没有 assetSrc，返回 null 让用户重新选文件）
-  const rawPath = String((c && c.videoLocalPath) || '').trim();
+  const rawPath = cleanLocalPathValue(String((c && c.videoLocalPath) || '').trim());
   if (rawPath && (typeof IS_TAURI !== 'undefined') && IS_TAURI && cardLocalDeviceMatches(c) && typeof assetSrc === 'function') {
     return { type: 'video', url: assetSrc(rawPath), local: true, localName: baseNameOfPath(rawPath), watchUrl: String(c.videoUrl || '').trim() };
   }
@@ -4235,6 +4245,12 @@ function syncLocalPathWarn() {
   const onlyLocal = !url && !!(path || ref);
   const row = document.querySelector('.ci-foot .ci-video');
   if (!row || !row.parentNode) return;
+  // 只读界面不展示本机路径提醒；只有出题人编辑信息面板时才提示
+  const modal = document.querySelector('#cardInfoModal .ci-modal');
+  if (modal && modal.classList.contains('readonly')) {
+    if (row.__vpWarn) paintVpWarn(row.__vpWarn, '', false);
+    return;
+  }
   let w = row.__vpWarn;
   if (!w) {
     w = document.createElement('div');
@@ -4248,7 +4264,7 @@ function syncLocalPathWarn() {
   else if (path && noNativeFile) msg = '⚠️ 网页版不能直接读绝对路径；请用 📥 选本机缓存，或改用 URL';
   else if (onlyLocal) msg = '⚠️ 只剩本机视频：换设备将无法播放；建议同时留一个在线 URL';
   else if (path) msg = '✅ 本机路径仅此电脑有效；换电脑前请导出新项目';
-  paintVpWarn(w, msg, onlyLocal);
+  paintVpWarn(w, msg, true);   // 所有本机路径提醒都 3 秒收起为 ⚠️
   // 大礼包旧数据里可能用 local:// 占位；保留原来的提醒
   const g3 = document.getElementById('giftUrl3');
   const g3row = g3 && g3.closest ? g3.closest('.gift-url-row') : null;
@@ -4340,7 +4356,7 @@ function setupVideoPathMode() {
       const card = (typeof editingCard !== 'undefined') ? editingCard : null;
       if (!card) return;
       const oldPath = String(card.videoLocalPath || '').trim();
-      const newPath = String(local.value || '').trim();
+      const newPath = cleanLocalPathValue(String(local.value || '').trim());
       card.videoLocalPath = newPath;
       if (newPath && newPath !== oldPath) {
         card.videoLocalRef = localRefFromPath(newPath);
@@ -8139,7 +8155,7 @@ function openOriginalGallery(card, startIdx, forceNet) {
 /* 视频链接 → 可嵌入地址（B 站 / YouTube / 直链） */
 function videoEmbed(url) {
   if (!url) return null;
-  const raw = String(url).trim();
+  const raw = cleanLocalPathValue(String(url).trim());
   // 这条链接已经缓存过本地文件：优先用本地文件播（原生 video，可拖动、计时准、不卡）
   const local = (typeof cachedVideoFor === 'function') ? cachedVideoFor(raw) : null;
   if (local && (local.playUrl || local.objectUrl)) {
@@ -8347,7 +8363,7 @@ function setCiVideoMeta(text) {
 function ciCurrentSource() {
   const card = (typeof editingCard !== 'undefined') ? editingCard : null;
   if (ciVideoMode === 'local') {
-    return String(((document.getElementById('info_videoLocalPath') || {}).value || (card && (card.videoLocalPath || card.videoLocalRef)) || '')).trim();
+    return cleanLocalPathValue(String(((document.getElementById('info_videoLocalPath') || {}).value || (card && (card.videoLocalPath || card.videoLocalRef)) || '')).trim());
   }
   return String(((document.getElementById('info_videoUrl') || {}).value || (card && card.videoUrl) || '')).trim();
 }
@@ -9306,7 +9322,7 @@ function captureRoVideoCover(url, start, skipCors) {
           ctx.fillStyle = '#070d18';
           ctx.fillRect(0, 0, cw, ch);
           if (v.videoWidth && v.videoHeight) {
-            const s = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+            const s = Math.min(cw / v.videoWidth, ch / v.videoHeight);   // contain：完整显示，不裁掉边缘
             const w = v.videoWidth * s, h = v.videoHeight * s;
             ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
             finish(cv.toDataURL('image/jpeg', 0.72));
@@ -9413,6 +9429,9 @@ function setReadonlyVideoPreview(card, readonly) {
       img.src = src;
     } else showFrame();
   };
+  // 本地文件（文件夹扫描 / BV 缓存 / 本机路径）不走 canvas 截帧：
+  // 本地服务常是另一个源，canvas 会因跨源污染而失败；直接暂停显示 video 首帧。
+  if (emb.local) { showFrame(); return; }
   captureRoVideoCover(emb.url, card.videoStart, !!emb.local || /^blob:/i.test(emb.url)).then(src => {
     if (seq !== roVideoCoverSeq) return;
     if (!src) { showFrame(); return; }
@@ -9533,7 +9552,7 @@ function saveCardInfo() {
   const vStop = readTimeParts('info_videoStop');
   if (vStop && vStart >= vStop) { toast('起点要早于终点：请把终点调到起点之后，或留空不截停'); $('#info_videoStopH').focus(); return; }
   let newVideoUrl = ($('#info_videoUrl').value || '').trim();
-  let newLocalPath = ($('#info_videoLocalPath').value || '').trim();
+  let newLocalPath = cleanLocalPathValue(($('#info_videoLocalPath').value || '').trim());
   // URL 字段只收在线来源；误把本地 mp4/路径粘进 URL 的，自动归到「本地」
   if (newVideoUrl && isLikelyLocalPath(newVideoUrl) && !isOnlineVideoSource(newVideoUrl)) {
     if (!newLocalPath) newLocalPath = newVideoUrl;
@@ -13676,7 +13695,15 @@ function bindEvents() {
     const src = ciCurrentSource();
     let emb = null;
     if (ciVideoMode === 'local') {
-      emb = cardVideoEmbed(card) || (src ? videoEmbed(src) : null);
+      const localSrc = cleanLocalPathValue(src);
+      if (card && localSrc) {
+        card.videoLocalPath = localSrc;
+        card.videoLocalRef = localRefFromPath(localSrc);
+        card.videoLocalDeviceId = getLocalDeviceId();
+        card.videoLocalDeviceLabel = getLocalDeviceLabel();
+        try { ensureCardLocalRegistered(card); } catch (e) {}
+      }
+      emb = cardVideoEmbed(card) || (localSrc ? videoEmbed(localSrc) : null);
       if (!emb) {
         toast(src ? '这个本机路径当前设备读不到：请点 📥 重新选择文件，或下载的 B 站视频先完成下载' : '还没有关联本地视频');
         return;
