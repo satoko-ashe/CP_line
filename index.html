@@ -1479,7 +1479,10 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-vp-warn .vp-warn-icon{width:22px;height:22px}
 .gift-vp-warn .vp-warn-text{font-size:11px;line-height:1.45;color:#fecdd3}
 .gift-mark{height:22px;padding:0 4px;border-radius:6px;font-size:10.5px}
-.vv-kind,.gift-kind{position:absolute;left:12px;top:12px;z-index:5;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#064e3bdd;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:0 4px 14px #00000066}
+.video-kind-tag,.vv-kind,.gift-kind{position:absolute;left:12px;top:12px;z-index:5;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#064e3bdd;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:0 4px 14px #00000066}
+.video-kind-tag.online,.vv-kind.online,.gift-kind.online{background:#0b2a5add;border-color:#60a5fa;color:#dbeafe}
+.video-slot .vs-title.local{border-color:#34d399;color:#d1fae5;background:#064e3bd9}
+.video-slot .vs-title.online{border-color:#60a5fa;color:#dbeafe;background:#0b2a5ad9}
 .ci-foot-tools #btnCiVideo{margin-left:6px}
 #giftSetup .gift-edit-head.gift-url-row{flex-wrap:nowrap}
 #giftSetup .gift-edit-head.gift-url-row input[type=text]{flex:0 1 520px;min-width:0;width:520px;max-width:520px}
@@ -2930,6 +2933,18 @@ function giftMarkTime(i, which) {
   refreshGiftMarkButtons();
 }
 
+function videoSourceIsLocal(url, emb) {
+  if (emb && emb.local) return true;
+  const raw = String(url || '').trim();
+  if (/^local:\/\//i.test(raw) || /^(blob:|asset:|data:video\/)/i.test(raw)) return true;
+  return (typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw);
+}
+function videoKindTag(local) {
+  const tag = document.createElement('div');
+  tag.className = 'video-kind-tag ' + (local ? 'local' : 'online');
+  tag.textContent = local ? '📦 本地视频' : '🌐 在线视频';
+  return tag;
+}
 function renderGiftSetupPreview(i, sourceOverride) {
   i = Math.max(0, Math.min(Number(i) || 0, 2));
   giftSetupPreviewIndex = i;
@@ -2948,10 +2963,15 @@ function renderGiftSetupPreview(i, sourceOverride) {
   }
   const emb = videoEmbed(url);
   if (!emb) {
-    stage.innerHTML = '<div class="gift-empty">这个地址暂不支持内嵌预览<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开</a></div>';
+    if (videoSourceIsLocal(url)) {
+      stage.innerHTML = '<div class="gift-empty">本地视频不在这台设备上：请重新用 📥 选择文件，或改用在线 URL</div>';
+    } else {
+      stage.innerHTML = '<div class="gift-empty">这个地址暂不支持内嵌预览<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开</a></div>';
+    }
     refreshGiftMarkButtons();
     return;
   }
+  const isLocal = videoSourceIsLocal(url, emb);
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
     f.src = autoPlayEmbedUrl(emb.url);
@@ -2960,18 +2980,14 @@ function renderGiftSetupPreview(i, sourceOverride) {
     f.referrerPolicy = 'no-referrer';
     f.title = '大礼包视频 ' + (i + 1) + ' 预览';
     stage.appendChild(f);
+    stage.appendChild(videoKindTag(isLocal));
     refreshGiftMarkButtons();
   } else {
     const v = document.createElement('video');
     v.src = emb.url; v.controls = true; v.autoplay = false; v.preload = 'auto'; v.playsInline = true;
     stage.appendChild(v);
     startDirectVideo(v, 0);
-    if (emb.local) {
-      const tag = document.createElement('div');
-      tag.className = 'gift-kind';
-      tag.textContent = '📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '');
-      stage.appendChild(tag);
-    }
+    stage.appendChild(videoKindTag(isLocal));
     const sync = () => refreshGiftMarkButtons();
     v.addEventListener('loadedmetadata', sync);
     v.addEventListener('durationchange', sync);
@@ -3326,13 +3342,12 @@ function renderGiftStage(url, opts) {
     startDirectVideo(v, e.start);
   }
   updateGiftPlayerSwitch(e);
-  // 在线视频才给“新标签打开”；本地视频用绿色小标签，不出现浏览器跳转
-  if (e.local) {
-    const tag = document.createElement('div');
-    tag.className = 'gift-kind';
-    tag.textContent = '📦 本地视频' + (e.localName ? ' · ' + e.localName : '');
-    stage.appendChild(tag);
-  } else {
+  // 本地绿色 / 在线蓝色：跟个人信息面板统一
+  const isLocal = videoSourceIsLocal(url, e);
+  stage.querySelectorAll('.gift-fallback').forEach(el => el.remove());
+  stage.appendChild(videoKindTag(isLocal));
+  // 在线视频才给“新标签打开”；本地视频不出现浏览器跳转
+  if (!isLocal) {
     const jump = document.createElement('a');
     jump.className = 'gift-fallback';
     jump.href = e.watchUrl || url;
@@ -9092,6 +9107,23 @@ function ensureVideoSlot() {
   }
   return slot;
 }
+function revealCiVideoIfNeeded() {
+  const modal = document.querySelector('#cardInfoModal .ci-modal');
+  const main = document.querySelector('#cardInfoModal .ci-main');
+  const photo = document.getElementById('ciPhoto');
+  if (!modal || !main || !photo) return;
+  // 大屏能看到完整预览区就不动；小屏/矮屏才把视频区滚回视野
+  if (main.scrollHeight <= main.clientHeight + 8) return;
+  const pr = photo.getBoundingClientRect();
+  const mr = main.getBoundingClientRect();
+  const need = pr.top < mr.top + 2 || pr.bottom > mr.bottom - 2;
+  if (!need) return;
+  try {
+    photo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (e) {
+    main.scrollTop = Math.max(0, main.scrollTop + pr.top - mr.top - 8);
+  }
+}
 function openMediumVideo(emb, fallbackUrl, stopSeconds, startSeconds) {
   if (typeof emb === 'string') emb = videoEmbed(emb);
   if (!emb) { toast('这个视频来源不能直接播放；本地视频请先点 📥 选择文件'); return; }
@@ -9105,8 +9137,8 @@ function openMediumVideo(emb, fallbackUrl, stopSeconds, startSeconds) {
   const wrap = document.createElement('div');
   wrap.className = 'wrap';
   const title = document.createElement('div');
-  title.className = 'vs-title';
-  title.textContent = emb.local ? ('📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '')) : '▶ 视频预览';
+  title.className = 'vs-title ' + (emb.local ? 'local' : 'online');
+  title.textContent = emb.local ? '📦 本地视频' : '🌐 在线视频';
   wrap.appendChild(title);
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
@@ -9146,6 +9178,7 @@ function openMediumVideo(emb, fallbackUrl, stopSeconds, startSeconds) {
     full: () => { closeMediumVideo(); openVideoView(emb, fallbackUrl || emb.url, stopSeconds, e.start); }
   });
   try { refreshVideoMarkButtons(); } catch (err) {}
+  setTimeout(revealCiVideoIfNeeded, 80);
 }
 function resetCiPlayer(card) {
   closeMediumVideo();
@@ -9554,15 +9587,11 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
   const e = embedAtStart(emb, startSeconds != null ? startSeconds : emb.start);
   clearVideoStopTimer(w);
   w.innerHTML = '';
-  const fb = emb.local
+  const isLocal = videoSourceIsLocal(fallbackUrl || emb.url, emb);
+  const fb = isLocal
     ? videoFallbackNode('', '本地视频读取失败：请确认文件还在本机，或重新用 📥 选择一次')
     : videoFallbackNode(fallbackUrl || emb.url);
-  if (emb.local) {
-    const tag = document.createElement('div');
-    tag.className = 'vv-kind';
-    tag.textContent = '📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '');
-    w.appendChild(tag);
-  }
+  w.appendChild(videoKindTag(isLocal));
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
     f.src = autoPlayEmbedUrl(e.url);
