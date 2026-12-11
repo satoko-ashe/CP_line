@@ -1083,10 +1083,10 @@ main{
   box-shadow:0 30px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:14px;
 }
 /* 设置弹窗：宽度适中，高度随内容，尽量不出现纵向滚动条 */
-#settingsModal .modal{width:min(920px,96vw);height:auto;max-height:94vh;padding:16px;gap:10px}
+#settingsModal .modal{width:min(1040px,96vw);height:auto;max-height:94vh;padding:16px;gap:10px}
 #settingsModal .modal section{gap:6px;padding-top:9px}
 @media (max-width:1100px){
-  #settingsModal .modal{width:min(920px,96vw);height:auto;max-height:94vh;border-radius:18px;padding:14px;gap:9px}
+  #settingsModal .modal{width:min(1040px,96vw);height:auto;max-height:94vh;border-radius:18px;padding:14px;gap:9px}
   #settingsModal .modal section{gap:5px;padding-top:8px}
 }
 @media (max-width:760px){
@@ -1464,7 +1464,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-setup-stage{position:relative;min-width:0;min-height:0;background:#020617;border:1px solid #26344c;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .gift-setup-stage iframe,.gift-setup-stage video{width:100%;height:100%;border:0;display:block;background:#000}
 .gift-setup-stage .gift-empty{color:#64748b;font-size:12px;text-align:center;padding:16px}
-.gift-setup-editor{flex:1;min-height:0;overflow:hidden;padding-right:2px}
+.gift-setup-editor{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
 .gift-edit-row{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-bottom:1px dashed #26344c}
 .gift-edit-label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#fbcfe8;font-weight:800}
 .gift-edit-label small{font-size:10px;color:#64748b;font-weight:400}
@@ -1479,7 +1479,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-vp-warn .vp-warn-icon{width:22px;height:22px}
 .gift-vp-warn .vp-warn-text{font-size:11px;line-height:1.45;color:#fecdd3}
 .gift-mark{height:22px;padding:0 4px;border-radius:6px;font-size:10.5px}
-.video-kind-tag,.vv-kind,.gift-kind{position:absolute;left:12px;top:12px;z-index:5;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#064e3bdd;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:0 4px 14px #00000066}
+.video-kind-tag,.vv-kind,.gift-kind{position:absolute;left:12px;top:12px;z-index:12;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#064e3bdd;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:0 4px 14px #00000066}
 .video-kind-tag.online,.vv-kind.online,.gift-kind.online{background:#0b2a5add;border-color:#60a5fa;color:#dbeafe}
 .video-slot .vs-title.local{border-color:#34d399;color:#d1fae5;background:#064e3bd9}
 .video-slot .vs-title.online{border-color:#60a5fa;color:#dbeafe;background:#0b2a5ad9}
@@ -1497,6 +1497,22 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   .gift-vp-warn.on:not(.collapsed){left:auto;right:0;max-width:calc(100vw - 32px)}
 }
 
+@media (max-width:980px), (max-height:820px){
+  /* 平板/矮屏：面板贴满可用宽度，压低预览区，编辑区自己滚动，保证第 3 个视频也能操作 */
+  .modal-mask{padding:8px}
+  #giftSetup .modal{width:100%;height:94dvh;max-height:94dvh;border-radius:16px}
+  #settingsModal .modal{width:100%;max-height:94dvh}
+  .gift-setup-preview{height:clamp(170px,34dvh,260px);min-height:170px;grid-template-columns:150px minmax(0,1fr)}
+  .gift-setup-body{gap:7px;padding:8px 10px}
+  .gift-setup-actions{padding:8px 10px}
+}
+@media (max-width:760px){
+  .modal-mask{padding:6px}
+  #giftSetup .modal{width:100%;height:94dvh;max-height:94dvh}
+  #settingsModal .modal{width:100%;max-height:94dvh;padding:10px}
+  .gift-setup-preview{height:clamp(170px,34dvh,240px);min-height:170px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .gift-setup-actions{padding:6px 8px;gap:6px}
+}
 @media (max-width:980px){
   /* 平板/小屏：默认停靠右侧，避免压住左下角内容；仍可拖动到任意位置 */
   .cp-gift-wrap{left:auto;right:max(10px,env(safe-area-inset-right));bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px))}
@@ -4334,7 +4350,7 @@ async function clearProjectVideoRecords() {
 }
 
 /* ========== 下载入口：网页版 / 客户端（蓝奏云文件夹） ========== */
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.3.17';
 const CLIENT_DL_URL = 'https://wwbpm.lanzoue.com/b00l3bjh4h';
 const CLIENT_DL_PWD = '2026';
 const WEB_DL_URL = 'https://satoko-ashe.github.io/CP_line/';
