@@ -89,6 +89,10 @@ body.hide-capture #btnShot,body.hide-capture #btnRec{display:none !important}
 .ps-item .ps-meta{margin-left:auto;font-size:11px;color:#7dd3fc;text-align:right;line-height:1.5;white-space:nowrap}
 .ps-item .ps-cur{margin-left:auto;font-size:10px;color:#22d3ee;border:1px solid #164e63;background:#164e6322;border-radius:8px;padding:2px 7px}
 .ps-note{font-size:11px;color:#64748b;line-height:1.6}
+.ps-help-q{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;width:19px;height:19px;padding:0;border-radius:50%;border:1px solid #475569;background:#16233a;color:#93c5fd;font:700 11.5px/1 system-ui,sans-serif;vertical-align:middle;cursor:pointer}
+.ps-help-q:hover{border-color:#60a5fa;color:#fff}
+.ps-help-note{display:none}
+.ps-help-note.show{display:block}
 .ps-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ps-row{display:flex;align-items:stretch;gap:6px}
 .ps-row .ps-item{flex:1;min-width:0}
@@ -799,8 +803,11 @@ main{
 .bd-tip{font-size:12.5px;line-height:1.75;color:#94a3b8;margin:0 0 10px}
 .bd-tip b{color:#e2e8f0}
 
-.bd-help{display:none;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid #475569;background:#16233a;color:#93c5fd;font:700 12px/1 system-ui,sans-serif;vertical-align:middle;cursor:pointer}
+.bd-help{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid #475569;background:#16233a;color:#93c5fd;font:700 12px/1 system-ui,sans-serif;vertical-align:middle;cursor:pointer}
 .bd-help:hover{border-color:#60a5fa;color:#fff}
+#batchDlHelpText{display:none;margin:0 0 10px;padding:10px 12px;border-radius:11px;border:1px solid #334155;background:#0b1322;color:#94a3b8;font-size:12px;line-height:1.75}
+#batchDlHelpText.show{display:block}
+#batchDlHelpText b{color:#e2e8f0}
 @media (max-width:720px){
   .bd-help{display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
   #batchDlTip.collapsed{display:none}
@@ -1425,6 +1432,68 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 .gift-time-colon{color:#64748b;font-weight:700}
 .gift-setup-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .gift-setup-actions .clear{margin-right:auto;color:#fda4af;border-color:#7f1d1d;background:#220d0d}
+.gift-edit-head{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:nowrap}
+.gift-edit-head input[type=text]{flex:0 1 520px;min-width:0;width:520px;max-width:520px;background:#0b1322;border:1px solid #334155;border-radius:9px;color:#e2e8f0;padding:7px 9px;font-size:12px;outline:none}
+.gift-edit-head input[type=text]:focus{border-color:#f472b6;box-shadow:0 0 0 3px #f472b622}
+.gift-edit-head .vlocal-btn{flex:none;margin-right:0}
+.gift-edit-label{flex:none}
+.gift-vtype{flex:none}
+.gift-vtype button{font-size:10px;padding:4px 7px}
+.gift-edit-play{margin-left:6px;flex:none}
+.gift-time-line{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:5px 0 0;font-size:10px;color:#94a3b8}
+.gift-time-line .gift-time-label{color:#fbcfe8;font-weight:800;white-space:nowrap}
+.gift-time-line .gift-time-arrow{color:#64748b;padding:0 2px}
+.gift-time-line input.gift-time-part{flex:0 0 24px;width:24px!important;max-width:24px;background:#0b1322;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:10px;text-align:center;padding:3px 1px;outline:none}
+.gift-time-line input.gift-time-part:focus{border-color:#f472b6;box-shadow:0 0 0 2px #f472b622}
+.gift-time-line input.gift-time-part::placeholder{color:#64748b;font-size:9px}
+.gift-time-line .gift-time-colon{color:#64748b}
+.gift-url-row .vlocal-btn{flex:none}
+
+
+#giftSetup .modal{width:min(1200px,96vw);height:92vh;max-height:92vh;padding:0;gap:0;overflow:hidden}
+.gift-setup-head{padding:11px 16px;border-bottom:1px solid #1e293b;flex:none}
+.gift-setup-head h2{margin:0 0 3px;font-size:15px}
+.gift-setup-body{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;padding:12px 16px;overflow:hidden}
+.gift-setup-preview{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px;height:50%;min-height:260px;flex:none}
+.gift-setup-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gift-setup-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid #334155;background:#0b1322;color:#cbd5e1;text-align:left;cursor:pointer;font:inherit}
+.gift-setup-item b{font-size:12.5px;color:#e2e8f0}
+.gift-setup-item small{font-size:10px;color:#64748b;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gift-setup-item.on{border-color:#f472b6;background:#2a1631;box-shadow:0 0 0 2px #f472b622}
+.gift-setup-item.on b{color:#fbcfe8}
+.gift-setup-stage{position:relative;min-width:0;min-height:0;background:#020617;border:1px solid #26344c;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.gift-setup-stage iframe,.gift-setup-stage video{width:100%;height:100%;border:0;display:block;background:#000}
+.gift-setup-stage .gift-empty{color:#64748b;font-size:12px;text-align:center;padding:16px}
+.gift-setup-editor{flex:1;min-height:0;overflow:hidden;padding-right:2px}
+.gift-edit-row{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-bottom:1px dashed #26344c}
+.gift-edit-label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#fbcfe8;font-weight:800}
+.gift-edit-label small{font-size:10px;color:#64748b;font-weight:400}
+.gift-edit-play{flex:0 0 30px;width:30px;height:30px;padding:0;border-radius:9px;border:1px solid #334155;background:#16233a;color:#93c5fd;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.gift-edit-play:hover{border-color:#f472b6;color:#fff;background:#2a1631}
+.gift-ord-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:#3b1226;border:1px solid #f472b6;color:#fbcfe8;font-size:11px;font-weight:800;vertical-align:middle}
+.gift-edit-head{position:relative}
+.gift-vp-warn{margin:0;padding:0;flex:none}
+.gift-vp-warn.on{display:inline-flex;align-items:center;gap:4px;width:auto;max-width:100%}
+.gift-vp-warn.on:not(.collapsed){position:absolute;right:0;left:auto;top:calc(100% + 4px);z-index:20;width:max-content;max-width:320px;padding:5px 8px;background:#3b0d13;border:1px solid #f87171;border-radius:8px;box-shadow:0 8px 24px #00000088}
+.gift-vp-warn.collapsed{display:inline-flex;width:auto}
+.gift-vp-warn .vp-warn-icon{width:22px;height:22px}
+.gift-vp-warn .vp-warn-text{font-size:11px;line-height:1.45;color:#fecdd3}
+.gift-mark{height:22px;padding:0 4px;border-radius:6px;font-size:10.5px}
+.vv-kind,.gift-kind{position:absolute;left:12px;top:12px;z-index:5;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#064e3bdd;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:0 4px 14px #00000066}
+.ci-foot-tools #btnCiVideo{margin-left:6px}
+#giftSetup .gift-edit-head.gift-url-row{flex-wrap:nowrap}
+#giftSetup .gift-edit-head.gift-url-row input[type=text]{flex:0 1 520px;min-width:0;width:520px;max-width:520px}
+#giftSetup .gift-edit-head.gift-url-row .vlocal-btn{flex:none;margin-right:0}
+@media (max-width:760px){#giftSetup .gift-edit-head.gift-url-row input[type=text]{flex:1 1 0;width:auto;max-width:none;min-width:0}}
+@media (max-width:760px){
+  #giftSetup .modal{height:94vh;max-height:94vh}
+  .gift-setup-preview{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:44%;min-height:250px}
+  .gift-setup-list{flex-direction:row;overflow-x:auto;gap:6px}
+  .gift-setup-item{min-width:82px;min-height:42px;padding:6px 9px}
+  .gift-setup-body{padding:9px 10px}
+  .gift-vp-warn.on:not(.collapsed){left:auto;right:0;max-width:calc(100vw - 32px)}
+}
+
 @media (max-width:980px){
   /* 平板/小屏：默认停靠右侧，避免压住左下角内容；仍可拖动到任意位置 */
   .cp-gift-wrap{left:auto;right:max(10px,env(safe-area-inset-right));bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px))}
@@ -1622,17 +1691,17 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
       </div>
     </section>
     <section>
-      <h3>原图加载</h3>
+      <h3>原图加载<button class="ps-help-q" type="button" data-help="origHelpNote" title="查看原图加载说明" aria-expanded="false">?</button></h3>
       <label class="chk"><input type="checkbox" id="autoOrigChk"> 一键预加载原图（WiFi / 电脑默认开启，写入缓存，不覆盖本地照片）</label>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="storeHdChk" checked> 本地照片另存高清版（查看原图 / 编辑面板用，项目文件会变大）</label>
       <div class="row" style="margin-top:8px">
         <button class="btn-ghost" id="btnPullOrig">⬇ 立即拉取原图</button>
         <button class="btn-ghost" id="btnClearOrig">🗑 清除原图缓存</button>
       </div>
-      <div class="ps-note">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。<br>🖼 卡片 / 浏览用 420px 小图防闪、省流量；「查看原图」优先直连 URL 原图，没有 URL 才用本地高清（≤1600px），再退回小图；点卡槽图片看的是「查看大图」，优先缓存副本 / 本地高清，不拉 URL。关掉上面的高清选项后新传的图只存小图；不过只要一选本地图，会自动把「另存高清版」重新打开，防止忘记。有 URL 原图时导出自动跳过本地高清。</div>
+      <div class="ps-note ps-help-note" id="origHelpNote">📶 本地图优先；远程图先显示缩略图，WiFi / 电脑自动补原图并写缓存；手机流量按张点按加载。<br>🖼 卡片 / 浏览用 420px 小图防闪、省流量；「查看原图」优先直连 URL 原图，没有 URL 才用本地高清（≤1600px），再退回小图；点卡槽图片看的是「查看大图」，优先缓存副本 / 本地高清，不拉 URL。关掉上面的高清选项后新传的图只存小图；不过只要一选本地图，会自动把「另存高清版」重新打开，防止忘记。有 URL 原图时导出自动跳过本地高清。</div>
     </section>
     <section>
-      <h3>文件 & 导出</h3>
+      <h3>文件 &amp; 导出<button class="ps-help-q" type="button" data-help="fileHelpNote" title="查看导入导出说明" aria-expanded="false">?</button></h3>
       <div class="file-line">
         <span class="file-line-tag">导入</span>
         <button class="btn-ghost" id="btnImport">📂 导入项目</button>
@@ -1646,8 +1715,8 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <button class="btn-ghost" id="btnPrint">🖨 导出 PDF</button>
       </div>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="exportHdChk" checked> 导出项目文件时包含本地高清图（有原图直链的自动跳过，只用小图 + 原图）</label>
-      <div class="ps-note">📌 导入以「文件名」为项目名，改文件名再导入即可。</div>
-      <div class="ps-note">📌 答题记录不含卡片：先开题库再导入，按玩家名合并；🔐 带密码题库导出需验证原密码。</div>
+      <div class="ps-help-note" id="fileHelpNote"><div>📌 导入以「文件名」为项目名，改文件名再导入即可。</div>
+      <div>📌 答题记录不含卡片：先开题库再导入，按玩家名合并；🔐 带密码题库导出需验证原密码。</div></div>
     </section>
     <section>
       <h3>清空</h3>
@@ -1699,11 +1768,11 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 <!-- ================= 投稿箱 ================= -->
 <div class="modal-mask" id="submissionModal">
   <div class="modal proj-switch-modal">
-    <h2>📮 投稿箱</h2>
+    <h2>📮 投稿箱<button class="ps-help-q" type="button" data-help="subHelpNote" title="查看投稿箱说明" aria-expanded="false">?</button></h2>
     <h3>点击文件夹图标打开网盘；有密码会自动复制，打不开时可手动复制</h3>
     <input type="search" id="subSearch" class="sub-search" placeholder="搜索出题人 / 文件夹名称">
     <div class="sub-list" id="subList"><div class="sub-empty">还没有投稿数据：请确认远程 projects.json 里有 submissions 数组。</div></div>
-    <div class="sub-import-flow">投稿箱 → 跳转网盘文件夹 → 下载所需项目文件 → 点击“导入本地项目” → 加载文件并使用（仅支持 .json 项目文件）</div>
+    <div class="sub-import-flow ps-help-note" id="subHelpNote">投稿箱 → 跳转网盘文件夹 → 下载所需项目文件 → 点击“导入本地项目” → 加载文件并使用（仅支持 .json 项目文件）</div>
     <div class="row pp-actions" style="margin-top:2px">
       <button class="btn-ghost" id="subImport">📂 导入本地项目</button>
       <button class="btn-primary" data-close="submissionModal">关闭</button>
@@ -1905,7 +1974,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <input type="text" id="info_videoUrl" placeholder="在线：https://… / B站嵌入代码 / BV 号；本地请切「本地」">
         <input type="text" id="info_videoLocalPath" placeholder="本机视频路径；网页版请点 📥 选择文件" hidden>
         <button type="button" class="ci-help-q" id="ciVideoSplitHint" title="URL 与本地路径分开保存；清空本地不会动 URL。" aria-label="查看 URL 与本地路径说明">?</button>
-        <button class="ci-play" id="btnCiVideo" title="播放视频">▶</button>
+        
       </div>
       <div class="ci-video-tools ci-foot-tools">
         <div class="ci-time-group ci-time-action">
@@ -1926,6 +1995,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
           <input type="text" id="info_videoStopS" class="ci-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="终点 秒">
           <button type="button" class="ci-mark ci-mark-inline" id="btnMarkStop" title="先载入可拖动进度的直链/本地视频，再点这里记录终点" disabled>⏱</button>
         </div>
+        <button class="ci-play" id="btnCiVideo" title="播放视频">▶</button>
       </div>
       <div class="ci-video-meta" id="ciVideoMeta">总时长 -- · 起点/终点按 时 分 秒 填</div>
       <div class="ci-actions">
@@ -1962,6 +2032,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   <div class="modal" style="width:min(600px,94vw)">
     <h2>🎦 一键下载全部视频 <button class="bd-help" id="batchDlHelp" type="button" title="查看使用说明" aria-expanded="false">?</button></h2>
     <div class="bd-tip" id="batchDlTip"></div>
+    <div id="batchDlHelpText"></div>
     <div class="bd-ops" id="batchDlOps"></div>
     <div class="bd-list" id="batchDlList"></div>
     <div class="bd-actions">
@@ -1994,16 +2065,87 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
 <!-- ================= 大礼包设置 ================= -->
 <div class="modal-mask" id="giftSetup">
   <div class="modal">
-    <h2>🎁 为这对 CP 设置大礼包？</h2>
-    <div class="gift-setup-pair" id="giftSetupPair"></div>
-    <div class="gift-setup-tip">最多 3 个视频链接，支持 B 站 BV 号 / B 站视频页、YouTube、直链 mp4。留空或点「否」= 不设置；之后解绑再重新连线，可再次修改。起点/终点都按时、分、秒分开填；起点要早于终点，终点留空 = 播到结尾。B 站用起点参数定位，从载入开始计时，建议终点小于实际时长。</div>
-    <div class="gift-url-wrap">
-      <div class="gift-url-row"><input type="text" id="giftUrl1" placeholder="视频链接 1（可留空）"><div class="gift-times"><span class="gift-time"><span class="gift-time-label">起</span><input type="text" id="giftStart1H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频1 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart1M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频1 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart1S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频1 起点 秒"></span><span class="gift-time"><span class="gift-time-label">止</span><input type="text" id="giftStop1H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频1 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop1M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频1 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop1S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频1 终点 秒"></span></div></div>
-      <div class="gift-url-row"><input type="text" id="giftUrl2" placeholder="视频链接 2（可留空）"><div class="gift-times"><span class="gift-time"><span class="gift-time-label">起</span><input type="text" id="giftStart2H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频2 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart2M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频2 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart2S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频2 起点 秒"></span><span class="gift-time"><span class="gift-time-label">止</span><input type="text" id="giftStop2H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频2 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop2M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频2 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop2S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频2 终点 秒"></span></div></div>
-      <div class="gift-url-row"><input type="text" id="giftUrl3" placeholder="视频链接 3（可留空）"><div class="gift-times"><span class="gift-time"><span class="gift-time-label">起</span><input type="text" id="giftStart3H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频3 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart3M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频3 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart3S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频3 起点 秒"></span><span class="gift-time"><span class="gift-time-label">止</span><input type="text" id="giftStop3H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频3 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop3M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频3 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop3S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频3 终点 秒"></span></div></div>
+    <div class="gift-setup-head">
+      <h2>🎁 设置这对 CP 的大礼包 <span class="gift-ord-tag" id="giftOrdTag"></span></h2>
+      <div class="gift-setup-pair" id="giftSetupPair"></div>
+    </div>
+    <div class="gift-setup-body">
+      <div class="gift-setup-preview">
+        <div class="gift-setup-list" id="giftSetupList">
+          <button type="button" class="gift-setup-item on" data-gift-preview="0"><b>视频 1</b><small>点击预览</small></button>
+          <button type="button" class="gift-setup-item" data-gift-preview="1"><b>视频 2</b><small>点击预览</small></button>
+          <button type="button" class="gift-setup-item" data-gift-preview="2"><b>视频 3</b><small>点击预览</small></button>
+        </div>
+        <div class="gift-setup-stage" id="giftSetupStage"><div class="gift-empty">在下方填写视频链接、本地路径或点 📥 上传，然后点「▶」在上方预览</div></div>
+      </div>
+      <div class="gift-setup-editor">
+        <div class="gift-setup-tip">最多 3 个视频，支持 B 站 BV 号 / B 站视频页、YouTube、直链 mp4、本地文件。留空 = 不设置；起点/终点按时分秒分开填，起点要早于终点，终点留空 = 播到结尾。B 站用起点参数定位，从载入开始计时，建议终点小于实际时长。</div>
+        <div class="gift-url-wrap">
+                    <div class="gift-edit-row" data-gift-row="0">
+            <div class="gift-edit-head gift-url-row">
+              <div class="gift-edit-label" id="giftRowLabel1">大礼包1 · 视频1</div>
+              <div class="ci-vtype gift-vtype" id="giftType1" role="tablist" aria-label="视频1来源类型">
+                <button type="button" data-gtype="url" class="on" title="在线视频链接">🔗 URL</button>
+                <button type="button" data-gtype="local" title="本机视频路径">📁 本地</button>
+              </div>
+              <input type="text" id="giftUrl1" placeholder="在线 URL / BV 号（可留空）">
+              <input type="text" id="giftLocal1" placeholder="本机视频路径；点 📥 选择文件（可留空）" hidden>
+              <button type="button" class="vlocal-btn" id="giftCache1" title="选择本机视频">📥</button><span class="vp-warn gift-vp-warn" id="giftWarn1" aria-live="polite"></span>
+            </div>
+            <div class="gift-time-line">
+              <span class="gift-time-label">起点</span>
+              <input type="text" id="giftStart1H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频1 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart1M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频1 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart1S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频1 起点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="0:start" title="播放到起点后点这里记录" hidden>⏱</button>
+              <span class="gift-time-arrow">→</span>
+              <span class="gift-time-label">终点</span>
+              <input type="text" id="giftStop1H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频1 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop1M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频1 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop1S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频1 终点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="0:stop" title="播放到终点后点这里记录" hidden>⏱</button>
+              <button type="button" class="gift-edit-play" data-gift-play="0" title="在上方预览视频 1">▶</button>
+            </div>
+          </div>
+          <div class="gift-edit-row" data-gift-row="1">
+            <div class="gift-edit-head gift-url-row">
+              <div class="gift-edit-label" id="giftRowLabel2">大礼包1 · 视频2</div>
+              <div class="ci-vtype gift-vtype" id="giftType2" role="tablist" aria-label="视频2来源类型">
+                <button type="button" data-gtype="url" class="on" title="在线视频链接">🔗 URL</button>
+                <button type="button" data-gtype="local" title="本机视频路径">📁 本地</button>
+              </div>
+              <input type="text" id="giftUrl2" placeholder="在线 URL / BV 号（可留空）">
+              <input type="text" id="giftLocal2" placeholder="本机视频路径；点 📥 选择文件（可留空）" hidden>
+              <button type="button" class="vlocal-btn" id="giftCache2" title="选择本机视频">📥</button><span class="vp-warn gift-vp-warn" id="giftWarn2" aria-live="polite"></span>
+            </div>
+            <div class="gift-time-line">
+              <span class="gift-time-label">起点</span>
+              <input type="text" id="giftStart2H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频2 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart2M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频2 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart2S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频2 起点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="1:start" title="播放到起点后点这里记录" hidden>⏱</button>
+              <span class="gift-time-arrow">→</span>
+              <span class="gift-time-label">终点</span>
+              <input type="text" id="giftStop2H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频2 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop2M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频2 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop2S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频2 终点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="1:stop" title="播放到终点后点这里记录" hidden>⏱</button>
+              <button type="button" class="gift-edit-play" data-gift-play="1" title="在上方预览视频 2">▶</button>
+            </div>
+          </div>
+          <div class="gift-edit-row" data-gift-row="2">
+            <div class="gift-edit-head gift-url-row">
+              <div class="gift-edit-label" id="giftRowLabel3">大礼包1 · 视频3</div>
+              <div class="ci-vtype gift-vtype" id="giftType3" role="tablist" aria-label="视频3来源类型">
+                <button type="button" data-gtype="url" class="on" title="在线视频链接">🔗 URL</button>
+                <button type="button" data-gtype="local" title="本机视频路径">📁 本地</button>
+              </div>
+              <input type="text" id="giftUrl3" placeholder="在线 URL / BV 号（可留空）">
+              <input type="text" id="giftLocal3" placeholder="本机视频路径；点 📥 选择文件（可留空）" hidden>
+              <button type="button" class="vlocal-btn" id="giftCache3" title="选择本机视频">📥</button><span class="vp-warn gift-vp-warn" id="giftWarn3" aria-live="polite"></span>
+            </div>
+            <div class="gift-time-line">
+              <span class="gift-time-label">起点</span>
+              <input type="text" id="giftStart3H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频3 起点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStart3M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频3 起点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStart3S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频3 起点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="2:start" title="播放到起点后点这里记录" hidden>⏱</button>
+              <span class="gift-time-arrow">→</span>
+              <span class="gift-time-label">终点</span>
+              <input type="text" id="giftStop3H" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="时" aria-label="视频3 终点 时"><span class="gift-time-colon">:</span><input type="text" id="giftStop3M" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="分" aria-label="视频3 终点 分"><span class="gift-time-colon">:</span><input type="text" id="giftStop3S" class="gift-time-part" inputmode="numeric" maxlength="2" placeholder="秒" aria-label="视频3 终点 秒"><button type="button" class="ci-mark ci-mark-inline gift-mark" data-gift-mark="2:stop" title="播放到终点后点这里记录" hidden>⏱</button>
+              <button type="button" class="gift-edit-play" data-gift-play="2" title="在上方预览视频 3">▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="gift-setup-actions">
-      <button class="btn-ghost preview" id="giftPreview" type="button" title="用当前填写的链接预览播放界面">▶ 预览</button>
+      <button class="btn-ghost preview" id="giftPreview" type="button" title="用当前填写的链接预览播放界面">▶ 全屏预览</button>
       <button class="btn-ghost clear" id="giftClear" type="button">清除该 CP 大礼包</button>
       <button class="btn-ghost" id="giftNo" type="button" data-close="giftSetup">否，暂不设置</button>
       <button class="btn-primary" id="giftYes" type="button">是，保存</button>
@@ -2159,7 +2301,7 @@ function makeAuthorBar() {
 const state = {
   pairCount: 10,
   cards: [],
-  answers: { attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: {}, giftStarts: {}, giftStops: {} },
+  answers: { attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: {}, giftStarts: {}, giftStops: {}, giftNos: {}, giftNoSeq: 0 },
   players: [],
   currentPlayerId: null,
   mode: 'global',          // global | match
@@ -2255,6 +2397,7 @@ let giftFloatPos = null;
 let giftDrag = null;
 let giftSuppressClick = false;
 let giftSetupPair = null;
+let giftSetupPreviewIndex = 0;
 
 let photoTarget = null;
 let replaceTarget = null;
@@ -2304,6 +2447,144 @@ function giftVideosFor(a, b) {
   const list = state.answers && state.answers.gifts ? state.answers.gifts[key] : null;
   return Array.isArray(list) ? list.slice(0, 3).filter(Boolean) : [];
 }
+function giftLocalsFor(a, b) {
+  const key = getPairKey(Number(a), Number(b));
+  const raw = state.answers && state.answers.giftLocals ? state.answers.giftLocals[key] : null;
+  return Array.isArray(raw) ? raw.slice(0, 3) : [];
+}
+function giftNoMap() {
+  const ans = state.answers || (state.answers = {});
+  if (!ans.giftNos || typeof ans.giftNos !== 'object' || Array.isArray(ans.giftNos)) ans.giftNos = {};
+  return ans.giftNos;
+}
+function giftHasContent(a, b) {
+  const key = getPairKey(Number(a), Number(b));
+  const gifts = (state.answers && state.answers.gifts) || {};
+  const locals = (state.answers && state.answers.giftLocals) || {};
+  const urls = Array.isArray(gifts[key]) ? gifts[key].filter(Boolean) : [];
+  const locs = Array.isArray(locals[key]) ? locals[key].filter(x => x && (typeof x === 'string' ? x.trim() : (x.path || x.ref))) : [];
+  return !!(urls.length || locs.length);
+}
+// 序号按“第一次保存成功”的顺序顺延，删除不回收；旧项目没有序号时按原 CP 顺序一次性迁移。
+function ensureGiftNos() {
+  const map = giftNoMap();
+  const gifts = (state.answers && state.answers.gifts) || {};
+  const locals = (state.answers && state.answers.giftLocals) || {};
+  const has = k => {
+    const urls = Array.isArray(gifts[k]) ? gifts[k].filter(Boolean) : [];
+    const locs = Array.isArray(locals[k]) ? locals[k].filter(x => x && (typeof x === 'string' ? x.trim() : (x.path || x.ref))) : [];
+    return !!(urls.length || locs.length);
+  };
+  const keys = Array.from(new Set([].concat(Object.keys(gifts), Object.keys(locals)))).sort((x, y) => {
+    const pa = String(x).split('-').map(Number), pb = String(y).split('-').map(Number);
+    return (pa[0] - pb[0]) || (pa[1] - pb[1]);
+  }).filter(has);
+  let changed = false;
+  Object.keys(map).forEach(k => {
+    const n = Number(map[k]);
+    if (!has(k) || !Number.isInteger(n) || n < 1 || n > 999) {
+      delete map[k]; changed = true;
+    }
+  });
+  const used = new Set();
+  keys.forEach(k => {
+    const n = Number(map[k]);
+    if (!n) return;
+    if (used.has(n)) { delete map[k]; changed = true; }
+    else used.add(n);
+  });
+  keys.forEach(k => {
+    if (Number(map[k])) return;
+    let n = 1;
+    while (n <= 999 && used.has(n)) n++;
+    if (n <= 999) { map[k] = n; used.add(n); changed = true; }
+  });
+  const seq = Math.max(Number((state.answers && state.answers.giftNoSeq) || 0), ...Object.values(map).map(Number).filter(n => n >= 1 && n <= 999), 0);
+  if (seq !== Number((state.answers && state.answers.giftNoSeq) || 0)) {
+    state.answers.giftNoSeq = seq; changed = true;
+  }
+  if (changed) {
+    try { if (typeof triggerAutoSave === 'function') triggerAutoSave(true); } catch (e) {}
+  }
+  return map;
+}
+function giftOrdinalFor(a, b) {
+  const key = getPairKey(Number(a), Number(b));
+  const map = giftNoMap();
+  const n = Number(map[key]);
+  if (n >= 1 && n <= 999 && giftHasContent(a, b)) return n;
+  if (!giftHasContent(a, b)) {
+    if (map[key]) delete map[key];
+    return 0;
+  }
+  const next = ensureGiftNos();
+  const n2 = Number(next[key]);
+  return (n2 >= 1 && n2 <= 999) ? n2 : 0;
+}
+// 还没保存 / 还没编号时，提前显示“下一个空闲号”，保存后才真正占用。
+function giftNextNo(a, b) {
+  const cur = giftOrdinalFor(a, b);
+  if (cur) return cur;
+  ensureGiftNos();
+  // 不回收已删除的编号：避免旧视频文件夹被新大礼包误认；新包永远顺延。
+  const seq = Math.max(Number((state.answers && state.answers.giftNoSeq) || 0), ...Object.values(giftNoMap()).map(Number).filter(n => n >= 1 && n <= 999), 0);
+  return seq + 1;
+}
+function giftSetupOrd() {
+  if (!giftSetupPair) return 0;
+  return giftOrdinalFor(giftSetupPair.a, giftSetupPair.b) || giftNextNo(giftSetupPair.a, giftSetupPair.b);
+}
+function reserveGiftNo(key) {
+  ensureGiftNos();
+  const map = giftNoMap();
+  const cur = Number(map[key]);
+  if (cur >= 1 && cur <= 999) return cur;
+  const seq = Math.max(Number((state.answers && state.answers.giftNoSeq) || 0), ...Object.values(map).map(Number).filter(n => n >= 1 && n <= 999), 0);
+  const n = seq + 1;
+  map[key] = n;
+  state.answers.giftNoSeq = n;
+  try { if (typeof triggerAutoSave === 'function') triggerAutoSave(true); } catch (e) {}
+  return n;
+}
+function giftSlotCount(a, b) {
+  return Math.max(giftVideosFor(a, b).length, giftLocalsFor(a, b).length);
+}
+function giftFileNameFor(a, b, i) {
+  const ord = giftOrdinalFor(a, b) || giftNextNo(a, b) || 1;
+  const count = Math.max(1, giftSlotCount(a, b));
+  return '大礼包' + ord + (count > 1 ? ('-' + (i + 1)) : '');
+}
+function giftLocalPlayUrl(a, b, i) {
+  const rec = giftLocalsFor(a, b)[i];
+  if (!rec) return null;
+  const ref = String(rec.ref || '').trim();
+  const path = String(rec.path || '').trim();
+  let hit = null;
+  try { hit = (ref && cachedVideoFor(ref)) || (path && cachedVideoFor(path)) || null; } catch (e) {}
+  if (hit) return hit.playUrl || hit.objectUrl || hit.path || ref || path;
+  return path || ref || null;
+}
+function giftPlayableUrls(a, b) {
+  const urls = giftVideosFor(a, b);
+  const locals = giftLocalsFor(a, b);
+  const slots = Math.max(urls.length, locals.length, 0);
+  const out = [];
+  for (let i = 0; i < slots; i++) {
+    let u = String(urls[i] || '').trim();
+    if (/^local:\/\//i.test(u) || !u) {
+      const local = giftLocalPlayUrl(a, b, i);
+      if (local) { out.push(local); continue; }
+      const name = giftFileNameFor(a, b, i);
+      const folder = (typeof localVideoByName === 'function') ? localVideoByName({ name }) : null;
+      if (folder) { out.push(folder.playUrl || folder.objectUrl || folder.path || name); continue; }
+      if (u) out.push(u);
+      continue;
+    }
+    out.push(u);
+  }
+  return out.filter(Boolean);
+}
+
 function giftStopsFor(a, b) {
   const key = getPairKey(Number(a), Number(b));
   const raw = state.answers && state.answers.giftStops ? state.answers.giftStops[key] : null;
@@ -2341,6 +2622,7 @@ function setGiftVideos(a, b, urls, starts, stops) {
     delete state.answers.gifts[key];
     delete state.answers.giftStarts[key];
     delete state.answers.giftStops[key];
+    if (state.answers.giftNos) delete state.answers.giftNos[key];
   }
   renderScores();
   triggerAutoSave(true);
@@ -2418,57 +2700,379 @@ function maybePromptGift(a, b) {
   if (!state.answers || !state.answers.gifts) return;
   openGiftSetup(a, b);
 }
+function giftModesFor(a, b) {
+  const key = getPairKey(Number(a), Number(b));
+  const raw = state.answers && state.answers.giftModes ? state.answers.giftModes[key] : null;
+  const active = giftVideosFor(a, b);
+  return [0, 1, 2].map(i => {
+    const m = Array.isArray(raw) ? String(raw[i] || '') : '';
+    if (m === 'url' || m === 'local') return m;
+    return /^local:\/\//i.test(String(active[i] || '')) ? 'local' : 'url';
+  });
+}
+function giftUrlBankFor(a, b) {
+  const key = getPairKey(Number(a), Number(b));
+  const raw = state.answers && state.answers.giftUrlBank ? state.answers.giftUrlBank[key] : null;
+  const active = giftVideosFor(a, b);
+  return [0, 1, 2].map(i => {
+    if (Array.isArray(raw) && raw[i]) return String(raw[i]);
+    const u = String(active[i] || '');
+    return /^local:\/\//i.test(u) ? '' : u;
+  });
+}
+function giftModeFor(i) {
+  if (!giftSetupPair) return 'url';
+  const type = document.getElementById('giftType' + (Number(i) + 1));
+  const on = type ? type.querySelector('button[data-gtype].on') : null;
+  if (on && on.getAttribute('data-gtype')) return on.getAttribute('data-gtype') === 'local' ? 'local' : 'url';
+  return giftModesFor(giftSetupPair.a, giftSetupPair.b)[i] || 'url';
+}
+
+function setGiftVideoMode(i, mode, silent) {
+  const n = Number(i) + 1;
+  mode = mode === 'local' ? 'local' : 'url';
+  const type = document.getElementById('giftType' + n);
+  if (type) type.querySelectorAll('button[data-gtype]').forEach(b => {
+    const on = b.getAttribute('data-gtype') === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const url = document.getElementById('giftUrl' + n);
+  const local = document.getElementById('giftLocal' + n);
+  if (url) url.hidden = mode === 'local';
+  if (local) local.hidden = mode !== 'local';
+  if (!silent && giftSetupPreviewIndex === Number(i)) renderGiftSetupPreview(Number(i));
+  try { syncLocalPathWarn(); } catch (e) {}
+}
+function setupGiftModeUI() {
+  [1, 2, 3].forEach(i => {
+    const n = i;
+    const type = document.getElementById('giftType' + n);
+    if (type && !type.dataset.bound) {
+      type.dataset.bound = '1';
+      type.addEventListener('click', e => {
+        const b = e.target.closest('button[data-gtype]');
+        if (!b) return;
+        setGiftVideoMode(i - 1, b.getAttribute('data-gtype'));
+      });
+    }
+    const local = document.getElementById('giftLocal' + n);
+    if (local && !local.dataset.bound) {
+      local.dataset.bound = '1';
+      local.addEventListener('change', () => {
+        const path = cleanLocalPathValue(String(local.value || '').trim());
+        local.value = path;
+        setGiftLocal(i - 1, path, localRefFromPath(path));
+        setGiftVideoMode(i - 1, 'local');
+      });
+    }
+    const url = document.getElementById('giftUrl' + n);
+    if (url && !url.dataset.bound) {
+      url.dataset.bound = '1';
+      url.addEventListener('change', () => {
+        const v = String(url.value || '').trim();
+        if (v && isLikelyLocalPath(v) && !isOnlineVideoSource(v)) {
+          url.value = '';
+          const lp = document.getElementById('giftLocal' + n);
+          if (lp) {
+            lp.value = v;
+            lp.dispatchEvent(new Event('input'));
+          }
+          setGiftVideoMode(i - 1, 'local');
+          toast('识别到本地路径，已切到「本地」；网页版请用 📥 重新选择文件');
+        } else if (v) {
+          setGiftVideoMode(i - 1, 'url', true);
+        } else {
+          setGiftVideoMode(i - 1, 'url', true);
+        }
+      });
+    }
+  });
+}
+
 function openGiftSetup(a, b) {
+  try { stopBackgroundVideoFrames(); } catch (e) {}
   giftSetupPair = { a: Number(a), b: Number(b) };
-  const existing = giftVideosFor(a, b);
+  const urls = giftUrlBankFor(a, b);
+  const locals = giftLocalsFor(a, b);
+  const modes = giftModesFor(a, b);
+  const active = giftVideosFor(a, b);
   const starts = giftStartsFor(a, b);
   const stops = giftStopsFor(a, b);
   $('#giftSetupPair').textContent = '💞 ' + giftPairTitle(a, b);
-  ['#giftUrl1', '#giftUrl2', '#giftUrl3'].forEach((sel, i) => {
-    const el = $(sel); if (el) el.value = existing[i] || '';
-    setTimeParts('giftStart' + (i + 1), starts[i] || 0);
-    setTimeParts('giftStop' + (i + 1), stops[i] || 0);
+  [1, 2, 3].forEach(i => {
+    const url = $('#giftUrl' + i), local = $('#giftLocal' + i);
+    if (url) url.value = urls[i - 1] || '';
+    const loc = locals[i - 1];
+    if (local) local.value = loc ? (loc.path || (/^local:\/\//i.test(String(loc.ref || '')) ? '' : loc.ref)) : '';
+    setTimeParts('giftStart' + i, starts[i - 1] || 0);
+    setTimeParts('giftStop' + i, stops[i - 1] || 0);
+    setGiftVideoMode(i - 1, modes[i - 1] || 'url', true);
   });
+  setupGiftModeUI();
   const clr = $('#giftClear');
-  if (clr) clr.style.display = existing.length ? '' : 'none';
+  if (clr) clr.style.display = (urls.some(Boolean) || locals.some(Boolean) || active.some(Boolean)) ? '' : 'none';
+  const savedNo = giftOrdinalFor(giftSetupPair.a, giftSetupPair.b);
+  const ord = savedNo || giftNextNo(giftSetupPair.a, giftSetupPair.b);
+  const ordTag = $('#giftOrdTag');
+  if (ordTag) {
+    ordTag.textContent = ord ? ('大礼包' + ord + (savedNo ? '' : '（待保存）')) : '大礼包编号已满';
+    ordTag.title = ord
+      ? '本地文件夹按「大礼包' + ord + '」命名；有多个视频时用「大礼包' + ord + '-1」「大礼包' + ord + '-2」…对应视频1、视频2'
+      : '10 个大礼包编号已用完；请先清除一个大礼包，再设置新的';
+  }
+  [1, 2, 3].forEach(n => {
+    const lab = $('#giftRowLabel' + n);
+    if (lab) lab.textContent = ord ? ('大礼包' + ord + ' · 视频' + n) : ('新大礼包 · 视频' + n);
+  });
   $('#giftSetup').classList.add('show');
+  // 预览区：视频1/2/3 按钮 + 上方播放窗，跟玩家看到的一致
+  giftSetupPreviewIndex = 0;
+  const list = $('#giftSetupList');
+  if (list) {
+    list.querySelectorAll('[data-gift-preview]').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-gift-preview')) || 0;
+        giftSetupPreviewIndex = idx;
+        renderGiftSetupPreview(idx, giftSetupPlayUrl(idx));
+      });
+    });
+  }
+  document.querySelectorAll('[data-gift-play]').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-gift-play')) || 0;
+      const src = giftSetupPlayUrl(idx);
+      if (!src) {
+        const ord = (typeof giftSetupOrd === 'function' ? giftSetupOrd() : 0) || 0;
+        toast((ord ? '大礼包' + ord : '新大礼包') + ' 视频' + (idx + 1) + ' 暂无视频：请填写 URL，或先点 📥 选择本地视频');
+        return;
+      }
+      giftSetupPreviewIndex = idx;
+      renderGiftSetupPreview(idx, src);
+    });
+  });
+  document.querySelectorAll('[data-gift-mark]').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const pair = String(btn.getAttribute('data-gift-mark') || '').split(':');
+      giftMarkTime(Number(pair[0]), pair[1] === 'stop' ? 'stop' : 'start');
+    });
+  });
+  renderGiftSetupPreview(0, giftSetupPlayUrl(0));
   if (typeof refreshLocalVideoButtons === 'function') refreshLocalVideoButtons();
-  setTimeout(() => { const el = $('#giftUrl1'); if (el) el.focus(); }, 80);
+  setTimeout(() => { const el = $('#giftUrl1'); if (el && !el.hidden) el.focus(); }, 80);
+}
+
+function giftLocalSourceFor(i) {
+  if (!giftSetupPair) return '';
+  const a = giftSetupPair.a, b = giftSetupPair.b, n = Number(i) + 1;
+  const typed = cleanLocalPathValue(String(($('#giftLocal' + n) || {}).value || '').trim());
+  const candidates = [];
+  const recorded = giftLocalPlayUrl(a, b, i);
+  if (recorded) candidates.push(recorded);
+  if (typed) candidates.push(typed);
+  if (typeof localVideoByName === 'function') {
+    const folder = localVideoByName({ name: giftFileNameFor(a, b, i) });
+    if (folder) candidates.push(folder.playUrl || folder.objectUrl || folder.path || '');
+  }
+  for (const c of candidates) {
+    if (!c) continue;
+    const emb = videoEmbed(c);
+    if (emb) return c;
+  }
+  return '';
+}
+
+// 点 ▶ 时先找本地：已关联的本地视频 → 打包箱命名的本地视频 → 再退回在线 URL
+function giftSetupPlayUrl(i) {
+  const local = giftLocalSourceFor(i);
+  if (local) return local;
+  return String(($('#giftUrl' + (Number(i) + 1)) || {}).value || '').trim();
+}
+
+function refreshGiftMarkButtons() {
+  const stage = $('#giftSetupStage');
+  const v = stage ? stage.querySelector('video') : null;
+  const seekable = !!(v && v.readyState >= 1 && isFinite(v.duration) && v.duration > 0);
+  document.querySelectorAll('[data-gift-mark]').forEach(btn => {
+    const pair = String(btn.getAttribute('data-gift-mark') || '').split(':');
+    const idx = Number(pair[0]);
+    const show = seekable && idx === giftSetupPreviewIndex;
+    btn.hidden = !show;
+    btn.disabled = !show;
+    btn.classList.toggle('on', show);
+    btn.title = show
+      ? '播放到目标位置后点一下，自动记入' + (pair[1] === 'start' ? '起点' : '终点')
+      : '先点 ▶ 载入可拖动进度的直链/本地视频，才能自动打点';
+  });
+}
+
+function giftMarkTime(i, which) {
+  const v = $('#giftSetupStage video');
+  if (!v || !(v.readyState >= 1) || !isFinite(v.duration)) {
+    toast('先点 ▶ 载入可拖动进度的直链/本地视频，再打点');
+    return;
+  }
+  const sec = Math.max(0, Math.round(v.currentTime || 0));
+  const n = Number(i) + 1;
+  setTimeParts('gift' + (which === 'start' ? 'Start' : 'Stop') + n, sec);
+  if (which === 'stop') {
+    const start = Number(($('#giftStart' + n + 'H') || {}).value || 0) * 3600 + Number(($('#giftStart' + n + 'M') || {}).value || 0) * 60 + Number(($('#giftStart' + n + 'S') || {}).value || 0);
+    if (start && start >= sec) toast('当前时间还没过起点；终点已记录，保存前请调到起点之后');
+  }
+  const ord = (typeof giftSetupOrd === 'function' ? giftSetupOrd() : 0) || 0;
+  toast((ord ? '大礼包' + ord : '新大礼包') + ' 视频' + n + ' 已记' + (which === 'start' ? '起点 ' : '终点 ') + formatVideoStop(sec));
+  refreshGiftMarkButtons();
+}
+
+function renderGiftSetupPreview(i, sourceOverride) {
+  i = Math.max(0, Math.min(Number(i) || 0, 2));
+  giftSetupPreviewIndex = i;
+  const list = $('#giftSetupList');
+  if (list) list.querySelectorAll('[data-gift-preview]').forEach((btn, j) => btn.classList.toggle('on', j === i));
+  const stage = $('#giftSetupStage');
+  if (!stage) return;
+  stopGiftSetupPreview();
+  stopBackgroundVideoFrames('#giftSetupStage');
+  const url = sourceOverride || giftSetupResolvedUrl(i);
+  if (!url) {
+    const ord = (typeof giftSetupOrd === 'function' ? giftSetupOrd() : 0) || 0;
+    stage.innerHTML = '<div class="gift-empty">' + (ord ? '大礼包' + ord : '新大礼包') + ' · 视频 ' + (i + 1) + ' 还没选择 URL 或本地文件</div>';
+    refreshGiftMarkButtons();
+    return;
+  }
+  const emb = videoEmbed(url);
+  if (!emb) {
+    stage.innerHTML = '<div class="gift-empty">这个地址暂不支持内嵌预览<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开</a></div>';
+    refreshGiftMarkButtons();
+    return;
+  }
+  if (emb.type === 'iframe') {
+    const f = document.createElement('iframe');
+    f.src = autoPlayEmbedUrl(emb.url);
+    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'no-referrer';
+    f.title = '大礼包视频 ' + (i + 1) + ' 预览';
+    stage.appendChild(f);
+    refreshGiftMarkButtons();
+  } else {
+    const v = document.createElement('video');
+    v.src = emb.url; v.controls = true; v.autoplay = false; v.preload = 'auto'; v.playsInline = true;
+    stage.appendChild(v);
+    startDirectVideo(v, 0);
+    if (emb.local) {
+      const tag = document.createElement('div');
+      tag.className = 'gift-kind';
+      tag.textContent = '📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '');
+      stage.appendChild(tag);
+    }
+    const sync = () => refreshGiftMarkButtons();
+    v.addEventListener('loadedmetadata', sync);
+    v.addEventListener('durationchange', sync);
+    setTimeout(sync, 120);
+  }
+}
+
+function stopGiftSetupPreview() {
+  const stage = $('#giftSetupStage');
+  if (!stage) return;
+  try { stopVideoIn(stage); } catch (e) {}
+  stage.innerHTML = '';
+  refreshGiftMarkButtons();
+}
+function giftSetupResolvedUrl(i) {
+  const mode = giftModeFor(i);
+  if (mode === 'local') {
+    return giftLocalSourceFor(i);
+  }
+  return String(($('#giftUrl' + (Number(i) + 1)) || {}).value || '').trim();
+}
+
+function giftSetupRows() {
+  const locals = giftSetupPair ? giftLocalsFor(giftSetupPair.a, giftSetupPair.b) : [];
+  return [0, 1, 2].map(i => {
+    const n = i + 1;
+    const mode = giftModeFor(i);
+    const url = String(($('#giftUrl' + n) || {}).value || '').trim();
+    const localPath = cleanLocalPathValue(String(($('#giftLocal' + n) || {}).value || '').trim());
+    const localRec = locals[i] || null;
+    let active = '';
+    if (mode === 'local') {
+      const recRef = String((localRec && (localRec.ref || localRec.path)) || '').trim();
+      if (/^local:\/\//i.test(recRef)) active = recRef;
+      else if (localPath || recRef) active = 'local://' + (baseNameOfPath(localPath || recRef) || ('视频' + n));
+    } else {
+      active = url;
+    }
+    return {
+      idx: i, mode, url, localPath, localRec,
+      active,
+      start: readTimeParts('giftStart' + n),
+      stop: readTimeParts('giftStop' + n)
+    };
+  });
 }
 function closeGiftSetup() {
+  stopGiftSetupPreview();
   $('#giftSetup').classList.remove('show');
   giftSetupPair = null;
   // 关闭设置窗后立即刷新出题匹配视角：保存→彩色，取消/清空→灰色
   if (state.mode === 'match') renderMatch();
 }
+
 function giftSetupItems() {
-  return [1, 2, 3].map(i => ({
-    url: ($('#giftUrl' + i) && $('#giftUrl' + i).value || '').trim(),
-    start: readTimeParts('giftStart' + i),
-    stop: readTimeParts('giftStop' + i)
-  })).filter(x => x.url).slice(0, 3);
+  return giftSetupRows().filter(x => x.active).slice(0, 3);
 }
+
 function previewGiftSetup() {
   if (!giftSetupPair) return;
-  const items = giftSetupItems();
+  const rows = giftSetupRows();
+  const items = rows.filter(x => !!giftSetupPlayUrl(x.idx));
   if (!items.length) { toast('请先填写至少一个视频链接再预览'); return; }
   // 不关闭设置窗，播放层临时置顶；关闭播放后仍可继续修改/保存
   $('#giftModal').classList.add('mask-top');
-  openGiftModal({ key: getPairKey(giftSetupPair.a, giftSetupPair.b), a: giftSetupPair.a, b: giftSetupPair.b, urls: items.map(x => x.url), starts: items.map(x => x.start), stops: items.map(x => x.stop) });
+  const resolved = items.map(x => giftSetupPlayUrl(x.idx) || x.url);
+  openGiftModal({ key: getPairKey(giftSetupPair.a, giftSetupPair.b), a: giftSetupPair.a, b: giftSetupPair.b, urls: resolved, starts: items.map(x => x.start), stops: items.map(x => x.stop) });
 }
 function saveGiftSetup() {
   if (!giftSetupPair) return;
   const items = giftSetupItems();
   const bad = items.find(x => x.stop && x.start >= x.stop);
   if (bad) { toast('大礼包的起点要早于终点；请把终点调到起点之后，或把终点留空'); return; }
-  setGiftVideos(giftSetupPair.a, giftSetupPair.b, items.map(x => x.url), items.map(x => x.start), items.map(x => x.stop));
+  const key = getPairKey(giftSetupPair.a, giftSetupPair.b);
+  if (!state.answers.giftUrlBank) state.answers.giftUrlBank = {};
+  if (!state.answers.giftModes) state.answers.giftModes = {};
+  if (!state.answers.giftLocals) state.answers.giftLocals = {};
+  state.answers.giftUrlBank[key] = items.map(x => x.url);
+  state.answers.giftModes[key] = items.map(x => x.mode);
+  state.answers.giftLocals[key] = items.map(x => x.localRec || (x.localPath ? {
+    path: x.localPath, ref: x.active, deviceId: getLocalDeviceId(), deviceLabel: getLocalDeviceLabel(), at: new Date().toISOString()
+  } : null));
+  // 只有真正保存出视频的大礼包才占用编号；更新沿用原编号，不重排其他大礼包
   const had = items.length;
+  const no = had ? reserveGiftNo(key) : 0;
+  if (!had && state.answers.giftNos) delete state.answers.giftNos[key];
+  setGiftVideos(giftSetupPair.a, giftSetupPair.b, items.map(x => x.active), items.map(x => x.start), items.map(x => x.stop));
   closeGiftSetup();
-  toast(had ? '已保存这对 CP 的大礼包（' + had + ' 个视频）' : '未填写链接，已跳过该 CP 的大礼包');
+  toast(had
+    ? ('已保存' + (no ? '大礼包' + no : '大礼包（编号已满）') + '（' + had + ' 个视频）')
+    : '未填写链接，已跳过该 CP 的大礼包');
 }
 function clearGiftSetup() {
   if (!giftSetupPair) return;
   setGiftVideos(giftSetupPair.a, giftSetupPair.b, []);
+  if (state.answers && state.answers.giftLocals) {
+    state.answers.giftLocals[getPairKey(giftSetupPair.a, giftSetupPair.b)] = [];
+  }
+  if (state.answers && state.answers.giftModes) state.answers.giftModes[getPairKey(giftSetupPair.a, giftSetupPair.b)] = [];
+  if (state.answers && state.answers.giftUrlBank) state.answers.giftUrlBank[getPairKey(giftSetupPair.a, giftSetupPair.b)] = [];
+  if (state.answers && state.answers.giftNos) delete state.answers.giftNos[getPairKey(giftSetupPair.a, giftSetupPair.b)];
   closeGiftSetup();
   toast('已清除该 CP 的大礼包');
 }
@@ -2484,7 +3088,7 @@ function giftForSelection() {
     if (a === null || b === null) return null;
     const ansPairs = (state.answers && state.answers.pairs) || [];
     if (!ansPairs.some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a))) return null;
-    const urls = giftVideosFor(a, b);
+    const urls = giftPlayableUrls(a, b);
     const starts = giftStartsFor(a, b);
     const stops = giftStopsFor(a, b);
     const editable = !state.locked && !answersHidden();
@@ -2507,7 +3111,7 @@ function giftForSelection() {
       connected = (p.pairs || []).some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a));
     }
     if (!connected) return null;
-    const urls = giftVideosFor(a, b);
+    const urls = giftPlayableUrls(a, b);
     if (!urls.length) return null;
     const starts = giftStartsFor(a, b);
     const stops = giftStopsFor(a, b);
@@ -2518,7 +3122,7 @@ function giftForSelection() {
   const cur = currentPlayer();
   if (!cur || !(cur.pairs || []).some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a))) return null;
   if (!isCorrectPair(a, b)) return null;
-  const urls = giftVideosFor(a, b);
+  const urls = giftPlayableUrls(a, b);
   if (!urls.length) return null;
   const starts = giftStartsFor(a, b);
   const stops = giftStopsFor(a, b);
@@ -2672,6 +3276,7 @@ function renderGiftStage(url, opts) {
   if (!stage) return;
   clearGiftAutoTimer();
   clearVideoStopTimer(stage);
+  try { stopGiftSetupPreview(); } catch (e) {}
   stopBackgroundVideoFrames('#giftStage');
   stopVideoIn(stage);
   stage.innerHTML = '';
@@ -2695,7 +3300,12 @@ function renderGiftStage(url, opts) {
     updateGiftPlayerSwitch(null);
     const empty = document.createElement('div');
     empty.className = 'gift-empty';
-    empty.innerHTML = '该链接暂不支持内嵌播放。<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开视频</a>';
+    const raw = String(url || '').trim();
+    if (/^local:\/\//i.test(raw) || ((typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw))) {
+      empty.textContent = '本地视频不在这台设备上：请重新用 📥 选择文件，或改用在线 URL';
+    } else {
+      empty.innerHTML = '该链接暂不支持内嵌播放。<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开视频</a>';
+    }
     stage.appendChild(empty);
     return;
   }
@@ -2716,14 +3326,21 @@ function renderGiftStage(url, opts) {
     startDirectVideo(v, e.start);
   }
   updateGiftPlayerSwitch(e);
-  // 内嵌被平台限制时，给一个始终可点的跳转兜底
-  const jump = document.createElement('a');
-  jump.className = 'gift-fallback';
-  jump.href = e.watchUrl || url;
-  jump.target = '_blank';
-  jump.rel = 'noopener noreferrer';
-  jump.textContent = /bilibili/i.test(e.watchUrl || url) ? '在B站看高清 ↗' : '无法播放？在新标签打开 ↗';
-  stage.appendChild(jump);
+  // 在线视频才给“新标签打开”；本地视频用绿色小标签，不出现浏览器跳转
+  if (e.local) {
+    const tag = document.createElement('div');
+    tag.className = 'gift-kind';
+    tag.textContent = '📦 本地视频' + (e.localName ? ' · ' + e.localName : '');
+    stage.appendChild(tag);
+  } else {
+    const jump = document.createElement('a');
+    jump.className = 'gift-fallback';
+    jump.href = e.watchUrl || url;
+    jump.target = '_blank';
+    jump.rel = 'noopener noreferrer';
+    jump.textContent = /bilibili/i.test(e.watchUrl || url) ? '在B站看高清 ↗' : '无法播放？在新标签打开 ↗';
+    stage.appendChild(jump);
+  }
   applyVideoStop(stage, e, stop, {
     start: e.start,
     auto: !!(opts.auto && giftAutoEnabled() && hasNext),
@@ -2765,7 +3382,8 @@ function playGiftIndex(i) {
   renderGiftStage(urls[i], { auto: giftAutoEnabled(), hasNext: i + 1 < urls.length, start: starts[i] || 0, stop: stops[i] || 0 });
 }
 function openGiftModal(gift) {
-  // 打开大礼包前先停掉信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
+  // 打开大礼包前先停掉设置窗预览 / 信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
+  try { stopGiftSetupPreview(); } catch (e) {}
   stopBackgroundVideoFrames('#giftStage');
   currentGift = gift;
   $('#giftPairTag').textContent = giftPairTitle(gift.a, gift.b);
@@ -3997,17 +4615,25 @@ function collectVideoJobs() {
     if (u && !/^local:\/\//i.test(u)) jobs.push({ type: 'card', label: 'NO.' + (c.id + 1) + (c.name ? (' ' + c.name) : '') + ' 的视频', name: String(c.name || '').trim(), url: u, localKey: cardLocalKey(c) });
   });
   const gifts = (state.answers && state.answers.gifts) || {};
+  try { if (typeof ensureGiftNos === 'function') ensureGiftNos(); } catch (e) {}
+  const noMap = (state.answers && state.answers.giftNos) || {};
   const keys = Object.keys(gifts).sort((a, b) => {
+    const na = Number(noMap[a]) || 9999, nb = Number(noMap[b]) || 9999;
+    if (na !== nb) return na - nb;   // 批量清单按大礼包1、2、3…顺序，方便对视频文件夹
     const pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
     return (pa[0] - pb[0]) || (pa[1] - pb[1]);
   });
   let gi = 0;
   keys.forEach(k => {
-    const list = (gifts[k] || []).map(u => String(u || '').trim()).filter(Boolean);
+    const list = (gifts[k] || []).map(u => String(u || '').trim()).filter(u => u && !/^local:\/\//i.test(u));
     if (!list.length) return;
     gi++;
+    const pair = String(k).split('-').map(Number);
+    const count = Math.max(list.length, giftLocalsFor(pair[0], pair[1]).length, 1);
+    // 清单上的编号必须与编辑面板一致：按首次保存顺序固定，而不是按 CP 顺序重排
+    const no = giftOrdinalFor(pair[0], pair[1]) || gi;
     list.forEach((u, j) => {
-      jobs.push({ type: 'gift', label: '大礼包 ' + gi + (list.length > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u, localKey: videoCacheKey(u) });
+      jobs.push({ type: 'gift', name: giftFileNameFor(pair[0], pair[1], j), label: '大礼包 ' + no + (count > 1 ? (' · 视频 ' + (j + 1)) : ''), url: u, localKey: videoCacheKey(u) });
     });
   });
   return groupVideoJobs(jobs);
@@ -4102,18 +4728,25 @@ function renderBatchDownload() {
     }
   }
 
+  const helpBox = document.getElementById('batchDlHelpText');
   if (tip) {
     const head = jobs.length
       ? (totalRefs > jobs.length
         ? ('共 <b>' + totalRefs + '</b> 处视频引用，归并为 <b>' + jobs.length + '</b> 个视频源（卡片 ' + cardRefs + ' · 大礼包 ' + giftRefs + '）；同源只下载一次，本机已有 <b>' + cachedN + '</b> 个源。')
         : ('共 <b>' + jobs.length + '</b> 个视频源（卡片 ' + cardRefs + ' · 大礼包 ' + giftRefs + '），本机已有 <b>' + cachedN + '</b> 个源。'))
-      : '当前项目还没填任何视频链接。';
+      : '共 <b>0</b> 个视频源（卡片 <b>0</b> · 大礼包 <b>0</b>），本机已有 <b>0</b> 个源。';
     const sameSourceLine = (jobs.length === 1 && totalRefs > 1)
       ? '💡 当前项目所有视频都来自同一个源：下载这 1 个视频即可覆盖全部 ' + totalRefs + ' 处卡片使用。'
       : '';
-    tip.innerHTML = head + (sameSourceLine ? ('<br><b style="color:#fbbf24">' + sameSourceLine + '</b>') : '') + '<br>' + (IS_DESKTOP_SHELL
-      ? 'exe 会自动排队下到当前项目同名文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。'
-      : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 文件夹里的视频按文件名里的 BV 号或卡片命名识别；同名有多条时，点「📥 选本机」手动换即可。<br>💡 装桌面客户端（Windows）可以在面板里直接「一键下载全部」，按顺序排队下到同一个文件夹，本机已有的自动跳过。');
+    tip.innerHTML = head + (sameSourceLine ? ('<br><b style="color:#fbbf24">' + sameSourceLine + '</b>') : '');
+    if (helpBox) {
+      const platformHelp = IS_DESKTOP_SHELL
+        ? (window.__IS_ANDROID_APP__
+            ? 'APK 会先下到应用内并自动排队，<b>已有的不重复下载</b>；换设备后重新下载即可。下载保存在应用内，点「📂 打开下载文件夹」即可查看/播放；不需要再另存一份。下载时保持应用在前台。清晰度在左上角选：1080P 多数需要先「📱 B站登录」，480P 不登录也能下。下载完直接本地播放，绕开在线卡顿。'
+            : 'exe 会自动排队下到当前项目同名文件夹，<b>本机已有的不重复下载</b>；换设备后点这里重新下载即可。下载时请保持窗口打开。清晰度在左上角选，WiFi / 电脑推荐 1080P，省空间可选 480P；想看 1080P 需先装 ffmpeg（画质按钮右侧有 🔧 入口），多数 1080P 还需先用上方「🍪 B站 Cookie 登录」；登录只影响下载，在线播放清晰度不变。')
+        : '浏览器不允许静默批量下载，只能逐条点「去下载」，或在桌面 Chrome/Edge 里一次性把视频下到同一个文件夹，再点「关联视频文件夹」自动全部识别。<br>💡 文件夹里的视频按文件名里的 BV 号或卡片命名识别；同名有多条时，点「📥 选本机」手动换即可。';
+      helpBox.innerHTML = platformHelp;
+    }
   }
 
   if (!list) return;
@@ -4265,22 +4898,21 @@ function syncLocalPathWarn() {
   else if (onlyLocal) msg = '⚠️ 只剩本机视频：换设备将无法播放；建议同时留一个在线 URL';
   else if (path) msg = '✅ 本机路径仅此电脑有效；换电脑前请导出新项目';
   paintVpWarn(w, msg, true);   // 所有本机路径提醒都 3 秒收起为 ⚠️
-  // 大礼包旧数据里可能用 local:// 占位；保留原来的提醒
-  const g3 = document.getElementById('giftUrl3');
-  const g3row = g3 && g3.closest ? g3.closest('.gift-url-row') : null;
-  if (g3row) {
-    let w2 = g3row.__vpWarn;
-    if (!w2) {
-      w2 = document.createElement('div');
-      w2.className = 'vp-warn';
-      g3row.parentNode.insertBefore(w2, g3row.nextSibling);
-      g3row.__vpWarn = w2;
-    }
-    const hit = [1, 2, 3].filter(i => {
-      const el = document.getElementById('giftUrl' + i);
-      return !!(el && /^local:\/\//i.test(String(el.value || '').trim()));
+  // 大礼包：图标放在 📥 后面；只有本地、没有在线 URL 时展开 3 秒后自动收回
+  if (typeof giftSetupPair !== 'undefined' && giftSetupPair) {
+    const locals = giftLocalsFor(giftSetupPair.a, giftSetupPair.b);
+    const ord = (typeof giftSetupOrd === 'function' ? giftSetupOrd() : 0) || 0;
+    [1, 2, 3].forEach(i => {
+      const w2 = document.getElementById('giftWarn' + i);
+      if (!w2) return;
+      const raw = String((document.getElementById('giftLocal' + i) || {}).value || '').trim();
+      const typedUrl = String((document.getElementById('giftUrl' + i) || {}).value || '').trim();
+      const local = locals[i - 1];
+      const bank = (typeof giftUrlBankFor === 'function') ? (giftUrlBankFor(giftSetupPair.a, giftSetupPair.b)[i - 1] || '') : '';
+      const hasUrl = !!(typedUrl || bank);
+      const onlyLocal = !hasUrl && !!(raw || (local && (local.path || local.ref)));
+      paintVpWarn(w2, onlyLocal ? ((ord ? '大礼包' + ord : '新大礼包') + ' · 视频' + i + ' 只记了本机文件：换设备将无法播放；建议同时留一个在线 URL') : '', true);
     });
-    paintVpWarn(w2, hit.length ? ('⚠️ 视频 ' + hit.join('、') + ' 只记了本机文件：换设备将无法播放；请同时留在线链接') : '', false);
   }
 }
 
@@ -4290,10 +4922,13 @@ function refreshLocalVideoButtons() {
     const el = document.getElementById(inputId);
     const direct = el ? String(el.value || '').trim() : '';
     const c = inputId === 'info_videoUrl' ? ((typeof editingCard !== 'undefined') ? editingCard : null) : null;
+    const giftIdx = /^giftUrl([123])$/.exec(inputId);
+    const giftLocal = (giftIdx && typeof giftSetupPair !== 'undefined' && giftSetupPair)
+      ? giftLocalsFor(giftSetupPair.a, giftSetupPair.b)[Number(giftIdx[1]) - 1] : null;
     const url = direct || (c ? cardVideoSource(c) : '');
     const hit = (url ? cachedVideoFor(url) : null) || (c ? localVideoAssetFor(c) : null);
     const hasPath = !!(c && c.videoLocalPath && (typeof IS_TAURI !== 'undefined') && IS_TAURI && cardLocalDeviceMatches(c));
-    const hasLocal = !!(hit || hasPath);
+    const hasLocal = !!(hit || hasPath || (giftLocal && (giftLocal.path || giftLocal.ref)));
     // 📥 未存入 / 📦 已下载并存入本地；只反映本地文件关联，不与批量清单的下载状态混用
     btn.classList.toggle('on', hasLocal);
     btn.textContent = hasLocal ? '📦' : '📥';
@@ -4427,6 +5062,7 @@ function setGiftLocal(index, path, ref) {
   };
   state.answers.giftLocals[key] = arr;
   try { triggerAutoSave(true); } catch (e) {}
+  try { refreshLocalVideoButtons(); } catch (e) {}
   toast('大礼包本机路径已记录：仅这台电脑有效；请导出新项目文件保存该路径');
 }
 
@@ -4474,28 +5110,27 @@ function setupLocalVideoUI() {
     b.id = 'btnCiCache';
     b.className = 'vlocal-btn';
     b.textContent = '📥';
-    row.insertBefore(b, playBtn);
+    row.appendChild(b);
     bind(b, 'info_videoUrl', getCi, setCi, onCiLocal);
   }
-  // 大礼包三行
+  // 大礼包三行：URL / 本地分栏，上传只写本地路径
   [1, 2, 3].forEach(i => {
-    const inp = document.getElementById('giftUrl' + i);
-    if (!inp || document.getElementById('giftCache' + i)) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'giftCache' + i;
-    b.className = 'vlocal-btn';
-    b.textContent = '📥';
-    inp.parentNode.insertBefore(b, inp.nextSibling);
-    bind(b, 'giftUrl' + i,
-      () => (document.getElementById('giftUrl' + i) || {}).value || '',
-      v => {
-        const el = document.getElementById('giftUrl' + i);
-        if (!el) return;
-        el.value = v;
-        el.dispatchEvent(new Event('input'));
-      },
-      (path, name, ref) => setGiftLocal(i - 1, path, ref));
+    const b = document.getElementById('giftCache' + i);
+    const urlInp = document.getElementById('giftUrl' + i);
+    const localInp = document.getElementById('giftLocal' + i);
+    if (!b || !urlInp || !localInp) return;
+    const getVal = () => giftModeFor(i - 1) === 'local' ? (localInp.value || '') : (urlInp.value || '');
+    const setVal = v => {
+      const target = giftModeFor(i - 1) === 'local' ? localInp : urlInp;
+      target.value = v;
+      target.dispatchEvent(new Event('input'));
+    };
+    bind(b, 'gift' + i, getVal, setVal, (path, name, ref) => {
+      setGiftLocal(i - 1, path, ref);
+      localInp.value = path || localInp.value;
+      setGiftVideoMode(i - 1, 'local');
+      if (typeof renderGiftSetupPreview === 'function' && giftSetupPreviewIndex === i - 1) renderGiftSetupPreview(i - 1);
+    });
   });
   // 输入框变动时刷新按钮状态
   ['info_videoUrl', 'giftUrl1', 'giftUrl2', 'giftUrl3'].forEach(id => {
@@ -5100,6 +5735,17 @@ function normalizeGiftStops(obj) {
   });
   return out;
 }
+// CP 大礼包序号：answers.giftNos = { "0-1": 1 }，按首次保存顺序固定，不随 CP 编号重排
+function normalizeGiftNos(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  Object.keys(obj).forEach(k => {
+    if (!/^\d+-\d+$/.test(String(k))) return;
+    const n = Number(obj[k]);
+    if (Number.isInteger(n) && n >= 1 && n <= 999) out[k] = n;
+  });
+  return out;
+}
 // CP 大礼包：answers.gifts = { "0-1": ["视频1", "视频2", "视频3"] }
 function normalizeGifts(obj) {
   const out = {};
@@ -5149,7 +5795,9 @@ function buildCards(n, fresh) {
   const gifts = fresh ? {} : ((state.answers && state.answers.gifts) || {});
   const giftStarts = fresh ? {} : ((state.answers && state.answers.giftStarts) || {});
   const giftStops = fresh ? {} : ((state.answers && state.answers.giftStops) || {});
-  state.answers = { attrs, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: normalizeGifts(gifts), giftStarts: normalizeGiftStarts(giftStarts), giftStops: normalizeGiftStops(giftStops) };
+  const giftNos = fresh ? {} : ((state.answers && state.answers.giftNos) || {});
+  const giftNoSeq = fresh ? 0 : Number((state.answers && state.answers.giftNoSeq) || 0);
+  state.answers = { attrs, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: normalizeGifts(gifts), giftStarts: normalizeGiftStarts(giftStarts), giftStops: normalizeGiftStops(giftStops), giftNos: normalizeGiftNos(giftNos), giftNoSeq }
 
   state.players.forEach(p => {
     p.attrs = {};
@@ -5188,7 +5836,7 @@ function initDefault() {
   state.globalPhotoMode = 'single';
   state.hideAttrs = false;
   state.cards = [];
-  state.answers = { attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: {}, giftStarts: {}, giftStops: {} };
+  state.answers = { attrs: {}, pairs: [], pairOffsets: {}, pairPhotos: {}, gifts: {}, giftStarts: {}, giftStops: {}, giftNos: {}, giftNoSeq: 0 };
   buildCards(10, true);
   state.players = [newPlayer('玩家1', 0)];
   state.currentPlayerId = state.players[0].id;
@@ -8163,6 +8811,8 @@ function videoEmbed(url) {
   }
   // 只记了本机文件、但这台设备没有缓存：不要当外链去打开
   if (/^local:\/\//i.test(raw)) return null;
+  // 已解析成本地对象的 blob: / asset: 地址，直接当视频播放
+  if (/^(blob:|asset:|data:video\/)/i.test(raw)) return { type: 'video', url: raw, watchUrl: raw, local: true };
   // exe/APK：绝对路径可直接走本地资源协议；网页版没有 assetSrc，不能读任意路径
   if (raw && (typeof IS_TAURI !== 'undefined') && IS_TAURI && typeof assetSrc === 'function' && !/^https?:\/\//i.test(raw) && !isEmbedVideoCode(raw) && isLikelyLocalPath(raw)) {
     return { type: 'video', url: assetSrc(raw), watchUrl: raw, local: true, localName: baseNameOfPath(raw) };
@@ -8179,6 +8829,8 @@ function videoEmbed(url) {
   }
   const yt = raw.match(/youtu(?:\.be\/|be\.com\/watch\?v=)([\w-]{11})/);
   if (yt) return { type: 'iframe', url: 'https://www.youtube.com/embed/' + yt[1], watchUrl: 'https://www.youtube.com/watch?v=' + yt[1] };
+  // 网页版不能把本机绝对路径当在线 mp4：没缓存就返回 null，由调用方提示重新选择文件
+  if ((typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw)) return null;
   if (/\.(mp4|webm|ogv)(\?|#|$)/i.test(raw)) return { type: 'video', url: raw, watchUrl: raw };
   return null;
 }
@@ -8846,7 +9498,7 @@ function syncRetimeUi() {
 // 全屏 / 大礼包 / 预览切换前统一断开后台播放，避免多个视频同时解码造成卡顿。
 // except 传入当前要重建的容器选择器，不重复处理它。
 function stopBackgroundVideoFrames(except) {
-  ['#videoSlot', '#giftStage', '#videoWrap'].forEach(sel => {
+  ['#videoSlot', '#giftStage', '#videoWrap', '#giftSetupStage', '#ciRoCoverVideo'].forEach(sel => {
     if (except && sel === except) return;
     const box = document.querySelector(sel);
     if (box) stopVideoIn(box);
@@ -8888,12 +9540,29 @@ function openVideoView(emb, fallbackUrl, stopSeconds, startSeconds) {
   if (typeof emb === 'string') emb = videoEmbed(emb);
   const v = $('#videoView'), w = $('#videoWrap');
   if (!v || !w) return;
-  if (!emb) { showVideoFallback(fallbackUrl); return; }
+  if (!emb) {
+    const raw = String(fallbackUrl || '').trim();
+    if (/^local:\/\//i.test(raw) || ((typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw))) {
+      showVideoFallback('', '本地视频不在这台设备上：请重新用 📥 选择文件，或改用在线 URL');
+    } else {
+      showVideoFallback(fallbackUrl);
+    }
+    return;
+  }
   stopBackgroundVideoFrames();
+  try { stopGiftSetupPreview(); } catch (e2) {}
   const e = embedAtStart(emb, startSeconds != null ? startSeconds : emb.start);
   clearVideoStopTimer(w);
   w.innerHTML = '';
-  const fb = videoFallbackNode(fallbackUrl || emb.url);
+  const fb = emb.local
+    ? videoFallbackNode('', '本地视频读取失败：请确认文件还在本机，或重新用 📥 选择一次')
+    : videoFallbackNode(fallbackUrl || emb.url);
+  if (emb.local) {
+    const tag = document.createElement('div');
+    tag.className = 'vv-kind';
+    tag.textContent = '📦 本地视频' + (emb.localName ? ' · ' + emb.localName : '');
+    w.appendChild(tag);
+  }
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
     f.src = autoPlayEmbedUrl(e.url);
@@ -10441,7 +11110,7 @@ function roleViewSignature() {
     state.projectId, state.named, state.authorName, state.author && state.author.name, state.author && state.author.url,
     state.globalPhotoMode, state.locked, state.revealed, state.hideAttrs,
     state.currentPlayerId, filterPlayerId, filterCardId, cards, a.attrs, a.pairs, a.pairOffsets,
-    anySig(a.pairPhotos), anySig(a.gifts), anySig(a.giftStarts), anySig(a.giftStops),
+    anySig(a.pairPhotos), anySig(a.gifts), anySig(a.giftStarts), anySig(a.giftStops), anySig(a.giftNos), Number(a.giftNoSeq) || 0,
     players
   ]);
 }
@@ -11016,7 +11685,12 @@ function projectData(opts) {
       giftLocals: (function () {
         const g = normalizeGiftLocals(state.answers.giftLocals);
         return Object.keys(g).length ? g : undefined;
-      })()
+      })(),
+      giftNos: (function () {
+        const g = normalizeGiftNos(state.answers.giftNos);
+        return Object.keys(g).length ? g : undefined;
+      })(),
+      giftNoSeq: Number(state.answers.giftNoSeq) || undefined
     },
     players: exportOnly ? [blankExportPlayer()] : state.players.map(p => ({
       id: p.id, name: p.name, color: p.color,
@@ -11382,7 +12056,9 @@ function loadProject(data) {
     gifts: normalizeGifts(ans.gifts),
     giftStarts: normalizeGiftStarts(ans.giftStarts),
     giftStops: normalizeGiftStops(ans.giftStops),
-    giftLocals: normalizeGiftLocals(ans.giftLocals)
+    giftLocals: normalizeGiftLocals(ans.giftLocals),
+    giftNos: normalizeGiftNos(ans.giftNos),
+    giftNoSeq: Math.max(0, Number(ans.giftNoSeq) || 0)
   };
   // 只补齐“已有答案”的缺失项；空白新项目不要凭空生成答案（否则会像复制了旧答案）
   if (!state.locked && Object.keys(state.answers.attrs || {}).length) {
@@ -11830,7 +12506,7 @@ async function newProject(name, quiet, folder) {
   state.globalPhotoMode = 'single';
   state.hideAttrs = false;
   state.cards = [];
-  state.answers = { attrs: {}, pairs: [], gifts: {}, giftStarts: {}, giftStops: {} };
+  state.answers = { attrs: {}, pairs: [], gifts: {}, giftStarts: {}, giftStops: {}, giftNos: {}, giftNoSeq: 0 };
   buildCards(10, true);                     // 卡片、属性答案、连线全部清空
   state.players = [newPlayer('玩家1', 0)];
   state.currentPlayerId = state.players[0].id;
@@ -14256,6 +14932,19 @@ function bindEvents() {
 /* =========================================================
    启动
    ========================================================= */
+function setupHelpQuestions() {
+  document.querySelectorAll('[data-help]').forEach(btn => {
+    if (!btn || btn.dataset.helpBound) return;
+    btn.dataset.helpBound = '1';
+    btn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const el = document.getElementById(btn.getAttribute('data-help'));
+      if (!el) return;
+      const open = el.classList.toggle('show');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+}
 async function initApp() {
   // exe：窗口标题栏已经有「趣味CP连线游戏」，导航栏只留 💞，避免重复
   if (IS_DESKTOP_SHELL) {
@@ -14267,15 +14956,12 @@ async function initApp() {
     const bdClose = $('#batchDlClose');
     if (bdClose) bdClose.addEventListener('click', () => closeBatchDownload());
     bdMask.addEventListener('click', e => { if (e.target === bdMask) closeBatchDownload(); });
-    const bdHelp = $('#batchDlHelp'), bdTip = $('#batchDlTip');
-    if (bdHelp && bdTip) {
-      if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) {
-        bdTip.classList.add('collapsed');
-        bdHelp.setAttribute('aria-expanded', 'false');
-      }
+    const bdHelp = $('#batchDlHelp'), bdHelpText = $('#batchDlHelpText');
+    if (bdHelp && bdHelpText) {
+      bdHelp.setAttribute('aria-expanded', 'false');
       bdHelp.addEventListener('click', e => {
         e.stopPropagation();
-        const open = bdTip.classList.toggle('collapsed') === false;
+        const open = bdHelpText.classList.toggle('show');
         bdHelp.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
@@ -14293,6 +14979,7 @@ async function initApp() {
   await loadLocalVideos();
   await loadVideoDirHandle();
   setupLocalVideoUI();
+  setupHelpQuestions();
   setupVideoPathMode();
   setupDownloadEntries();
   setupBlankDeselect();
