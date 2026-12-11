@@ -466,6 +466,8 @@ main{
   display:flex;align-items:center;justify-content:center;
 }
 .video-btn.has{background:#0e7490;border-color:#22d3ee;color:#fff}
+.video-btn.auto{background:#0b2533;border:1px dashed #22d3ee;color:#a5f3fc}
+.video-btn.auto:hover{background:#12394a;color:#fff}
 .video-btn svg{width:13px;height:13px;display:block}
 .video-btn.edit{background:#312e81;border-color:#6366f1;color:#c7d2fe}
 .video-btn:hover{filter:brightness(1.25)}
@@ -1637,6 +1639,26 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
   border-radius:7px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.3);font-size:13px;line-height:1}
 .vp-warn.collapsed .vp-warn-icon{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.45);box-shadow:0 0 0 2px rgba(248,113,113,.08)}
 .vp-warn-text{min-width:0;line-height:1.45}
+/* ===== 全部卡片 PDF：打印时只输出完整卡片页 ===== */
+#printSheet{display:none}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body > *:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#111;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  #printSheet .p-head{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:1px solid #bbb;padding-bottom:2mm;margin-bottom:3mm;break-after:avoid;page-break-after:avoid}
+  #printSheet .p-title{font-size:14pt;font-weight:800;line-height:1.2}
+  #printSheet .p-sub{font-size:8pt;color:#555;line-height:1.35;text-align:right;white-space:nowrap}
+  #printSheet .p-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3mm;grid-auto-rows:1fr}
+  #printSheet .p-card{position:relative;break-inside:avoid;page-break-inside:avoid;border:1px solid #b8b8b8;border-radius:2mm;padding:1.6mm;background:#fff;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+  #printSheet .p-no{position:absolute;left:1.4mm;top:1.4mm;z-index:2;padding:.3mm 1.2mm;border-radius:1mm;background:#000000b0;color:#fff;font-size:6.5pt;font-weight:700}
+  #printSheet .p-photo{width:100%;aspect-ratio:16/9;background:#eef1f5;border-radius:1.2mm;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  #printSheet .p-photo img{width:100%;height:100%;object-fit:contain;display:block}
+  #printSheet .p-noimg{font-size:18pt;color:#9aa3ad;font-weight:800}
+  #printSheet .p-name{font-size:9pt;font-weight:800;line-height:1.25;margin-top:1.2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #printSheet .p-meta{font-size:7.5pt;color:#444;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #printSheet .p-empty{font-size:8pt;color:#777;line-height:1.4}
+}
 </style>
 </head>
 <body>
@@ -1731,7 +1753,7 @@ body[data-role="grade"] #globalView .card{height:calc(100% - 54px)}
         <span class="file-line-tag">导出</span>
         <button class="btn-ghost" id="btnExportQ">💾 导出题库(含答案)</button>
         <button class="btn-ghost" id="btnExportR">📊 导出答题记录(含评分)</button>
-        <button class="btn-ghost" id="btnPrint">🖨 导出 PDF</button>
+        <button class="btn-ghost" id="btnPrint">🖨 导出全部卡片 PDF</button>
       </div>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="exportHdChk" checked> 导出项目文件时包含本地高清图（有原图直链的自动跳过，只用小图 + 原图）</label>
       <div class="ps-help-note" id="fileHelpNote"><div>📌 导入以「文件名」为项目名，改文件名再导入即可。</div>
@@ -3414,6 +3436,16 @@ function playGiftFull(i) {
     full: () => playGiftFull(giftPlayIndex)
   });
 }
+function ensureGiftKindTag() {
+  const stage = $('#giftStage');
+  if (!stage || !currentGift || stage.querySelector('.video-kind-tag')) return;
+  if (!stage.querySelector('video,iframe')) return;
+  const i = Math.max(0, Number(giftPlayIndex) || 0);
+  const url = (currentGift.urls || [])[i];
+  if (!url) return;
+  const emb = videoEmbed(url);
+  stage.appendChild(videoKindTag(videoSourceIsLocal(url, emb, giftLocalHintFor(currentGift.a, currentGift.b, i))));
+}
 function playGiftIndex(i) {
   if (!currentGift) return;
   const urls = currentGift.urls || [];
@@ -3449,6 +3481,7 @@ function openGiftModal(gift) {
   if (chk) chk.checked = true;
   $('#giftModal').classList.add('show');
   playGiftIndex(0);
+  setTimeout(ensureGiftKindTag, 120);
 }
 function closeGiftModal() {
   clearGiftAutoTimer();
@@ -4350,7 +4383,7 @@ async function clearProjectVideoRecords() {
 }
 
 /* ========== 下载入口：网页版 / 客户端（蓝奏云文件夹） ========== */
-const APP_VERSION = '0.3.17';
+const APP_VERSION = '0.3.19';
 const CLIENT_DL_URL = 'https://wwbpm.lanzoue.com/b00l3bjh4h';
 const CLIENT_DL_PWD = '2026';
 const WEB_DL_URL = 'https://satoko-ashe.github.io/CP_line/';
@@ -7041,9 +7074,10 @@ function makeCard(card, opts) {
 
     const vb = document.createElement('button');
     const vsrc = cardVideoSource(card);
-    vb.className = 'video-btn' + (vsrc ? ' has' : '');
+    const autoLocal = !vsrc && !!(typeof localVideoAssetFor === 'function' && localVideoAssetFor(card));
+    vb.className = 'video-btn' + (vsrc ? ' has' : '') + (autoLocal ? ' auto' : '');
     vb.textContent = '▶';
-    vb.title = vsrc ? '播放视频介绍' : '暂无视频来源';
+    vb.title = vsrc ? '播放视频介绍' : (autoLocal ? '文件夹自动识别的视频，可直接播放（未单独填写链接）' : '暂无视频来源');
     vb.addEventListener('click', e => {
       e.stopPropagation();
       const emb = cardVideoEmbed(card);
@@ -14107,6 +14141,69 @@ async function startRecording(useMic) {
 /* =========================================================
    事件绑定
    ========================================================= */
+function buildPrintSheet() {
+  let sheet = document.getElementById('printSheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'printSheet';
+    document.body.appendChild(sheet);
+  }
+  const cards = state.cards || [];
+  const author = String((state.author && state.author.name) || '').trim();
+  const date = new Date().toLocaleDateString('zh-CN');
+  const sub = (author ? '出题人：' + author + ' · ' : '') + '共 ' + cards.length + ' 张卡片 · ' + date;
+  let html = '<div class="p-head"><div class="p-title">全部卡片 · ' + esc(state.projectName || '未命名项目') + '</div><div class="p-sub">' + esc(sub) + '</div></div>';
+  if (!cards.length) {
+    html += '<div class="p-empty">当前项目还没有卡片。</div>';
+    sheet.innerHTML = html;
+    return sheet;
+  }
+  html += '<div class="p-grid">';
+  cards.forEach((card, n) => {
+    const idx = typeof effectivePhotoIdx === 'function' ? effectivePhotoIdx(card, card.photoIdx || 0) : 0;
+    const src = typeof hdPhotoAt === 'function' && hdPhotoAt(card, idx) ? hdPhotoAt(card, idx) : (typeof photoSrcAt === 'function' ? photoSrcAt(card, idx, true) : '');
+    const meta = [];
+    if (!state.hideAttrs) {
+      if (card.height) meta.push('身高 ' + fmtUnit(card.height, 'cm'));
+      if (card.weight) meta.push('体重 ' + fmtUnit(card.weight, 'kg'));
+    }
+    html += '<div class="p-card">';
+    html += '<div class="p-no">#' + (n + 1) + '</div>';
+    html += '<div class="p-photo">' + (src
+      ? '<img src="' + esc(src) + '" alt="">'
+      : '<div class="p-noimg">' + esc((String(card.name || '?').trim().slice(0, 1) || '?')) + '</div>') + '</div>';
+    html += '<div class="p-name">' + esc(card.name || '—') + '</div>';
+    if (meta.length) html += '<div class="p-meta">' + esc(meta.join(' · ')) + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  sheet.innerHTML = html;
+  return sheet;
+}
+function waitPrintImages(sheet, timeout) {
+  const imgs = Array.from(sheet.querySelectorAll('img'));
+  if (!imgs.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+      img.addEventListener('load', resolve, { once: true });
+      img.addEventListener('error', resolve, { once: true });
+    }))),
+    new Promise(resolve => setTimeout(resolve, timeout || 2500))
+  ]);
+}
+async function exportBoardPdf() {
+  if (!state.cards || !state.cards.length) { toast('当前项目还没有卡片，无法导出 PDF'); return; }
+  const sheet = buildPrintSheet();
+  await waitPrintImages(sheet, 2600);
+  toast('正在生成全部卡片 PDF，请在打印窗口选择「另存为 PDF」');
+  if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
+    try { window.AndroidBridge.printPage(); return; } catch (e) {}
+  }
+  const clearSheet = () => { try { sheet.innerHTML = ''; } catch (e) {} window.removeEventListener('afterprint', clearSheet); };
+  window.addEventListener('afterprint', clearSheet);
+  setTimeout(() => window.print(), 120);
+}
+
 function bindEvents() {
   // 模式（出题 / 玩家 / 批改）
   $$('[data-role]').forEach(btn => {
@@ -14768,7 +14865,7 @@ function bindEvents() {
   });
   $('#btnExportQ').addEventListener('click', exportQuestion);
   $('#btnExportR').addEventListener('click', exportResult);
-  $('#btnPrint').addEventListener('click', () => { toast('正在唤起打印，可另存为 PDF'); setTimeout(() => window.print(), 200); });
+  $('#btnPrint').addEventListener('click', () => { exportBoardPdf().catch(e => toast('PDF 导出失败：' + (e && e.message ? e.message : e))); });
 
   // 清空
   $('#clearPairs').addEventListener('click', () => {
