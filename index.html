@@ -2933,11 +2933,24 @@ function giftMarkTime(i, which) {
   refreshGiftMarkButtons();
 }
 
-function videoSourceIsLocal(url, emb) {
+function videoSourceIsLocal(url, emb, localHint) {
+  if (localHint) return true;
   if (emb && emb.local) return true;
   const raw = String(url || '').trim();
   if (/^local:\/\//i.test(raw) || /^(blob:|asset:|data:video\/)/i.test(raw)) return true;
+  // 只有 http(s) / 协议相对地址才算在线；普通文件名、卡片名、BV 号转成的本地视频都归本地
+  if (emb && emb.type === 'video' && !/^(?:https?:)?\/\//i.test(String(emb.url || raw))) return true;
   return (typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw);
+}
+// 大礼包是按“本地模式/本地记录”保存的，哪怕显示名是 BV 号或卡片文件名，也算本地
+function giftLocalHintFor(a, b, i) {
+  const key = getPairKey(Number(a), Number(b));
+  const ans = state.answers || {};
+  const modes = ans.giftModes && ans.giftModes[key];
+  if (Array.isArray(modes) && modes[Number(i)] === 'local') return true;
+  const locals = ans.giftLocals && ans.giftLocals[key];
+  const rec = Array.isArray(locals) ? locals[Number(i)] : null;
+  return !!(rec && (rec.path || rec.ref));
 }
 function videoKindTag(local) {
   const tag = document.createElement('div');
@@ -2962,8 +2975,9 @@ function renderGiftSetupPreview(i, sourceOverride) {
     return;
   }
   const emb = videoEmbed(url);
+  const localHint = !!(giftSetupPair && (giftModeFor(i) === 'local' || !!giftLocalsFor(giftSetupPair.a, giftSetupPair.b)[i]));
   if (!emb) {
-    if (videoSourceIsLocal(url)) {
+    if (videoSourceIsLocal(url, null, localHint)) {
       stage.innerHTML = '<div class="gift-empty">本地视频不在这台设备上：请重新用 📥 选择文件，或改用在线 URL</div>';
     } else {
       stage.innerHTML = '<div class="gift-empty">这个地址暂不支持内嵌预览<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开</a></div>';
@@ -2971,7 +2985,7 @@ function renderGiftSetupPreview(i, sourceOverride) {
     refreshGiftMarkButtons();
     return;
   }
-  const isLocal = videoSourceIsLocal(url, emb);
+  const isLocal = videoSourceIsLocal(url, emb, localHint);
   if (emb.type === 'iframe') {
     const f = document.createElement('iframe');
     f.src = autoPlayEmbedUrl(emb.url);
@@ -3297,6 +3311,7 @@ function renderGiftStage(url, opts) {
   stopVideoIn(stage);
   stage.innerHTML = '';
   const emb = videoEmbed(url);
+  const localHint = !!opts.localHint;
   const start = normalizeVideoStop(opts.start || 0);
   const e = emb ? embedAtStart(emb, start) : null;
   const stop = normalizeVideoStop(opts.stop || 0);
@@ -3317,7 +3332,7 @@ function renderGiftStage(url, opts) {
     const empty = document.createElement('div');
     empty.className = 'gift-empty';
     const raw = String(url || '').trim();
-    if (/^local:\/\//i.test(raw) || ((typeof isLikelyLocalPath === 'function') && isLikelyLocalPath(raw))) {
+    if (localHint || videoSourceIsLocal(raw, emb)) {
       empty.textContent = '本地视频不在这台设备上：请重新用 📥 选择文件，或改用在线 URL';
     } else {
       empty.innerHTML = '该链接暂不支持内嵌播放。<br><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">在新标签页打开视频</a>';
@@ -3343,7 +3358,7 @@ function renderGiftStage(url, opts) {
   }
   updateGiftPlayerSwitch(e);
   // 本地绿色 / 在线蓝色：跟个人信息面板统一
-  const isLocal = videoSourceIsLocal(url, e);
+  const isLocal = videoSourceIsLocal(url, e, localHint);
   stage.querySelectorAll('.gift-fallback').forEach(el => el.remove());
   stage.appendChild(videoKindTag(isLocal));
   // 在线视频才给“新标签打开”；本地视频不出现浏览器跳转
@@ -3378,6 +3393,7 @@ function playGiftFull(i) {
   }
   renderGiftStage(urls[i], {
     auto: false, hasNext: false, start: 0, stop: 0,
+    localHint: giftLocalHintFor(currentGift.a, currentGift.b, i),
     replay: () => playGiftFull(giftPlayIndex),
     full: () => playGiftFull(giftPlayIndex)
   });
@@ -3394,7 +3410,7 @@ function playGiftIndex(i) {
   }
   const starts = currentGift.starts || [];
   const stops = currentGift.stops || [];
-  renderGiftStage(urls[i], { auto: giftAutoEnabled(), hasNext: i + 1 < urls.length, start: starts[i] || 0, stop: stops[i] || 0 });
+  renderGiftStage(urls[i], { auto: giftAutoEnabled(), hasNext: i + 1 < urls.length, start: starts[i] || 0, stop: stops[i] || 0, localHint: giftLocalHintFor(currentGift.a, currentGift.b, i) });
 }
 function openGiftModal(gift) {
   // 打开大礼包前先停掉设置窗预览 / 信息预览 / 全屏里的播放器，确保同一时间只解码一个视频
